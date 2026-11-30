@@ -176,6 +176,16 @@ export const TEXT_EXPECTED = [
     min: 0.92,
     reason: '計畫「css-animation 的 Vue 3 示範」：原本用 unpkg 的 vue@next 在瀏覽器裡掛載，基準 HTML 是還沒編譯的模板文字（{{ ani.name… }}、v-for）；改寫成 CssAnimationDemo.vue 後 SSR 直接輸出 8 組選單的標籤與選項，以及套用中的 CSS（2026-11-03 整合時看過 firstDiff，差異都在示範區）',
   },
+  {
+    url: '/css/2013/08/23/web-font/',
+    min: 0.93,
+    reason: 'add-a-tool 第 7.5 步「提到這支工具主題的舊文，加上工具的連結」：@font-face 範例後面加一段連到字型站 Free Fonts（www.casper.tw/free-fonts/），站長 2026-11-30「blog 加入相關連結」；firstDiff 就在新加的那段',
+  },
+  {
+    url: '/design/2018/10/26/web-fonts/',
+    min: 0.93,
+    reason: 'add-a-tool 第 7.5 步：「英文網頁字體」一節 Google Fonts 那段後面加一段連到字型站 Free Fonts（www.casper.tw/free-fonts/），站長 2026-11-30「blog 加入相關連結」；firstDiff 就在新加的那段',
+  },
 ]
 
 /**
