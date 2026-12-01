@@ -12,7 +12,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   runAudit, formatReport, legacyUrlFix, expectedSitemap, expectedContentEntry, canonicalJson, atomEntries,
-  rootHasVpRaw, caseCollisions, callsHexo, loadBaseline, latestBaselineDir, NEW_URLS, FIXED_ANCHORS, TEXT_EXPECTED, TEMPLATE_ALLOW,
+  rootHasVpRaw, caseCollisions, callsHexo, loadBaseline, latestBaselineDir, NEW_URLS, INDEXNOW_KEY_URL, FIXED_ANCHORS, TEXT_EXPECTED, TEMPLATE_ALLOW,
   PROFILE_EXPECTED, PROFILE_LABEL, PROFILE_SEQUENCE_LABEL, THEME_CHUNK_MAX, SIDEBAR_RELATED_MAX, regionsOf, prefetchLinksOf, metaChunkOf,
   CHECKS, CATEGORIES_FILE, siteHomeUrlRule, gaConfigsOf, unpublishedCopyProbes, mainTextWithoutForeign, expectedSiteHomeHead,
   toolsRegionProblems, previewLinkScriptsIn, PREVIEW_LINKS_TOKEN, ROBOTS_P3_LINE, expectedAtom, listFamilyOf,
@@ -583,8 +583,10 @@ test('白名單：每條都有理由，指到的網址在基準裡；NEW_URLS �
   }
   for (const e of PROFILE_EXPECTED) assert.ok(e.field in PROFILE_LABEL || e.field in PROFILE_SEQUENCE_LABEL, `${e.url} 的 field「${e.field}」不是內容輪廓的欄位`)
   const allowed = (u) => NEW_URLS.some((r) => r.test(u))
-  for (const u of ['/categories/', '/privacy/', '/contact/', '/terms/', '/404.html', '/404', '/tags/sass/page/8/', '/tags/bootstrap/page/2/', '/assets/app.x.js', '/hashmap.json', '/vp-icons.css', '/sitemap-index.xml']) assert.ok(allowed(u), u)
-  for (const u of ['/tags/css/page/99/', '/foo/', '/categories/css/', '/tags/Sass/', '/_headers', '/sitemap_index.xml', '/sitemap-index.xml/', '/.nojekyll']) assert.ok(!allowed(u), u)
+  for (const u of ['/categories/', '/privacy/', '/contact/', '/terms/', '/404.html', '/404', '/tags/sass/page/8/', '/tags/bootstrap/page/2/', '/assets/app.x.js', '/hashmap.json', '/vp-icons.css', '/sitemap-index.xml', INDEXNOW_KEY_URL]) assert.ok(allowed(u), u)
+  for (const u of ['/tags/css/page/99/', '/foo/', '/categories/css/', '/tags/Sass/', '/_headers', '/sitemap_index.xml', '/sitemap-index.xml/', '/.nojekyll', '/0123456789abcdef0123456789abcdef.txt']) assert.ok(!allowed(u), u)
+  assert.match(INDEXNOW_KEY_URL, /^\/[0-9a-f]{32}\.txt$/)
+  assert.equal(fs.readFileSync(new URL(`../source/public${INDEXNOW_KEY_URL}`, import.meta.url), 'utf8'), INDEXNOW_KEY_URL.slice(1, -4), '金鑰檔的內容要等於檔名的金鑰')
   assert.equal(THEME_CHUNK_MAX, 122880)
 })
 

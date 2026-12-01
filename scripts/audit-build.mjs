@@ -85,6 +85,9 @@ export function legacyUrlFix(url) {
 
 const MERGED_TAG_PAGE_RE = /^\/tags\/(sass|bootstrap|vue)\/(?:page\/\d+\/)?$/
 
+/** IndexNow 金鑰檔（source/public/<key>.txt）的網址；金鑰是公開值，正本在 workspace 的 config/indexnow.json */
+export const INDEXNOW_KEY_URL = '/eea4dd275305cc1f389f08eade7f6c93.txt'
+
 /** 允許的新網址（計畫 P1 完成條件「新增的只有…」），每條附理由 */
 export const NEW_URLS = [
   { test: (u) => u === '/categories/', reason: '新增分類總覽，頁首「文章」與麵包屑的目的地（計畫「網站地圖」）' },
@@ -94,6 +97,7 @@ export const NEW_URLS = [
   { test: (u) => u.startsWith('/assets/'), reason: 'VitePress 的雜湊資產（JS、CSS、字型）' },
   { test: (u) => u === '/hashmap.json' || u === '/vp-icons.css', reason: 'VitePress 產物，名稱已列進 config/reserved-paths.json' },
   { test: (u) => u === '/sitemap-index.xml', reason: 'P3 的 sitemap 索引：部落格的 sitemap 加上各工具的 /<slug>/sitemap.xml，robots.txt 指向它（計畫網站地圖）' },
+  { test: (u) => u === INDEXNOW_KEY_URL, reason: 'IndexNow 金鑰檔：www.casper.tw 整個主機（部落格與 www 底下的工具）共用，內容等於 workspace config/indexnow.json 的 key（站長 2026-12-01，workspace 0024）' },
 ]
 
 /** 外語首頁的網址規則：plan.published 的每個 /<code>/（主站首頁規格 J.1 的 checkUrls）；P1 是空陣列，什麼都不放行 */

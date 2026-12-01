@@ -50,7 +50,7 @@ Node 22 LTS，至少 22.12（package.json 的 engines）。`.nvmrc` 寫 `lts/jod
 | `source/[locale]/` | 外語首頁的動態路由，paths 回 `plan.pages`，P1 是空的 |
 | `source/.vitepress/theme/shared/` | workspace `shared/` 的副本（含 `data/tools.json`、`data/categories.json`），由 workspace 的 `scripts/shell-sync.mjs --write` 寫入，不手改（`.sync.json` 記雜湊） |
 | `site-card.json` | 對 workspace 的契約：`shell` 與已上線的外語首頁，`npm run site:card` 產生，不手改 |
-| `source/public/` | 原封不動輸出的檔案：CNAME、ads.txt、robots.txt，以及凍結的 search.xml、css/style.css、img/ |
+| `source/public/` | 原封不動輸出的檔案：CNAME、ads.txt、robots.txt、IndexNow 金鑰檔 `eea4dd275305cc1f389f08eade7f6c93.txt`（www 整個主機共用，2026-12-01，用法見 workspace `docs/runbooks/indexnow.md`），以及凍結的 search.xml、css/style.css、img/ |
 | `baseline/hexo-2026-11-03/` | Hexo 基準：網址清單與每頁 SEO 欄位，audit 拿它比對 |
 | `scripts/` | audit、遷移、圖片上傳；`i18n.mjs`（外語首頁文案）、`site-card.mjs`、`dist-diff.mjs`（比對兩份 dist） |
 
