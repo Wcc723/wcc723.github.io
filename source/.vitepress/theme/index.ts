@@ -1,5 +1,7 @@
 import { defineAsyncComponent, type App, type Component } from 'vue'
+import type { Router } from 'vitepress'
 import Layout from './Layout.vue'
+import { installBlogTracking } from './utils/track.mjs'
 
 // v4 外觀：圖層順序 → token 正本（shared/，不手改）→ 主題變數與深色版 → 字型 → 基礎與共用元件 → 頁首頁尾 → 頁型 → 本文
 // layers.css 一定第一個（S 版起，主站首頁規格 E.7）：@layer 的順序由第一次出現決定，base.css 在 cs.base，共用頁首頁尾在 cs.components
@@ -36,10 +38,13 @@ function quietLoader(name: string, load: () => Promise<Component>): () => Promis
 
 export default {
   Layout,
-  enhanceApp({ app }: { app: App }) {
+  enhanceApp({ app, router }: { app: App; router: Router }) {
     for (const [file, load] of Object.entries(demos)) {
       const name = file.split('/').pop()!.replace(/\.vue$/, '')
       app.component(name, defineAsyncComponent(import.meta.env.SSR ? load : quietLoader(name, load)))
     }
+    // GA4 事件（utils/track.mjs）：只在瀏覽器端掛一次委派的 click listener，SSR 不執行。
+    // 工具清單用點擊當下這頁的 fm.site.tools（lib/site-shell.mjs 由 shared/data/tools.json 算好），不另外打包 tools.json
+    if (!import.meta.env.SSR) installBlogTracking(document, () => router.route.data.frontmatter?.site?.tools)
   }
 }
