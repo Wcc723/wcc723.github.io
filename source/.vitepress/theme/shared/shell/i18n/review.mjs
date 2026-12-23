@@ -1,15 +1,24 @@
 // 審稿狀態：逐 key 記雜湊，狀態不存在檔案裡，一律由 keyState() 從雜湊算出來。
 // 只給 Node 腳本用（node:crypto）：同步到工具與部落格之後，client 程式不能 import 這個檔（範本的 J35 會掃）。
 //
-// 一筆紀錄 { by, at, s, c }：by 是審稿人 id（不寫真名），at 是 YYYY-MM-DD，
+// 一筆紀錄 { by, at, s, c }（AI 的章多一欄 ai，見 messages.mjs 的 aiStampProblem）：by 是審稿人 id（不寫真名），at 是 YYYY-MM-DD，
 // c 是審稿當時譯文的雜湊，s 是審稿當時原文（正本語系同一個 key）的雜湊；正本自己的紀錄、原文沒有這個 key 的，s 是 null。
 //   ok          有紀錄，c 等於目前譯文的雜湊，s 等於目前原文的雜湊（或 s 是 null）
 //   outdated    c 相符，s 不符：審稿之後原文改了。照舊顯示、只警告
-//   unreviewed  沒有紀錄，或 c 不符（譯文改過但沒重新蓋章）
+//   unreviewed  沒有紀錄，或 c 不符（譯文改過但沒重新蓋章），或 AI 的章沒寫另一家 AI 審過
 import { createHash } from 'node:crypto'
 import { SHELL_KEYS, SHELL_SOURCE, SHELL_STRINGS, shellKeysAnySource, shellKeysFor } from './shell-strings.mjs'
 
 export const STATES = ['ok', 'outdated', 'unreviewed']
+
+/** AI 交叉審的審稿人 id（決策 0027）：全站只有這一個，登記處一律 native: false，不用站長的 id。規則見 messages.mjs 的 aiStampProblem() */
+export const AI_REVIEWER = 'ai-cross'
+/** 紀錄 ai 欄能寫的 AI 與它的公司 */
+export const AI_VENDORS = { claude: 'anthropic', codex: 'openai', gemini: 'google' }
+/** 這個審稿人 id 是不是 AI：AI_REVIEWER，或直接寫了 AI 的名字 */
+export const isAiReviewer = (id) => id === AI_REVIEWER || Object.hasOwn(AI_VENDORS, id ?? '')
+/** ai 欄（第一個是起稿的，後面是審稿的）有沒有兩家不同公司 */
+export const isCrossReviewed = (ai) => Array.isArray(ai) && ai.every((x) => Object.hasOwn(AI_VENDORS, x)) && new Set(ai.map((x) => AI_VENDORS[x])).size > 1
 
 /** key 排序後 stringify（陣列保留順序）；undefined 的屬性略過，跟 JSON.stringify 一致 */
 export function canonicalJson(value) {
@@ -55,6 +64,7 @@ export const leafKeys = (obj) => leafEntries(obj).map(([k]) => k)
 export function keyState(record, currentValue, sourceValue) {
   if (!record || currentValue === undefined) return 'unreviewed'
   if (record.c !== hashOf(currentValue) || record.s === undefined) return 'unreviewed' // 少了 s 欄位的紀錄不算數
+  if (record.by === AI_REVIEWER && !isCrossReviewed(record.ai)) return 'unreviewed'
   if (record.s === null) return 'ok'
   if (sourceValue !== undefined && record.s === hashOf(sourceValue)) return 'ok'
   return 'outdated'
@@ -75,11 +85,11 @@ export function worstState(states) {
 // 形狀：{ $comment, review: { [code]: { [key]: { by, at, s, c } } }, rebases: [{ key, by, at, reason }] }
 
 /** 一筆外殼字串審稿紀錄：目前的 c 與 s（正本語系 s 是 null） */
-export function shellRecord(code, key, { by, at }) {
+export function shellRecord(code, key, { by, at, ai }) {
   const value = SHELL_STRINGS[code]?.[key]
   if (value === undefined) throw new Error(`外殼字串沒有 ${code}.${key}`)
   const source = SHELL_STRINGS[SHELL_SOURCE][key]
-  return { by, at, s: code === SHELL_SOURCE || source === undefined ? null : hashOf(source), c: hashOf(value) }
+  return { by, at, s: code === SHELL_SOURCE || source === undefined ? null : hashOf(source), c: hashOf(value), ...(ai && { ai: [...ai] }) }
 }
 
 const statesOf = (code, review, keys) => {

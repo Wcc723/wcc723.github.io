@@ -12,14 +12,18 @@ import { LOCALE, getLocale } from './locales.mjs'
 import { pluralCategories } from './format.mjs'
 import { placeholdersOf, SHELL_SOURCE } from './shell-strings.mjs'
 import { checkScript } from './script-check.mjs'
-import { hashOf, keyState, leafEntries } from './review.mjs'
+import { AI_REVIEWER, AI_VENDORS, hashOf, isAiReviewer, isCrossReviewed, keyState, leafEntries } from './review.mjs'
+
+export { AI_REVIEWER, AI_VENDORS, isAiReviewer }
 
 export const PLURAL_FORMS = ['zero', 'one', 'two', 'few', 'many', 'other']
 export const META_KEYS = ['updatedAt', 'firstReviewedAt', 'factualKeys', 'review', 'rebases']
 export const MAX_WAIVER_DAYS = 30
 /** 審稿人 id：小寫英數與連字號，不寫真名（0008 M.1 第 8 題） */
 export const REVIEWER_ID = /^[a-z0-9][a-z0-9-]*$/
-export const STAMP_REMINDER = '蓋章代表審稿人逐字看過這些字串。agent 不自己蓋章，只在審稿人當次明確指示時代為執行，--by 寫審稿人自己的 id。'
+/** 隱私權、條款、授權這類頁的訊息檔 id（整段比對，license、copyright-claims 都算）：只有站長能定稿 */
+const LEGAL_ID = /(^|[^a-z])(privacy|terms|licen[cs]e|legal|copyright|impressum)([^a-z]|$)/
+export const STAMP_REMINDER = `蓋章代表逐字看過這些字串。AI 交叉審過的用 --by ${AI_REVIEWER}，加 --ai 寫起稿與審稿的兩家（例如 gemini,codex）；站長的 id 只在站長當次明確指示時代為執行。`
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
 /** 今天的日期（UTC）：蓋章、豁免期限、plan 的 today 都用它，台灣早上 8 點前用本機日期會早一天 */
@@ -198,6 +202,8 @@ export function scriptProblems({ file, code, id }) {
   return out
 }
 
+const NO_AI_REBASE = `rebase 會改到站長蓋的章，AI 不能宣告，請重審那個語系再用 ${AI_REVIEWER} 蓋章`
+
 /** 5. 審稿紀錄與 $meta：by 在 reviewers[code]、母語規則、紀錄欄位、$meta 的欄位與日期格式、factualKeys 只寫在正本 */
 export function reviewProblems({ file, code, id, reviewers, sourceLocale }) {
   const out = []
@@ -209,6 +215,7 @@ export function reviewProblems({ file, code, id, reviewers, sourceLocale }) {
   if (meta.factualKeys !== undefined && !Array.isArray(meta.factualKeys)) out.push(`${where} 的 $meta.factualKeys 要是陣列`)
   if (code !== sourceLocale && (meta.factualKeys ?? []).length) out.push(`${where}：factualKeys 只寫在正本 ${sourceLocale} 的檔案`)
   if (!Array.isArray(meta.rebases ?? [])) out.push(`${where} 的 $meta.rebases 要是陣列`)
+  else for (const r of meta.rebases ?? []) if (isAiReviewer(r?.by)) out.push(`${where} 的 $meta.rebases 有 ${r.by} 宣告的 ${r.key}：${NO_AI_REBASE}`)
   const list = reviewers?.[code] ?? []
   const required = getLocale(code).nativeReviewer === 'required'
   for (const [k, r] of Object.entries(meta.review ?? {})) {
@@ -218,7 +225,9 @@ export function reviewProblems({ file, code, id, reviewers, sourceLocale }) {
     }
     const who = list.find((x) => x.id === r.by)
     if (!who) out.push(`${where} 的 ${k} 是 ${r.by} 蓋的章，但 ${r.by} 不在 reviewers['${code}']`)
-    else if (required && !who.native) out.push(`${where}：${code} 要母語審稿人，${k} 是 ${r.by}（native: false）蓋的章`)
+    else if (required && !who.native && r.by !== AI_REVIEWER) out.push(`${where}：${code} 要母語審稿人，${k} 是 ${r.by}（native: false）蓋的章`)
+    const ai = aiStampProblem(r, id)
+    if (ai) out.push(`${where} 的 ${k}：${ai}`)
   }
   return out
 }
@@ -226,14 +235,40 @@ export function reviewProblems({ file, code, id, reviewers, sourceLocale }) {
 // ── 蓋章與 rebase（範本 stamp.mjs） ─────────────────────────────────────────
 
 /**
- * 誰能蓋這個語系的章：要列在 reviewers[code]；母語規則預設看登錄表 nativeReviewer 是不是 'required'。
+ * AI 的章算不算數（決策 0027），回原因或 null：
+ *   - by 要是 AI_REVIEWER，不能拿 AI 的名字當 id；是哪幾家寫在 ai 欄，第一個是起稿的，後面是審稿的，要有兩家不同公司
+ *   - 隱私權、條款、授權頁（id 是訊息檔的 id，外殼字串傳 'shell'）不能蓋
+ *   - 人蓋的章不能有 ai 欄
+ * AI 的章是 native: false，所以不會讓頁面出現「譯文經母語人士審閱」
+ */
+export function aiStampProblem(record, id) {
+  const { by, ai } = record ?? {}
+  if (Object.hasOwn(AI_VENDORS, by)) return `AI 的章一律用 ${AI_REVIEWER}，${by} 寫在 ai 欄`
+  if (by !== AI_REVIEWER) return ai == null ? null : `ai 欄只給 ${AI_REVIEWER} 的章`
+  if (typeof id !== 'string' || !id) return `${AI_REVIEWER} 蓋章要給訊息檔的 id，才查得到是不是隱私權、條款、授權頁`
+  if (LEGAL_ID.test(id)) return `${id} 是隱私權、條款或授權頁，只有站長能定稿，${AI_REVIEWER} 不能蓋`
+  if (!isCrossReviewed(ai)) {
+    return `${AI_REVIEWER} 的章要寫 ai：起稿與審稿的 AI，至少兩家不同公司（${Object.keys(AI_VENDORS).join('、')}），現在是 ${JSON.stringify(ai ?? null)}`
+  }
+  return null
+}
+
+/** AI 蓋章時要跳過的 key：人蓋過而且字沒改（ok）的照舊。keys 不給就看整個檔 */
+export function humanStampedKeys(file, source, { code, keys = null, sourceLocale }) {
+  const states = fileKeyStates(file, source, code, sourceLocale)
+  return (keys ?? Object.keys(states)).filter((k) => states[k] === 'ok' && !isAiReviewer(file.$meta.review[k].by))
+}
+
+/**
+ * 誰能蓋這個語系的章：要列在 reviewers[code]；母語規則預設看登錄表 nativeReviewer 是不是 'required'（AI_REVIEWER 也收，
+ * 有沒有另一家 AI 審過的紀錄由 aiStampProblem() 查）。
  * label 是錯誤訊息裡登記處的名稱（範本傳 'tool.config.mjs 的 reviewers'）。可以蓋回 null，不行回原因
  */
 export function reviewerProblem({ reviewers, nativeRequired, label = 'reviewers' }, code, by) {
   const who = (reviewers?.[code] ?? []).find((r) => r.id === by)
   if (!who) return `${by} 不在 ${label}['${code}']`
   const required = nativeRequired ?? getLocale(code).nativeReviewer === 'required'
-  if (required && !who.native) return `${code} 要母語審稿人，${by} 是 native: false`
+  if (required && !who.native && by !== AI_REVIEWER) return `${code} 要母語審稿人，${by} 是 native: false`
   return null
 }
 
@@ -245,10 +280,11 @@ const withMeta = (file, meta) => {
 
 /**
  * 蓋章：對指定（或全部）key 寫入目前的 c、s、by、at；所有 key 都 ok、還沒有 firstReviewedAt 時寫入它；updated 時寫 updatedAt。
- * 回新的檔案物件（不改原物件）。蓋不了的人、不認得的 key 丟錯
+ * 回新的檔案物件（不改原物件）。蓋不了的人、不認得的 key 丟錯。
+ * by 是 AI_REVIEWER 時要給 id（訊息檔的 id）與 ai（起稿與審稿的 AI），人蓋過而且字沒改的 key 不動
  */
-export function stampFile(file, source, { code, by, at, keys = null, updated = false, reviewers, sourceLocale, label }) {
-  const problem = reviewerProblem({ reviewers, label }, code, by)
+export function stampFile(file, source, { code, id, by, ai, at, keys = null, updated = false, reviewers, sourceLocale, label }) {
+  const problem = reviewerProblem({ reviewers, label }, code, by) ?? aiStampProblem({ by, ai }, id)
   if (problem) throw new Error(problem)
   const isSource = code === sourceLocale
   const current = new Map(leafEntries(file))
@@ -258,8 +294,10 @@ export function stampFile(file, source, { code, by, at, keys = null, updated = f
   if (unknown.length) throw new Error(`沒有這些 key：${unknown.join('、')}`)
   // 檔案裡已經沒有的 key，舊紀錄一起清掉
   const review = Object.fromEntries(Object.entries(file.$meta?.review ?? {}).filter(([k]) => current.has(k)))
+  const kept = new Set(by === AI_REVIEWER ? humanStampedKeys(file, source, { code, keys: targets, sourceLocale }) : [])
   for (const k of targets) {
-    review[k] = { by, at, s: isSource || !src.has(k) ? null : hashOf(src.get(k)), c: hashOf(current.get(k)) }
+    if (kept.has(k)) continue
+    review[k] = { by, at, s: isSource || !src.has(k) ? null : hashOf(src.get(k)), c: hashOf(current.get(k)), ...(ai && { ai: [...ai] }) }
   }
   let next = withMeta(file, { review })
   const states = Object.values(fileKeyStates(next, source, code, sourceLocale))
@@ -278,6 +316,7 @@ export function stampFile(file, source, { code, by, at, keys = null, updated = f
 export function rebaseFiles(files, source, { key, by, at, reason, reviewers, sourceLocale, label }) {
   const problem = reviewerProblem({ reviewers, label }, sourceLocale, by)
   if (problem) throw new Error(`rebase 要由正本 ${sourceLocale} 的審稿人宣告：${problem}`)
+  if (isAiReviewer(by)) throw new Error(NO_AI_REBASE)
   if (!reason) throw new Error('rebase 要寫 --reason（改了什麼、為什麼不影響意思）')
   const src = new Map(leafEntries(source))
   if (!src.has(key)) throw new Error(`正本沒有 key ${key}`)
@@ -361,6 +400,7 @@ export function registryProblems(registry) {
       if (!LOCALE[code]) out.push(`reviewers.json 的 ${id} 有登錄表以外的語系 ${code}`)
       if (!v || typeof v !== 'object' || typeof v.native !== 'boolean') out.push(`reviewers.json 的 ${id}.${code} 要是 { native: true | false }`)
       else for (const f of Object.keys(v)) if (f !== 'native') out.push(`reviewers.json 的 ${id}.${code} 有不認得的欄位 ${f}`)
+      if (id === AI_REVIEWER && v?.native !== false) out.push(`reviewers.json 的 ${id}.${code} 要是 native: false，AI 不是母語者`)
     }
   }
   return out
@@ -385,19 +425,19 @@ export function shellReviewerProblems(review, registry) {
   for (const [code, records] of Object.entries(review?.review ?? {})) {
     if (!LOCALE[code]) continue // 登錄表以外的語系由 review.mjs 的 shellReviewProblems 報
     for (const [key, r] of Object.entries(records ?? {})) {
-      const problem = reviewerProblem({ reviewers, label: 'reviewers.json' }, code, r?.by)
+      const problem = reviewerProblem({ reviewers, label: 'reviewers.json' }, code, r?.by) ?? aiStampProblem(r, 'shell')
       if (problem) out.push({ code, key, problem })
     }
   }
   for (const [i, r] of (review?.rebases ?? []).entries()) {
-    const problem = reviewerProblem({ reviewers, nativeRequired: false, label: 'reviewers.json' }, SHELL_SOURCE, r?.by)
+    const problem = isAiReviewer(r?.by) ? NO_AI_REBASE : reviewerProblem({ reviewers, nativeRequired: false, label: 'reviewers.json' }, SHELL_SOURCE, r?.by)
     if (problem) out.push({ code: null, key: r?.key ?? null, problem: `rebases[${i}] 要由正本 ${SHELL_SOURCE} 的審稿人宣告：${problem}` })
   }
   return out
 }
 
 /**
- * 同一個 id 在別處（部落格 home.reviewers、工具 reviewers）也登記了同一個語系時，native 要跟 reviewers.json 相同（I.4）。
+ * AI_REVIEWER 一律 native: false（不然頁面會說是母語者審過）；同一個 id 在別處（部落格 home.reviewers、工具 reviewers）也登記了同一個語系時，native 要跟 reviewers.json 相同（I.4）。
  * local：{ [code]: [{ id, native }] }；where 是訊息裡別處的名稱。回錯誤訊息陣列
  */
 export function reviewerConflicts(local, registry, where = 'reviewers') {
@@ -405,6 +445,7 @@ export function reviewerConflicts(local, registry, where = 'reviewers') {
   const out = []
   for (const [code, list] of Object.entries(local ?? {})) {
     for (const r of list ?? []) {
+      if (isAiReviewer(r?.id) && r.native !== false) out.push(`${where}['${code}'] 的 ${r.id} 要是 native: false，AI 不是母語者`)
       const other = (shared[code] ?? []).find((x) => x.id === r?.id)
       if (other && other.native !== (r.native === true)) {
         out.push(`${where}['${code}'] 的 ${r.id} 是 native: ${r.native === true}，reviewers.json 是 native: ${other.native}，兩處要相同`)

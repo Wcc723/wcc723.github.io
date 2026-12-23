@@ -77,6 +77,24 @@ test('stamp：寫進 $meta.review，提醒蓋章的意義；不在 home.reviewer
   assert.match(summaryLine(checkHome({ config, dir }).rows.find((x) => x.code === 'en')), new RegExp(`en：ok，${config.home.locales.includes('en') ? '已開放' : '未開放'}`))
 }))
 
+test('stamp：AI 的章（workspace 決策 0027）真的設定每個語系都能蓋，要寫兩家；站長蓋過而且字沒改的不動；AI 不能 rebase', () => withCopy(async (dir) => {
+  const ai = ['--by', 'ai-cross', '--ai', 'gemini,codex', '--at', '2026-12-23']
+  const before = readJson(dir, 'ja')
+  const [first] = Object.keys(before.$meta.review)
+  delete before.$meta.review[first]
+  writeJson(dir, 'ja', before)
+  const r = await run(['stamp', '--locale', 'ja', ...ai], { dir, config: siteConfig })
+  assert.equal(r.code, 0, r.out)
+  const after = readJson(dir, 'ja').$meta.review
+  assert.deepEqual([after[first].by, after[first].ai], ['ai-cross', ['gemini', 'codex']])
+  assert.deepEqual({ ...after, [first]: null }, { ...before.$meta.review, [first]: null })
+  assert.match(r.out, /站長蓋過而且字沒改的 \d+ 個 key 不動/)
+  assert.equal(checkHome({ config: siteConfig, dir }).errors.length, 0)
+  for (const code of siteConfig.home.locales) assert.equal((await run(['stamp', '--locale', code, ...ai], { dir, config: siteConfig })).code, 0, code)
+  await assert.rejects(run(['stamp', '--locale', 'ja', '--by', 'ai-cross', '--ai', 'codex', '--at', AT], { dir, config: siteConfig }), /兩家不同公司/)
+  await assert.rejects(run(['rebase', '--key', first, '--reason', 'x', ...ai], { dir, config: siteConfig }), /AI 不能 rebase/)
+}))
+
 test('rebase：正本改了字但意思不變，已審的譯文跟著換基準，記在 $meta.rebases', () => withCopy(async (dir) => {
   await run(['stamp', '--locale', 'en', '--by', 'casper', '--at', AT], { dir, config })
   await run(['stamp', '--locale', 'ja', '--by', 'yuki', '--at', AT], { dir, config })

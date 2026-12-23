@@ -2,17 +2,18 @@
 //
 //   node scripts/i18n.mjs check                         G1 加各語系狀態摘要；npm test（i18n.test.mjs）與 prebuild 都跑。
 //                                                       G1 有錯才 exit 1；未審、outdated 只列在摘要（列進 home.locales 的語系由建置時的 G2 到 G9 擋）
-//   node scripts/i18n.mjs stamp --locale <code> --by <id> [--keys a,b] [--updated]
+//   node scripts/i18n.mjs stamp --locale <code> --by <id> [--keys a,b] [--updated] [--ai gemini,codex]
 //   node scripts/i18n.mjs rebase --key <key> --by <id> --reason "<為什麼>"
 //   node scripts/i18n.mjs report                        每個語系、每個 key 的狀態表
 //
-// 蓋章代表審稿人逐字看過。agent 不自己蓋章，只在審稿人當次明確指示時代為執行，--by 寫審稿人自己的 id。
+// 蓋章代表逐字看過。AI 交叉審過的用 --by ai-cross（workspace 決策 0027），--ai 寫起稿與審稿的兩家，站長蓋過而且字沒改的 key 不動，
+// AI 也不能 rebase；站長的 id 只在站長當次明確指示時代為執行。
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import siteConfig from '../source/.vitepress/site.config.mjs'
 import { HOME_DIR, SITE_HOME_CODES, homeFileProblems, readGlossary, validateSiteConfig } from '../source/.vitepress/lib/site-home.mjs'
-import { STAMP_REMINDER, fileKeyStates, rebaseFiles, reviewerProblem, stampFile, todayUtc } from '../source/.vitepress/theme/shared/shell/i18n/messages.mjs'
+import { AI_REVIEWER, STAMP_REMINDER, fileKeyStates, humanStampedKeys, rebaseFiles, reviewerProblem, stampFile, todayUtc } from '../source/.vitepress/theme/shared/shell/i18n/messages.mjs'
 import { leafKeys, worstState } from '../source/.vitepress/theme/shared/shell/i18n/review.mjs'
 import { sortLocaleCodes } from '../source/.vitepress/theme/shared/shell/i18n/locales.mjs'
 import { textWidth } from '../source/.vitepress/theme/shared/shell/i18n/seo.mjs'
@@ -110,7 +111,7 @@ export function formatReport({ config = siteConfig, dir = HOME_DIR } = {}) {
 
 /** 參數解析：stamp、rebase 共用 */
 export function parseArgs(argv) {
-  const o = { command: argv[0] ?? 'check', locale: null, by: null, keys: null, key: null, reason: null, updated: false, at: null }
+  const o = { command: argv[0] ?? 'check', locale: null, by: null, ai: null, keys: null, key: null, reason: null, updated: false, at: null }
   const rest = argv.slice(1)
   while (rest.length) {
     const a = rest.shift()
@@ -121,6 +122,7 @@ export function parseArgs(argv) {
     }
     if (a === '--locale') o.locale = val()
     else if (a === '--by') o.by = val()
+    else if (a === '--ai') o.ai = val().split(',').map((s) => s.trim()).filter(Boolean)
     else if (a === '--keys') o.keys = val().split(',').map((s) => s.trim()).filter(Boolean)
     else if (a === '--key') o.key = val()
     else if (a === '--reason') o.reason = val()
@@ -130,6 +132,7 @@ export function parseArgs(argv) {
   }
   if (!['check', 'stamp', 'rebase', 'report'].includes(o.command)) throw new Error(`不認得的指令：${o.command}（check、stamp、rebase、report）`)
   if (o.command === 'stamp' && (!o.locale || !o.by)) throw new Error('stamp 要給 --locale 與 --by')
+  if (o.command === 'rebase' && o.ai) throw new Error('--ai 只給蓋章用，AI 不能 rebase')
   if (o.command === 'rebase' && (!o.key || !o.by || !o.reason)) throw new Error('rebase 要給 --key、--by 與 --reason')
   if (o.at && !/^\d{4}-\d{2}-\d{2}$/.test(o.at)) throw new Error('--at 要是 YYYY-MM-DD')
   return o
@@ -165,8 +168,10 @@ export async function main(argv = process.argv.slice(2), { config = siteConfig, 
   if (o.command === 'stamp') {
     const file = files.get(o.locale)
     if (!file) throw new Error(`沒有 i18n/home/${o.locale}.json`)
-    const next = stampFile(file, source, { code: o.locale, by: o.by, at, keys: o.keys, updated: o.updated, reviewers: home.reviewers ?? {}, sourceLocale: src, label: REVIEWERS_LABEL })
+    const next = stampFile(file, source, { code: o.locale, id: 'home', by: o.by, ai: o.ai, at, keys: o.keys, updated: o.updated, reviewers: home.reviewers ?? {}, sourceLocale: src, label: REVIEWERS_LABEL })
     fs.writeFileSync(path.join(dir, `${o.locale}.json`), json(next))
+    const kept = o.by === AI_REVIEWER ? humanStampedKeys(file, source, { code: o.locale, keys: o.keys, sourceLocale: src }) : []
+    if (kept.length) log(`站長蓋過而且字沒改的 ${kept.length} 個 key 不動`)
     log(`已蓋章：i18n/home/${o.locale}.json（${o.keys ? o.keys.join('、') : '全部 key'}，${o.by}，${at}）`)
     return 0
   }

@@ -17,12 +17,13 @@ export default {
     // 外語首頁文案檔（i18n/home/<code>.json）的審稿人 id（不寫真名，0008 M.1 第 8 題）。
     // native 決定 nativeReviewer: 'required' 的語系能不能蓋章；同一個 id 在 shared/shell/i18n/reviewers.json 也有時，native 要相同（I.4）
     // ja、ko、de、es 照 0010（AI 交叉審＋站長看回譯）由站長蓋章，native: false
+    // ai-cross：AI 交叉審的章（workspace 決策 0027），紀錄的 ai 欄寫起稿與審稿的兩家
     reviewers: {
-      en: [{ id: 'casper', native: false }],
-      ja: [{ id: 'casper', native: false }],
-      ko: [{ id: 'casper', native: false }],
-      de: [{ id: 'casper', native: false }],
-      es: [{ id: 'casper', native: false }],
+      en: [{ id: 'casper', native: false }, { id: 'ai-cross', native: false }],
+      ja: [{ id: 'casper', native: false }, { id: 'ai-cross', native: false }],
+      ko: [{ id: 'casper', native: false }, { id: 'ai-cross', native: false }],
+      de: [{ id: 'casper', native: false }, { id: 'ai-cross', native: false }],
+      es: [{ id: 'casper', native: false }, { id: 'ai-cross', native: false }],
     },
     // 暫停收錄的外語首頁（lib/site-home.mjs 的 HOLD_ROBOTS、clusterCodes、homesOutOfSitemap）：頁照樣產生（上線後不拿掉，B.1），
     // robots 是 noindex, follow、沒有 hreflang；其他頁的 hreflang、og:locale:alternate、語言選單、頁尾、404 多語提示都不列它，也不能有連到它的連結。
