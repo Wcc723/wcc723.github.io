@@ -40,7 +40,7 @@ test('atom.xml：20 筆的 <id>、<link>、<published> 跟基準逐字相同；<
   assert.equal((ours.match(/<entry>/g) ?? []).length, 20)
   for (const tag of ['id', 'link', 'published', 'title']) assert.deepEqual(pick(ours, tag), pick(base, tag), tag)
   const nvm = ours.match(/<id>https:\/\/www\.casper\.tw\/development\/2022\/01\/10\/install-nvm\/<\/id>[\s\S]*?<updated>([^<]+)<\/updated>/)[1]
-  assert.equal(nvm, '2026-07-08T16:00:00.000Z') // updated: 2026-07-09
+  assert.equal(nvm, '2026-12-22T16:00:00.000Z') // updated: 2026-12-23
   const top = ours.match(/<updated>([^<]+)<\/updated>/)[1]
   assert.equal(top, taipeiIso(index.posts.slice(0, 20).map((p) => p.updated || p.date).sort().at(-1)))
 })
@@ -96,7 +96,7 @@ test('sitemap：lastmod 文章用 updated 或檔名日期，列表頁不寫；�
   const by = new Map(items.map((it) => [it.url, it]))
   assert.equal(items[0].url, '')
   assert.equal(items[1].url, index.posts[0].url.slice(1))
-  assert.equal(by.get('development/2022/01/10/install-nvm/').lastmod, '2026-07-09')
+  assert.equal(by.get('development/2022/01/10/install-nvm/').lastmod, '2026-12-23')
   assert.equal(by.get('development/2026/10/05/security-habits/').lastmod, '2026-10-05')
   for (const u of ['', 'categories/', 'categories/CSS/', 'tags/', 'tags/css/']) assert.ok(!('lastmod' in by.get(u)), u)
   for (const p of index.posts) assert.equal(by.get(p.url.slice(1)).lastmod, p.updated || p.date)
@@ -134,7 +134,7 @@ test('sitemap：外語首頁沒有 lastmod，VitePress 加的 xhtml:link（links
   assert.deepEqual(items.map((it) => it.url), ['', 'development/2022/01/10/install-nvm/', 'en/', 'ja/'])
   for (const it of items) assert.ok(!('links' in it), it.url)
   assert.deepEqual(items.filter((it) => /^(en|ja)\/$/.test(it.url)), [{ url: 'en/' }, { url: 'ja/' }])
-  assert.equal(items[1].lastmod, '2026-07-09')
+  assert.equal(items[1].lastmod, '2026-12-23')
 })
 
 test('atom.xml 與 content.json 只有文章，不收外語首頁', () => {

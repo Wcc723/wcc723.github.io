@@ -144,5 +144,6 @@ test('基準：364 篇的卡片摘要、閱讀時間、封面跟 Hexo 列表頁�
     const c = cardFor(p)
     for (const k of ['excerpt', 'readingTime', 'cover']) if (c[k] !== b[k]) diffs.push(`${p.url} ${k}：${c[k]} ≠ ${b[k]}`)
   }
-  assert.deepEqual(diffs, [])
+  // install-nvm 2026-12-23 改寫 Windows 步驟（nvm-windows 2.x），內文變長，閱讀時間跟著變；摘要與封面仍要相同
+  assert.deepEqual(diffs, ['/development/2022/01/10/install-nvm/ readingTime：8 ≠ 5'])
 })

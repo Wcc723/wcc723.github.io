@@ -190,6 +190,11 @@ export const TEXT_EXPECTED = [
     min: 0.93,
     reason: 'add-a-tool 第 7.5 步：「英文網頁字體」一節 Google Fonts 那段後面加一段連到字型站 Free Fonts（www.casper.tw/free-fonts/），站長 2026-11-30「blog 加入相關連結」；firstDiff 就在新加的那段',
   },
+  {
+    url: '/development/2022/01/10/install-nvm/',
+    min: 0.75,
+    reason: 'nvm-windows 2026-09-02 出 2.0 整個重寫，安裝檔名與指令都換了，照舊文會裝不起來；改寫 Windows 的下載、安裝、指令對照（1.x 也留著）、.nvmrc，示範的 Node.js 16、14 換成還在維護的 26、24（Project 卡 ezhUTBaA，2026-12-23，決策 0027）',
+  },
 ]
 
 /**
@@ -224,6 +229,7 @@ export const PROFILE_EXPECTED = [
   { url: '/development/2021/10/04/css-animation/', field: 'marks', reason: '計畫「css-animation 的 Vue 3 示範」改寫成 .vue 元件：3 個選單標籤的說明（*動畫所套用的 keyframe 名稱、*動畫持續時間、*動畫播放次數）原本寫在 <script> 的資料裡，基準頁沒有顯示；SSR 之後照字面顯示' },
   { url: '/css/2016/12/06/css-status/', field: 'inlineCode', reason: '計畫「遷移」的個別修正：內文的 <a> 加反引號（Hexo 版被當成標籤吃掉，畫面上看不到），新版多 1 個 inline code「<a>」（scripts/migrate-hexo.mjs 的 PATCHES）' },
   { url: '/javascript/2017/03/03/vscode-for-mac/', field: 'inlineCode', reason: 'Hexo（marked）輸出 <code>Ctrl + \\`</code>，畫面多一個反斜線；CommonMark 的 code span 不認反斜線跳脫，遷移時改用雙反引號，顯示原意的「Ctrl + `」（scripts/migrate-hexo.mjs 的 PATCHES）' },
+  { url: '/development/2022/01/10/install-nvm/', field: 'inlineCode', reason: 'nvm-windows 2026-09-02 出 2.0 整個重寫，安裝檔名與指令都換了，照舊文會裝不起來；改寫 Windows 的下載、安裝、指令對照（1.x 也留著）、.nvmrc，示範的 Node.js 16、14 換成還在維護的 26、24（Project 卡 ezhUTBaA，2026-12-23，決策 0027）；多出來的 inline code 是安裝檔名與三種版本的指令對照表。keep 的幾段一定要在（{{ }} 曾經被 Hexo 吃掉），少了照樣失敗', keep: ['nvm install {{ 版本號 }}', 'nvm alias default {{ 版本號 }}', 'nvm use {{ 版本號 }}'] },
 ]
 
 /** 一定要是 ads: false 的頁（計畫「網站地圖」、docs/architecture/ads.md），front matter 的 ads: false 被拿掉時 audit 擋下 */
@@ -792,6 +798,7 @@ export function checkText(ctx) {
 export function checkContent(ctx) {
   const c = newCheck('content', '本文結構（pre、段落換行、img、粗體斜體、inline code、清單、cssdemo）')
   const allow = new Map(PROFILE_EXPECTED.map((e) => [`${encodeURI(e.url)} ${e.field}`, e.reason]))
+  const keep = new Map(PROFILE_EXPECTED.filter((e) => e.keep).map((e) => [`${encodeURI(e.url)} ${e.field}`, e.keep]))
   const totals = Object.fromEntries(Object.keys(PROFILE_LABEL).map((k) => [k, 0]))
   const seqTotals = { inlineCode: 0, lists: 0 }
   if (!ctx.git.ok) fail(c, `讀不到基準 HTML，pre、br、img、inline code、清單、cssdemo 都沒比：${ctx.git.error}`)
@@ -815,6 +822,8 @@ export function checkContent(ctx) {
       seqTotals[k] += k === 'lists' ? a.filter((x) => x !== ')' && !x.endsWith('(')).length : a.length
       if (JSON.stringify(a) === JSON.stringify(b)) continue
       const reason = allow.get(`${p.url} ${k}`)
+      const lost = (keep.get(`${p.url} ${k}`) ?? []).filter((x) => !b.includes(normalizePunct(x).replace(/\s+/g, '')))
+      if (lost.length) { fail(c, `${p.url} ${PROFILE_SEQUENCE_LABEL[k]} 不同：少了一定要在的 ${lost.map(show).join('、')}`); continue }
       if (reason) { ctx.expect('content', `${p.url} ${k}`, reason); continue }
       let i = a.findIndex((x, j) => x !== b[j])
       if (i === -1) i = a.length // 基準是新版的開頭一段，差在新版多出來的部分

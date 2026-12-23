@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2FNVM.jpg?alt=media&token=a38ca452-71d3-4c5c-bcbd-6dc77e9d50e8
 published: true
-updated: 2026-07-09
+updated: 2026-12-23
 ---
 
 使用 NVM 已經是 Node.js 開發者必備的工具，它最大的用途在於可以輕鬆切換不同版本的 Node.js，尤其在後端的專案中，團隊需要統一的開發環境時可以精確切換到同一個 Node.js 子版本上，避免發生版本不同所發生的問題。
@@ -28,18 +28,22 @@ NVM 為 Node Version Manager 的縮寫，顧名思義就是「Node 版本管理�
 - 常見 NVM 指令及示範
 
 ## 安裝 NVM 環境
-接下來到 NVM 的 [GitHub 儲存庫下載](https://github.com/nvm-sh/nvm)，無論你是 Windows、MacOS、Unix 系統都有對應的安裝方式。
+安裝前先留意一下，Mac／Linux 和 Windows 用的其實是兩個獨立的專案。Mac、Linux（以及 Windows WSL）使用的是 [nvm-sh/nvm](https://github.com/nvm-sh/nvm)，原生 Windows 環境則是使用 [NVM for Windows](https://github.com/nvm-windows/nvm)，下面會分別介紹安裝步驟。
 
 #### Windows
-[NVM for Windows](https://github.com/coreybutler/nvm-windows) 有提供安裝工具，下載後照著安裝精靈依序完成即可運作，[下載連結](https://github.com/coreybutler/nvm-windows/releases)。
+[NVM for Windows](https://github.com/nvm-windows/nvm) 在 2026 年 9 月整個重寫並推出 2.x 版，有提供現成的安裝程式，直接到 [nvm-windows 下載頁](https://github.com/nvm-windows/nvm/releases) 取得最新正式版的安裝檔即可。
 
 ![nvm-windows 的 GitHub Releases 下載頁面](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2FCapture.PNG?alt=media&token=ac661f77-33c6-4c98-8d9a-43144e45e83d)
-> 請選擇 `nvm-setup` 下載並安裝
+> 上面的截圖是 1.x 的舊版畫面，當時的安裝檔叫 `nvm-setup.exe`。新版 2.x 已改為依架構命名，一般 Intel、AMD 電腦請下載 `nvm-<版本>-x64-setup.exe`，ARM 電腦請下載 `nvm-<版本>-arm64-setup.exe`；同一頁的 `*-sync.exe` 是從原始碼建置才要用的檔案，一般使用者不用下載。
 
-下載後依循著安裝精靈即可完成。
+下載後請直接以一般使用者身分執行安裝檔（不要用系統管理員身分執行），再照著安裝精靈的步驟完成即可；如果電腦原本就用官方安裝檔裝過 Node.js，安裝精靈預設會把該版本與全域套件搬進 nvm，並解除安裝原本的官方版。
 ![nvm-windows 安裝精靈的設定畫面](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F2.PNG?alt=media&token=1b528b03-2cb9-4953-8b3f-c1a833cb4346)
 
-完成後，打開「命令提示字元」可以試著輸入 `nvm`，如果看到類似以下畫面就算是完成了。
+習慣用指令安裝的人，也可以在終端機直接輸入 `winget install nvm-windows` 來裝。
+
+如果電腦裡原本就在用 1.x，不急著升級也能照這篇做，指令差別看後面的對照表就好。想升到 2.x 的話，1.x 內建的更新功能不會升到 2.x，要改用 2.x 安裝檔或 `winget install nvm-windows` 來升。原本在 1.1.7 以上只要直接跑 2.x 安裝檔，設定和裝過的 Node.js 都會搬過去；比 1.1.7 更舊的話，就要先備份再解除安裝。
+
+完成後，記得新開一個終端機或「命令提示字元」視窗再輸入 `nvm`，有跑出指令說明就代表安裝成功（下圖為舊版畫面，實際顯示內容以新版為準）。
 ![在命令提示字元輸入 nvm 顯示可用指令列表](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F3.PNG?alt=media&token=e03b523e-9294-46e9-81e4-f9a942385e01)
 
 #### MacOS
@@ -47,7 +51,7 @@ NVM 為 Node Version Manager 的縮寫，顧名思義就是「Node 版本管理�
 MacOS 則是使用指令進行安裝，打開「終端機」或自行安裝的「iTerm」等工具，輸入以下指令即可開始安裝，（安裝指令中的版本號請以官方 [repo 的最新 release](https://github.com/nvm-sh/nvm#installing-and-updating) 為準）。
 
 ```
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 ```
 
 安裝後預期會顯示以下片段及算安裝完成，而此時如果你有安裝其它指令工具，有可能會發生輸入 `nvm` 無法呼叫的狀況（例如：`zsh: command not found: nvm`）。
@@ -95,16 +99,28 @@ export NVM_DIR="$HOME/.nvm"
 - nvm current：顯示目前使用中的 Node.js 版本
 - nvm uninstall <span v-pre>{{ version }}</span>：移除已安裝的特定版本
 
+上面是 Mac 版的指令，Windows 版不太一樣，想確認自己是哪一版，1.x 可以輸入 `nvm version`，2.x 輸入 `nvm env` 就會列出版本。
+
+| 要做的事 | Mac | Windows 2.x | Windows 1.x |
+| --- | --- | --- | --- |
+| 查可安裝的版本 | `nvm ls-remote` | `nvm list releases` | `nvm list available` |
+| 安裝最新 LTS | `nvm install --lts` | `nvm install lts` | `nvm install lts` |
+| 設定預設版本 | `nvm alias default 26` | `nvm use 26`（專案有指定版本時，以專案為準） | `nvm use 26`（切過去就會一直用那一版） |
+| 看目前版本 | `nvm current` | `node -v`（預設版本看 `nvm default`） | `nvm current` |
+| 命令列權限 | 一般權限即可 | 不用系統管理員 | 要用系統管理員身分開命令列 |
+
 ## 示範
 第一次安裝，如果不清楚選擇哪一個版本，可到 [Node.js 官方網站](https://nodejs.org/en/) 查看，建議挑選標示 LTS（長期支援）的版本，穩定性較適合正式專案。
 ![Node.js 官方網站的版本下載頁面](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F7B4581E8-D4BD-4521-B2FB-A2F8C5BB47C0.png?alt=media&token=43bee2a1-f6aa-4be2-8ce4-5e917887a57f)
 
+下方示範畫面裡用的是當年的 Node.js 16 和 14，這兩個版本分別已在 2023 年 9 月與 4 月停止維護，所以指令已經換成目前的 LTS 版本 `26` 和 `24`，畫面上的版本號會跟你的不同。
+
 接下來依序輸入以下指令 `nvm install {{ 版本號 }}`，就會開始安裝 Node.js 的環境。
 ```
-nvm install 16
+nvm install 26
 ```
 
-安裝過程圖，安裝完成以後可以輸入 `node` 查看是否有正確安裝。
+安裝過程圖，安裝完成以後可以輸入 `node -v` 查看是否有正確安裝（Windows 版要先輸入 `nvm use 26` 切換過去）。
 ![nvm install 安裝 Node.js 的過程畫面](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F256D026B-3CCE-4052-9ECC-7004518D340F.png?alt=media&token=a46a0828-d922-4b9c-b356-22d402b859f3)
 
 以我們公司來說是以 Node.js 14 版為主，因此我另外安裝了 14 的版本在我的作業環境上。
@@ -113,15 +129,15 @@ nvm install 16
 關掉命令列重啟以後，再次輸入 `node -v`  會使用其中一個做為預設版本，以我 Mac 來說預設為 16 版。
 ![輸入 node -v 顯示目前預設的 Node.js 版本](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F55CE4478-D4CD-4E84-8E12-C7F504F47299.png?alt=media&token=2236eaa1-a7bb-404f-a0e9-7cc260988287)
 
-畢竟在公司是比較長的時間，因此可以使用 `nvm alias default {{ 版本號 }}` 將特定版本作為預設值（下次開啟為 14 版）。
+畢竟在公司是比較長的時間，因此可以使用 `nvm alias default {{ 版本號 }}` 將特定版本作為預設值（下次開啟為 24 版，要先用 `nvm install 24` 裝好）；Windows 版則是輸入 `nvm use 24`。
 ```
-nvm alias default 14
+nvm alias default 24
 ```
 
-命令列重啟後使用 `nvm list` 查看本機的狀態，可以看到當前版本為 14.18.2，並且預設版本也為此版號。
+命令列重啟後使用 `nvm list` 查看本機的狀態，下圖是當年的畫面，可以看到當前版本為 14.18.2，並且預設版本也為此版號。
 ![nvm list 顯示本機已安裝的 Node.js 版本與預設版本](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2FD136D51A-D682-49F2-8357-B4AA932B5AF1.png?alt=media&token=a594247b-1626-45a6-9c72-5c71607fe620)
 
-接下來想切換至特定版本，可以使用 `nvm use {{ 版本號 }}` 切換當前命令列所使用的 Node.js 版本。
+接下來想切換至特定版本，可以使用 `nvm use {{ 版本號 }}` 切換當前命令列所使用的 Node.js 版本（Windows 版換的是預設版本，2.x 的專案有指定版本時，仍以專案為準）。
 ![使用 nvm use 切換當前命令列的 Node.js 版本](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F4D13FD16-FB7C-4635-8211-E70A6C597F1C.png?alt=media&token=5f3c4ff3-8f9f-413e-b33c-ddf4848270a1)
 
 ## 用 .nvmrc 讓專案自動指定版本
@@ -132,5 +148,7 @@ lts/*
 ```
 
 之後在專案目錄下執行 `nvm use`，nvm 就會讀取 `.nvmrc` 自動切換到指定版本；其他成員 clone 專案後也只要 `nvm use` 就能對齊環境，避免「在我電腦上明明可以跑」的版本落差。
+
+Windows 版的部分，2.x 預設在執行 `node` 時就會自動讀 `.nvmrc`，不過那個版本要先裝好，預設不會自動安裝。還在用 1.x 的話沒有內建支援，要自己輸入 `nvm use` 加上版本號來切換。另外，2.x 官方文件列的格式只有版本號或版本範圍，沒有 `lts/*`，團隊裡有人用 Windows 時，`.nvmrc` 直接寫完整版本號（例如 `24.24.0`）就好。
 
 安裝完成，接下來回到你的專案試試看吧～

@@ -345,7 +345,7 @@ test('每頁沒有重複的 head 欄位，og:site_name 全站都是新站名（P
 test('article:published_time：文章是檔名日期的台北 00:00；about、/tags/ 用 front matter 的 date', () => {
   const r = (url) => results.find((x) => x.b.url === url).got
   assert.equal(r('/development/2022/01/10/install-nvm/').publishedTime, '2022-01-09T16:00:00.000Z')
-  assert.equal(r('/development/2022/01/10/install-nvm/').modifiedTime, '2026-07-08T16:00:00.000Z')
+  assert.equal(r('/development/2022/01/10/install-nvm/').modifiedTime, '2026-12-22T16:00:00.000Z')
   assert.equal(r('/javascript/2019/03/18/JS-THIS/').modifiedTime, r('/javascript/2019/03/18/JS-THIS/').publishedTime)
   assert.equal(r('/about/').publishedTime, '2019-11-12T07:28:32.000Z')
   assert.equal(r('/about/hexschool-traning.html').publishedTime, '2022-06-12T07:28:32.000Z')
@@ -432,7 +432,7 @@ test('JSON-LD：文章 BlogPosting＋BreadcrumbList＋Person，列表 Collection
   const [article, crumbs, person] = post
   assert.equal(article.headline, 'nvm 安裝教學：Windows／Mac 設定 Node.js 版本管理與常用指令')
   assert.equal(article.datePublished, '2022-01-10T00:00:00+08:00')
-  assert.equal(article.dateModified, '2026-07-09T00:00:00+08:00')
+  assert.equal(article.dateModified, '2026-12-23T00:00:00+08:00')
   assert.equal(article.mainEntityOfPage, 'https://www.casper.tw/development/2022/01/10/install-nvm/')
   assert.deepEqual(article.author, { '@id': PERSON_ID })
   assert.deepEqual(article.publisher, { '@id': PERSON_ID })

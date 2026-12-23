@@ -182,7 +182,7 @@ test('文章：post、上下篇（prev 較新、next 較舊）、接著讀、FB 
   const oldest = run(index.posts.at(-1).out)
   assert.equal(oldest.next, null)
   const nvm = run('development/2022/01/10/install-nvm/index.md')
-  assert.equal(nvm.post.updated, '2026-07-09')
+  assert.equal(nvm.post.updated, '2026-12-23')
 })
 
 test('relatedOf：分類太小時才補上下篇', () => {
