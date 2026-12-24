@@ -1,7 +1,7 @@
 ---
 title: 隱私權政策
-description: www.casper.tw 的隱私權政策：說明 Google 廣告與流量統計、Facebook 留言和像素會收集哪些資料，以及停用個人化廣告的方法。
-updated: 2026-12-09
+description: www.casper.tw 的隱私權政策：說明 Google 廣告與流量統計、Meta 像素會收集哪些資料，以及停用個人化廣告的方法。
+updated: 2026-12-25
 ---
 
 這頁說明你瀏覽 [www.casper.tw](/)，以及 casper.tw 子網域上的工具（以下合稱「本站」）時，有哪些資料會被收集、由誰收集、拿來做什麼，以及你可以怎麼關掉。本站由我（卡斯伯）個人經營，內容是前端技術文章，以及一些免費的線上小工具。
@@ -39,10 +39,9 @@ updated: 2026-12-09
 - 事件層級的資料會依照 Google Analytics 的資料保留設定，到期後自動刪除。
 - 不想被統計，可以安裝 Google 提供的 [Google Analytics 停用瀏覽器外掛程式](https://tools.google.com/dlpage/gaoptout)，或在瀏覽器裡封鎖 Cookie。
 
-## Facebook（Meta 像素與留言外掛）
+## Facebook（Meta 像素） {#Facebook（Meta-像素與留言外掛）}
 
 - **Meta 像素（Facebook Pixel）**：首頁、文章和列表頁等部落格頁面會載入，工具不載入；從歐洲經濟區、英國、瑞士造訪時完全不載入。它會把你瀏覽的頁面網址、瀏覽器資訊和 IP 位址傳給 Meta；如果你同時登入 Facebook，Meta 可能把這些紀錄跟你的帳號連結，用在 Facebook 與 Instagram 上的廣告成效衡量與廣告投放。我用它了解從 Facebook 來的讀者，以及在 Facebook 推廣文章的成效。
-- **Facebook 留言外掛**：文章頁和關於頁底下的留言框由 Facebook 提供。頁面載入時，你的瀏覽器會連到 Facebook 的伺服器，Facebook 可能因此收到你的 IP 位址與瀏覽器資訊，如果你已登入，也會知道你看了哪一頁。你留下的留言會用你的 Facebook 帳號公開顯示，由 Facebook 保存，要修改或刪除，請直接在留言框或 Facebook 上操作。從歐洲經濟區、英國、瑞士造訪時，留言框要按「顯示 Facebook 留言」才會載入。
 - 想調整 Meta 用來投放廣告的資料，可以到 Facebook 的帳號管理中心調整「廣告偏好設定」，包括其他商家分享給 Meta 的動態要不要用在廣告上。詳細內容請看 [Meta 隱私政策](https://www.facebook.com/privacy/policy/)。
 
 ## 網站主機與連線（GitHub Pages、Cloudflare）
@@ -56,7 +55,7 @@ updated: 2026-12-09
 
 ## 你可以怎麼做
 
-- 在瀏覽器設定裡封鎖或刪除 Cookie，或使用無痕視窗。封鎖之後文章一樣可以正常閱讀，只是 Facebook 留言這類外部功能可能顯示不出來。
+- 在瀏覽器設定裡封鎖或刪除 Cookie，或使用無痕視窗。封鎖之後文章一樣可以正常閱讀，只是嵌入影片這類外部內容可能顯示不出來。
 - 用上面各段提到的設定，停用個人化廣告、Google Analytics 或 Meta 的廣告追蹤。
 - 對這份政策有疑問，可以透過[聯絡頁](/contact/)列出的管道找我。
 
