@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { TOOLS, post, texts, toolName, toolUrl } from './site.mjs'
+import { TOOLS, loaded, post, texts, toolName, toolUrl } from './site.mjs'
 const nav = (p) => (p.phone ? '.cs-menu__panel' : '.cs-hdr__nav')
 const menu = async (p) => { if (p.phone) { await p.click('.cs-menu__btn'); await p.wait(() => document.querySelector('.cs-menu').open) } }
-const lang = async (p, code) => { await p.click('.cs-lang__btn'); return p.nav(() => p.click(`.cs-lang__list a[hreflang="${code}"]`)) }
+const lang = async (p, code) => { await loaded(p); await p.click('.cs-lang__btn'); return p.nav(() => p.click(`.cs-lang__list a[hreflang="${code}"]`)) }
 /** 每張工具卡：[名稱, 連到哪] */
 const cards = (p) => p.eval(() => [...document.querySelectorAll('#tools .cs-toolcard')].map((a) => [a.querySelector('.cs-toolcard__name > span').innerText.trim(), a.href]))
 const home = (code) => JSON.parse(readFileSync(new URL(`../../source/.vitepress/i18n/home/${code}.json`, import.meta.url), 'utf8'))
@@ -14,7 +14,9 @@ export default [
     await p.wait(() => { const r = document.querySelector('#tools').getBoundingClientRect(); return r.top >= -5 && r.top < innerHeight / 2 })
     // 名稱跟網址一起比：兩張卡的網址互換，單看網址清單是一樣的
     const seen = await cards(p); assert.deepEqual([...seen].sort(), TOOLS.map((t) => [toolName(t), toolUrl(t)]).sort()); assert.equal(await p.count('#tools a'), TOOLS.length)
-    await p.nav(() => p.click('#tools li:first-child a')); assert.equal(await p.eval(() => location.href), toolUrl(TOOLS.find((t) => toolName(t) === seen[0][0])))
+    // 到了別的站，不能用 p.nav：它會等部落格自己的「能操作」記號。看網址對、那一頁回 200
+    await p.click('#tools li:first-child a')
+    await p.wait((u) => location.href === u && document.readyState === 'complete' && performance.getEntriesByType('navigation')[0].responseStatus === 200, { args: [toolUrl(TOOLS.find((t) => toolName(t) === seen[0][0]))], timeout: 15000 })
   } },
   { name: '選單的文章、關於都到得了', path: '/', async run(p, assert) {
     for (const [n, to, h1] of [[2, '/categories/', '文章分類'], [3, '/about/', '關於卡斯伯']]) { await menu(p); assert.equal(await p.nav(() => p.click(`${nav(p)} a:nth-of-type(${n})`)), to); assert.equal(await p.text('h1'), h1) }

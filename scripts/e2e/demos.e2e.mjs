@@ -22,11 +22,12 @@ export default [
     await p.click('.gscd__switch'); await p.wait(() => !document.querySelector('.gscd__phases'))
   } },
   // 文章寫的示範程式分批載入，沒載到就只剩不會動的畫面
+  // 第 1 題要有一個 http 開頭的連結才成立。Cloudflare 會把一部分網域的 http 連結改成 https（2026-12-24 正式站的 Facebook 就是這樣，答對也會多框一個），換連結後一定要對正式站跑
   { name: '選取器練習：打什麼選取器，就框出選到的東西', path: post('css-selector').url, async run(p, assert) {
     const framed = (want) => p.wait((w) => [...document.querySelectorAll('#demo .outline')].map((e) => e.id || e.innerText.trim()).join() === w, { args: [want] })
-    await framed('Facebook,Google,Apple')
+    await framed('W3Schools,Google,Apple')
     // 放開按鍵才會算，所以打完再按一個鍵
-    for (const [css, want] of [['[href^="https"]', 'Google,Apple'], ['input, textarea', 'exampleFormControlInput1,exampleFormControlTextarea1,flexCheckDefault,flexCheckChecked'], ['[type=checkbox]', 'flexCheckChecked']]) {
+    for (const [css, want] of [['[href^="https"]', 'Google,Apple'], ['input, textarea', 'exampleFormControlInput1,exampleFormControlTextarea1,flexCheckDefault,flexCheckChecked'], ['[type=checkbox]', 'flexCheckChecked'], ['[href$="/tw/"]', 'Apple']]) {
       await p.fill('#selectorPractice', css); await p.key('End'); await framed(want); assert.match(await p.text('#preBlock'), /^document\.querySelectorAll\(/)
     }
   } },

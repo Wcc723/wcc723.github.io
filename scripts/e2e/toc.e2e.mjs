@@ -8,6 +8,14 @@ const landed = (p, id) => p.wait((x) => {
 }, { args: [id] })
 const current = (p) => p.eval(() => [...document.querySelectorAll('.post-toc [aria-current]')].map((a) => a.innerText.trim()))
 const isCurrent = (p, want) => p.wait((t) => { const a = [...document.querySelectorAll('.post-toc [aria-current]')]; return t ? a.length === 1 && a[0].innerText.trim() === t : !a.length }, { args: [want] })
+/** 像讀者一樣等畫面停好：同一個位置連看 5 次，看得到的圖也載好了。0.1 秒內連跳三段、圖還在載就按鍵，Safari 會不理第一下；隔 0.25 秒就正常，人碰不到 */
+const still = async (p) => {
+  await p.eval(() => { window.__still = { y: -1, n: 0 } })
+  await p.wait(() => {
+    const s = window.__still, busy = [...document.images].some((i) => { const r = i.getBoundingClientRect(); return !i.complete && r.bottom > 0 && r.top < innerHeight })
+    s.n = scrollY === s.y && !busy ? s.n + 1 : 0; s.y = scrollY; return s.n >= 5
+  })
+}
 const id = (p, text) => p.eval((t) => [...document.querySelectorAll('.prose h2, .prose h3')].find((h) => h.innerText.trim() === t)?.id, text)
 
 export default [
@@ -15,14 +23,15 @@ export default [
     const want = headings(LONG); assert.deepEqual(await texts(p, LINK), want, '目錄跟文章的標題對不上'); await isCurrent(p, '')
     // 挑內容比畫面三成長的段落。短的段落另外測（toc-short）
     for (const n of [5, want.length - 1, 1]) {
-      await p.click(`.post-toc__item:nth-child(${n + 1}) a`); await landed(p, await id(p, want[n])); await isCurrent(p, want[n])
+      await p.click(`.post-toc__item:nth-child(${n + 1}) a`); await landed(p, await id(p, want[n])); await isCurrent(p, want[n]); await still(p)
     }
     // 不點目錄，自己往下讀，標的段落也要跟著往後。要真的按鍵捲：點過目錄以後，網站等讀者自己捲了才換標記，程式捲的不算
-    const from = want.indexOf((await current(p))[0]); for (let i = 0; i < 3; i += 1) await p.key('PageDown')
-    // 等捲動停好（同一個位置連看 5 次）再看。標的要是正在讀的那一段：標題已經到畫面上半部，下一段的標題還沒捲出去
+    const from = want.indexOf((await current(p))[0])
+    for (let i = 0; i < 3; i += 1) { const y = await p.eval(() => scrollY); await p.key('PageDown'); await p.wait((old) => scrollY > old, { args: [y] }); await still(p) }
+    // 標的要是正在讀的那一段：標題已經到畫面上半部，下一段的標題還沒捲出去
     await p.wait((n) => {
-      const h = [...document.querySelectorAll('.prose :is(h2, h3)')].map((e) => e.getBoundingClientRect().top), i = [...document.querySelectorAll('.post-toc a')].findIndex((a) => a.hasAttribute('aria-current')), s = window.__still ??= { y: -1, n: 0 }
-      s.n = scrollY === s.y ? s.n + 1 : 0; s.y = scrollY; return s.n >= 5 && i > n && h[i] < innerHeight / 2 && (h[i + 1] ?? 1) > 0
+      const h = [...document.querySelectorAll('.prose :is(h2, h3)')].map((e) => e.getBoundingClientRect().top), i = [...document.querySelectorAll('.post-toc a')].findIndex((a) => a.hasAttribute('aria-current'))
+      return i > n && h[i] < innerHeight / 2 && (h[i + 1] ?? 1) > 0
     }, { args: [from] })
     await p.eval(() => scrollTo({ top: 0, behavior: 'instant' })); await isCurrent(p, '')
   } },

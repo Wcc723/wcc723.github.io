@@ -36,6 +36,9 @@ export const links = (p, q) => p.eval((s) => [...document.querySelectorAll(s)].m
 /** 分批載入的元件接手了沒（Vue 把按鈕的事件記在元素的 Symbol 上） */
 export const alive = (p, q) => p.wait((s) => { const e = document.querySelector(s); return !!e && Object.getOwnPropertySymbols(e).length > 0 }, { args: [q] })
 
+/** 這一頁分批載入的檔都載完了。Safari 還沒載完就換頁，會替被丟下的那一頁報 module script failed；讀者看不到，新的那頁和按上一頁都正常 */
+export const loaded = (p) => p.wait(() => [...document.querySelectorAll('link[rel=modulepreload]')].every((l) => performance.getEntriesByName(l.href).some((e) => e.responseEnd > 0)))
+
 /** 真的滑一下：手機用手指、電腦用滾輪。從畫面上的 (x, y) 開始，往右看 dx、往下看 dy。只有 Chrome 有 */
 export async function swipe(p, x, y, dx, dy) {
   if (!p.phone) { await p.raw.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: dx, deltaY: dy }); return }
@@ -56,6 +59,12 @@ const EMBEDS = new Set([
   ...POSTS.flatMap((x) => [...x.body.matchAll(/<(?:iframe|script|video|audio|source|link)\b[^>]*?\s(?:src|href)=["']((?:https?:)?\/\/[^"']+)/g)].map((m) => new URL(m[1].replaceAll('&amp;', '&'), 'https://www.casper.tw').href)),
 ])
 const embed = (q) => (EMBEDS.has(q.url) ? ok({ document: 'text/html', script: 'text/javascript', stylesheet: 'text/css' }[q.type] ?? 'video/mp4', '') : null)
+/** 測正式站也把文章嵌的東西換成空的：只看有沒有到那一篇的測試用。不然點到哪一篇，就連那篇的 YouTube、舊示範自己的錯一起算 */
+export const blankEmbeds = (p) => p.route(async (q) => {
+  if (!p.live || q.type !== 'stylesheet') return embed(q)
+  // 舊示範的樣式檔用真的，壞了要報錯；只拿掉裡面用 http 抓的 Google 字型（瀏覽器一定會擋，2026-12-24 決定先不修）
+  const r = await fetch(q.url); return r.ok ? ok('text/css', (await r.text()).replace(/@import url\("http:\/\/fonts\.googleapis\.com\/[^)]*\);/g, '')) : null
+})
 // 沒有做過尺寸的舊圖、示範用的外站圖（例如 Unsplash）：只認原始檔寫的那個網址
 const PICS = new Set(POSTS.flatMap((x) => [...x.body.matchAll(/(?:https?:)?\/\/[^\s"'<>()\\]+/g)].flatMap(([u]) => { try { return new URL(u.replaceAll('&amp;', '&'), 'https://www.casper.tw').href } catch { return [] } })))
 const photo = (q) => { if (q.type !== 'image') return null; const i = SIZE.get(q.url); return i?.w ? pic(i.w, i.h) : PICS.has(q.url) ? pic(1, 1) : null }

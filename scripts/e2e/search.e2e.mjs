@@ -1,4 +1,4 @@
-import { TOOLS, hits, swipe, toolUrl } from './site.mjs'
+import { TOOLS, blankEmbeds, hits, swipe, toolUrl } from './site.mjs'
 const INPUT = '.search-modal__input', HIT = '.search-hit a'
 /** 每一列：[標題, 連到哪]，標題前面的「工具」標籤不算 */
 const shown = (p) => p.eval((q) => [...document.querySelectorAll(q)].map((a) => [[...a.querySelector('.search-hit__title').childNodes].filter((n) => !n.classList?.contains('search-hit__kind')).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim(), a.href]), HIT)
@@ -16,7 +16,7 @@ const noTrip = async (p, assert, fn, why) => {
 
 export default [
   { name: '打中文、英文、兩個詞都找得到，點下去就是那一篇', path: '/', on: ['phone', 'desktop', 'safari'], async run(p, assert) {
-    await open(p)
+    blankEmbeds(p); await open(p)
     // NodeJS 大多只寫在標籤裡，標題沒有
     for (const q of ['NodeJS', '抽獎', 'css 選取器']) {
       await search(p, q); assert.ok(hits(q).length, `原始檔裡沒有「${q}」，換一個詞`); assert.deepEqual(await shown(p), hits(q), `「${q}」的結果不對`)
@@ -28,7 +28,7 @@ export default [
   } },
   // 方向鍵是程式幫忙捲的，結果區鎖住了也會動；手指和滾輪不會，所以要真的滑
   { name: '結果很多時往下滑得到後面的，點到的就是那一篇', path: '/', async run(p, assert) {
-    await open(p); await search(p, 'javascript'); const { x, y } = await p.eval(() => { const r = document.querySelector('.search-modal__results').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
+    blankEmbeds(p); await open(p); await search(p, 'javascript'); const { x, y } = await p.eval(() => { const r = document.querySelector('.search-modal__results').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
     /** 等手指放開後的慣性停下來，回捲到哪 */
     const top = () => p.eval(async () => { const e = document.querySelector('.search-modal__results'); for (let last = -1, same = 0; same < 4;) { await new Promise((r) => { setTimeout(r, 30) }); same = e.scrollTop === last ? same + 1 : 0; last = e.scrollTop } return e.scrollTop })
     for (let i = 0; i < 3; i += 1) { await swipe(p, x, y + 80, 0, 160); await top() }
@@ -37,7 +37,7 @@ export default [
     await p.nav(() => p.at(x, y)); assert.equal(await here(p), hits('javascript')[n][1])
   } },
   { name: '快捷鍵打開，方向鍵選，Enter 開選到的那一篇', path: '/categories/', on: ['desktop', 'safari-desktop'], async run(p, assert) {
-    await p.key('/'); await focused(p); await p.key('Escape'); await closed(p)
+    blankEmbeds(p); await p.key('/'); await focused(p); await p.key('Escape'); await closed(p)
     await p.key('k', { meta: true }); await focused(p); await search(p, 'javascript')
     // 這個詞的文章超過 50 篇，只列前 50 筆
     const urls = await shown(p); assert.equal(urls.length, 50); assert.deepEqual(urls, hits('javascript'))
