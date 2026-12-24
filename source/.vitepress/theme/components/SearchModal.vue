@@ -79,7 +79,13 @@ function go(i: number) {
   if (hit) window.location.href = hit.url
 }
 
+// 注音、拼音這類輸入法還在選字時，Esc、方向鍵、Enter 是給輸入法用的，不能當成我們的快捷鍵。
+// Mac 的 Safari 選好字的那個 Enter，isComposing 已經是 false，只剩 keyCode 229 認得出來（WebKit bug 165004）。
+// Android 的螢幕鍵盤平常打字也可能回 229，不能拿來判斷，那邊只看 isComposing
+const byIme = (e: KeyboardEvent) => e.isComposing || (e.keyCode === 229 && !/Android/.test(navigator.userAgent))
+
 function onInputKey(e: KeyboardEvent) {
+  if (byIme(e)) return
   const n = results.value.length
   if (e.key === 'ArrowDown' && n) {
     e.preventDefault()
@@ -89,7 +95,7 @@ function onInputKey(e: KeyboardEvent) {
     e.preventDefault()
     active.value = (active.value - 1 + n) % n
     scrollActive()
-  } else if (e.key === 'Enter' && !e.isComposing) {
+  } else if (e.key === 'Enter') {
     e.preventDefault()
     go(active.value)
   }
@@ -115,6 +121,7 @@ const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))
 
 function onGlobalKey(e: KeyboardEvent) {
+  if (byIme(e)) return
   if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
     e.preventDefault()
     if (open.value) closeSearch()

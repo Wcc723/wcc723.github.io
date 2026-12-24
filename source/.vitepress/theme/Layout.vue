@@ -59,6 +59,7 @@ const skipText = computed<string>(() => (__CS_SHARED_SHELL__ && frontmatter.valu
     </main>
     <component :is="SharedFooter" v-if="sharedShell" />
     <SiteFooter v-else />
-    <SearchModal />
+    <!-- 外語首頁沒有搜尋鈕，⌘K 也不要跳出中文的搜尋視窗 -->
+    <SearchModal v-if="pageType !== 'site-home'" />
   </div>
 </template>
