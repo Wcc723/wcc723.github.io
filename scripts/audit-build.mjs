@@ -202,6 +202,31 @@ export const TEXT_EXPECTED = [
     min: 0.75,
     reason: 'nvm-windows 2026-09-02 出 2.0 整個重寫，安裝檔名與指令都換了，照舊文會裝不起來；改寫 Windows 的下載、安裝、指令對照（1.x 也留著）、.nvmrc，示範的 Node.js 16、14 換成還在維護的 26、24（Project 卡 ezhUTBaA，2026-12-23，決策 0027）',
   },
+  {
+    url: '/css/2017/03/22/css-grid-layout/',
+    min: 0.92,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：加一段註記說現在各瀏覽器都支援 Grid；subgrid 從 display 的值拿掉，加註並補一段寫在 grid-template-columns 的範例',
+  },
+  {
+    url: '/d3js/2014/10/11/Ironman-30-days-12/',
+    min: 0.83,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：舊的 d3.csv() 範例保留，後面加註適用版本，補一段第 5 版之後的 .then() 寫法（內文短，加一段就低於門檻）',
+  },
+  {
+    url: '/development/2020/02/02/jest-intro/',
+    min: 0.97,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：Jest 22 換成 30，package.json 範例裡的註解移到內文，監控範例保留 test 指令，加一則註記',
+  },
+  {
+    url: '/development/2020/02/16/all-new-promise/',
+    min: 0.97,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：new Promise() 補上要傳入的函式，race、resolve 的說明改正，開發者工具的欄位名稱換新，加兩則註記',
+  },
+  {
+    url: '/development/2020/10/04/js-array-methods/',
+    min: 0.96,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：內文與目錄文字的 include() 改 includes()（標題與 id 不動），pop()、splice() 的說明改正，提醒範例前重貼初始資料',
+  },
 ]
 
 /**
@@ -237,6 +262,20 @@ export const PROFILE_EXPECTED = [
   { url: '/css/2016/12/06/css-status/', field: 'inlineCode', reason: '計畫「遷移」的個別修正：內文的 <a> 加反引號（Hexo 版被當成標籤吃掉，畫面上看不到），新版多 1 個 inline code「<a>」（scripts/migrate-hexo.mjs 的 PATCHES）' },
   { url: '/javascript/2017/03/03/vscode-for-mac/', field: 'inlineCode', reason: 'Hexo（marked）輸出 <code>Ctrl + \\`</code>，畫面多一個反斜線；CommonMark 的 code span 不認反斜線跳脫，遷移時改用雙反引號，顯示原意的「Ctrl + `」（scripts/migrate-hexo.mjs 的 PATCHES）' },
   { url: '/development/2022/01/10/install-nvm/', field: 'inlineCode', reason: 'nvm-windows 2026-09-02 出 2.0 整個重寫，安裝檔名與指令都換了，照舊文會裝不起來；改寫 Windows 的下載、安裝、指令對照（1.x 也留著）、.nvmrc，示範的 Node.js 16、14 換成還在維護的 26、24（Project 卡 ezhUTBaA，2026-12-23，決策 0027）；多出來的 inline code 是安裝檔名與三種版本的指令對照表。keep 的幾段一定要在（{{ }} 曾經被 Hexo 吃掉），少了照樣失敗', keep: ['nvm install {{ 版本號 }}', 'nvm alias default {{ 版本號 }}', 'nvm use {{ 版本號 }}'] },
+  { url: '/css/2017/03/22/css-grid-layout/', field: 'pre', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：補一段 grid-template-columns: subgrid 的範例' },
+  { url: '/css/2017/03/22/css-grid-layout/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：更新註記裡的 subgrid、display' },
+  { url: '/d3js/2014/10/11/Ironman-30-days-12/', field: 'pre', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：補一段第 5 版之後的 d3.csv().then() 範例' },
+  { url: '/d3js/2014/10/11/Ironman-30-days-12/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：更新註記裡的 d3.csv()' },
+  { url: '/development/2019/11/23/ten-mins-learn-markdown/', field: 'emphasis', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：示範結果裡「* 普通文字 *」「** 普通文字 **」符號與文字之間有空白，實際上不會變成斜體、粗體，改成照字面顯示' },
+  { url: '/development/2019/11/23/ten-mins-learn-markdown/', field: 'marks', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：同上：多出來的 6 個 * 就是照字面顯示的示範' },
+  { url: '/development/2019/11/23/ten-mins-learn-markdown/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：規則說明補上 _ 夾在中文字之間不生效，加一則更新註記' },
+  { url: '/development/2020/02/02/jest-intro/', field: 'img', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：拿掉已經 404 的 YouTube 縮圖（i.ytimg.com/vi/ixoK4PV7x0A）' },
+  { url: '/development/2020/02/02/jest-intro/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：package.json 範例裡的註解移到內文（JSON 不支援註解），加一則更新註記' },
+  { url: '/development/2020/02/16/all-new-promise/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：更新註記裡的 [[PromiseState]]、[[PromiseResult]]、fulfilled、Promise.race、Promise.resolve' },
+  { url: '/development/2020/03/25/import-export/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：具名匯出補上 export const fn = () => {} 的寫法' },
+  { url: '/development/2020/10/04/js-array-methods/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：include() 改 includes()，加一則更新註記' },
+  { url: '/javascript/2017/06/29/es6-native-array/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：更新註記裡的 forEach()、reduce()' },
+  { url: '/javascript/2017/12/24/javascript-spread-operator/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：更新註記裡的 updateEasyCard(0)' },
 ]
 
 /** 一定要是 ads: false 的頁（計畫「網站地圖」、docs/architecture/ads.md），front matter 的 ads: false 被拿掉時 audit 擋下 */

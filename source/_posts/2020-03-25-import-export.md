@@ -9,6 +9,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F202003%2Fimg-import-export.png?alt=media&token=b0833260-7033-4045-bd6d-4e74df3f6ad5
 published: true
+updated: 2026-12-24
 ---
 
 `import`、`export` 是 JavaScript 模組管理的方法，可以將每個檔案視為一個獨立的模組匯出，並在另一個檔案匯入使用。透過此方式每個檔案更能專注在特定的功能上，且能避免單一檔案過度龐大。
@@ -67,7 +68,7 @@ const obj2 = { name: 'obj2' };
 export default { obj, obj2 };
 ```
 
-上段介紹的具名匯出所匯出的函式必須使用**函數陳述式**，而 `export default` 則可以直接使用匿名函式的形式匯出，就不需要預先定義。
+具名匯出的函式必須要有**名稱**，可以使用函式陳述式或 `export const fn = () => {}`，而 `export default` 則可以直接使用匿名函式的形式匯出，就不需要預先定義。
 ```js
 // 匯出匿名函式
 export default function() {
@@ -150,10 +151,10 @@ fn(); // 直接執行函式
 
 #### 匯入 named export
 
-具名的匯出方式，則需要使用**解構的語法**將特定的模組取出（命名需與匯出的名稱一致），並且只有被匯入的原始碼片段才能夠被執行。
+具名的匯出方式，則需要使用**解構的語法**將特定的模組取出（命名需與匯出的名稱一致）。另外，匯入時整個模組檔案都會執行一次，只是沒有匯入的部分在目前的檔案內無法取用。
 ```js
 // export file
-export const obj = { name: 'obj'}; // 此段如果沒有被匯入，則無法運作
+export const obj = { name: 'obj'}; // 此段如果沒有被匯入，則無法在 import file 內取用
 export function fn() {
   console.log('這是一段函式')
 }
@@ -245,6 +246,8 @@ import './fn.js';
 - 預設匯入時，無法確認該模組內是否有特定變數
 
 因此在開發大型專案、開源套件、眾多模組時，大多都會推薦使用 `named export` 的形式，不過這並非強制性的要求，大家也可以是自己開發上的需求做選擇。
+
+> 2026/12 更新：修正具名匯出函式的寫法，以及匯入模組時會執行哪些程式碼的說明。
 
 相關文件：
 - [深入理解 TypeScript - export default 被认为是有害的](https://jkchao.github.io/typescript-book-chinese/tips/avoidExportDefault.html#commonjs-%E4%BA%92%E7%94%A8)

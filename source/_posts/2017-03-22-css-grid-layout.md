@@ -9,6 +9,7 @@ jsdemo:
 thumbnail: 
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fs_1E340AD7809EDC17E1CE05A890D5C5BC743073124AFCE711A7E632C8E15F1686_1489479687278_file.png?alt=media&token=b902a96f-d842-4148-9c7d-60a137e4c2e7
 published: true
+updated: 2026-12-24
 ---
 
 CSS gird 在最近 Chrome 更新已經慢慢開始支援 (就是還很久才會完全支援的意思)，開始之前還是來介紹一些語法。
@@ -16,6 +17,8 @@ CSS gird 在最近 Chrome 更新已經慢慢開始支援 (就是還很久才會�
 與 CSS Flex 一樣，CSS Grid 用兩個部分來看比較快，一個是屬於外部容器的屬性，另一個是屬於內部容器的屬性；從外開始向內看可以加快理解的速度。
 
 <!-- more -->
+
+> 2026/12 更新：開頭提到的支援度是 2017 年的狀況，現在 Chrome、Firefox、Safari、Edge 都已經支援 CSS Grid 的基本語法了。
 
 CSS Grid 可以做什麼呢？這邊提供一個簡單範例給大家看看，相同的 Grid System 如果使用 float 需要多很多層，還要注意清除浮動等等。在 CSS grid 的加持下每個 class 都僅需少量的屬性就可做到相同的效果。
 
@@ -35,7 +38,23 @@ CSS Grid 可以做什麼呢？這邊提供一個簡單範例給大家看看，�
 
 ```css
 .container {
-  display: grid | inline-grid | subgrid;
+  display: grid | inline-grid;
+}
+```
+
+> 2026/12 更新：原本把 `subgrid` 寫成 `display` 的值，這樣是不會有作用的，內層要沿用外層的格線時，需要寫在 `grid-template-columns` 或 `grid-template-rows`，如下：
+
+```css
+.container {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+}
+
+/* .item 是 .container 的子元素 */
+.item {
+  display: grid;
+  grid-column: span 3;
+  grid-template-columns: subgrid;
 }
 ```
 

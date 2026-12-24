@@ -10,6 +10,7 @@ jsdemo:
 thumbnail:
 photo:    https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F20170629.png?alt=media&token=2db01bf7-e82a-4d54-bd43-7cb17a53592d
 published: true
+updated: 2026-12-24
 ---
 
 陣列處理技巧是 JavaScript 中非常重要的一塊，現在框架大亂鬥的時代，框架基本上對於 DOM 的處理都有屬於自己一套良好的方法。只要能夠對於陣列資料操作熟悉，配合框架就能夠將開發效率更上層樓。
@@ -57,6 +58,8 @@ var people = [
   }
 ];
 ```
+
+> 2026/12 更新：每個段落的結果都是以這份初始資料為準，如果依序執行，`forEach()` 會把 age 加 1，後面 `reduce()` 的結果就會變成 50 及 25，記得先重新貼上初始資料。
 
 ## Array.prototype.filter()
 
@@ -202,7 +205,7 @@ some() 與 every() 非常接近，都是回傳 true or false，差異僅在 ever
 
 ```js
 var ans = people.some(function(item, index, array){
-  return item.age > 10 // 當全部 age 大於 10 才能回傳 true
+  return item.age > 10 // 只要有一個 age 大於 10 就會回傳 true
 });
 console.log(ans);  // true: 只要有部分符合，則為 true
 

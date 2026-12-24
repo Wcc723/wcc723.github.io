@@ -10,6 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F202002%2Fimg-promise-Saint-Seiya.png?alt=media&token=6efc3208-ad24-41f7-a20d-bc8ddabaeef9
 published: true
+updated: 2026-12-24
 ---
 
 最近直播介紹如何串接開源資料，也剛好許多朋友詢問到 Ajax、Promise 相關的問題，因此重新撰寫一篇文來介紹 Promise，這篇文章也與過去形勢不太一樣，試著先將常見的問題放在前頭，接下來才開始介紹 Promise。
@@ -99,7 +100,7 @@ Promise 建構函式 **new 出的物件**，則可以使用其中的原型方法
 
 透過 `new Promise()` 的方式建立 `p` 物件，此時 p 就能使用 Promise 的原型方法：
 ```js
-const p = new Promise();
+const p = new Promise((resolve) => resolve()); // 必須傳入一個函式，下方會接著說明
 
 p.then();    // Promise 回傳正確
 p.catch();   // Promise 回傳失敗
@@ -137,8 +138,10 @@ console.dir(promise());
 ```
 	
 在 Promise 的執行函式中，可以看到以下兩個屬性：
-* *[[PromiseStatus]]*: `"pending"` -> 表示目前的進度狀態
-- *[[PromiseValue]]*: `undefined`  -> 表示 `resolve` 或 `reject` 回傳的值
+* *[[PromiseState]]*: `"pending"` -> 表示目前的進度狀態
+- *[[PromiseResult]]*: `undefined`  -> 表示 `resolve` 或 `reject` 傳入的值
+
+> 2026/12 更新：現在 Chrome 開發者工具顯示的是 `[[PromiseState]]` 及 `[[PromiseResult]]`，成功時的狀態則為 `"fulfilled"`，以下截圖是舊版的名稱。
 
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F202002%2FA14E1FA8-23ED-4317-B421-F0555976FE69.png?alt=media&token=a5199945-3cc6-4f06-8050-218ab1eeee91)
 
@@ -374,7 +377,7 @@ Promise.all([promise(1), promise(2), promise(3, 3000)])
 
 ### Promise.race
 
-透過陣列的形式傳入多個 promise 函式，在全部執行完成後回傳**單一結果**，結果為第一個運行完成的，以下範例來說就會回傳 `promise(1)` 的結果。
+透過陣列的形式傳入多個 promise 函式，只要其中一個先有結果（無論成功或失敗）就會回傳**單一結果**，不會等待其它的執行完成，以下範例來說就會回傳 `promise(1)` 的結果。
 
 ```js
 Promise.race([promise(1), promise(2), promise(3, 3000)]).then(res => {
@@ -412,10 +415,12 @@ result.then(res => {
 // rejected result
 ```
 
-注意：`Promise.reject`、`Promise.resolve` 是直接定義結果，無論傳入的是否為 Promise 物件。
+注意：`Promise.reject` 是直接定義結果，無論傳入的是否為 Promise 物件；而 `Promise.resolve` 如果傳入的是 Promise 物件，則會沿用該 Promise 的結果，並不一定是成功。
+
+> 2026/12 更新：修正 `Promise.race`、`Promise.resolve` 的說明。
 
 
 
 參考文章：
-- Google 開發者文件：https://developers.google.com/web/fundamentals/primers/promises
+- Google 開發者文件：https://web.dev/articles/promises
 - MDN Promise：https://developer.mozilla.org/zh-TW/docs/Web/JavaScript/Reference/Global_Objects/Promise

@@ -144,6 +144,11 @@ test('基準：364 篇的卡片摘要、閱讀時間、封面跟 Hexo 列表頁�
     const c = cardFor(p)
     for (const k of ['excerpt', 'readingTime', 'cover']) if (c[k] !== b[k]) diffs.push(`${p.url} ${k}：${c[k]} ≠ ${b[k]}`)
   }
-  // install-nvm 2026-12-23 改寫 Windows 步驟（nvm-windows 2.x），內文變長，閱讀時間跟著變；摘要與封面仍要相同
-  assert.deepEqual(diffs, ['/development/2022/01/10/install-nvm/ readingTime：8 ≠ 5'])
+  // 內文改過的文章，閱讀時間跟著變；摘要與封面仍要相同
+  // install-nvm 2026-12-23 改寫 Windows 步驟（nvm-windows 2.x）；其餘是 2026-12-24 內容更正（加更新註記，凍結值改成重算）
+  assert.deepEqual(diffs.sort(), [
+    '/development/2020/03/25/import-export/ readingTime：6 ≠ 7',
+    '/development/2022/01/10/install-nvm/ readingTime：8 ≠ 5',
+    '/javascript/2017/06/29/es6-native-array/ readingTime：5 ≠ 6',
+  ])
 })

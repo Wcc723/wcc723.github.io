@@ -10,6 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Firon2020_19.jpg?alt=media&token=8d6a40c4-0b89-4e5c-b7cd-d512cc400264
 published: true
+updated: 2026-12-24
 ---
 
 本篇陣列方法是延伸過去寫的 [JavaScript 陣列處理方法](https://wcc723.github.io/javascript/2017/06/29/es6-native-array/)，目前的框架主流觀念都是「關注點分離」，框架主要都是負責畫面上的渲染；資料面完全交由給原生的 JS 處理，因此，對於資料處理的語法就需要有更高的掌握度。
@@ -23,12 +24,12 @@ published: true
 - [splice()](#Array-prototype-splice)
 - [reverse()](#Array-prototype-reverse)
 - [concat()](#Array-prototype-concat)
-- [include()](#Array-prototype-include)
+- [includes()](#Array-prototype-include)
 - [indexOf()](#Array-prototype-indexOf)
 - [join()](#Array-prototype-join)
 
 ## 初始資料
-本篇的篇幅較長，因此就不會將初始得陣列附在每個段落上，而所有範例都可以在 `Chrome Console` 上運行，如果遇到錯誤可先確認變數是否有宣告成陣列。
+本篇的篇幅較長，因此就不會將初始得陣列附在每個段落上，而所有範例都可以在 `Chrome Console` 上運行，如果遇到錯誤可先確認變數是否有宣告成陣列（部分方法會改變原有的陣列，每個範例運行前請先重新貼上初始資料）。
 ```
 var array = ['小明', '杰倫', '漂亮阿姨', '小美']
 ```
@@ -78,7 +79,7 @@ console.log(array); // ["小明", "杰倫", "漂亮阿姨"]
 
 與 `shift()` 相同，`pop()` 也會回傳被移除的值。
 ```js
-console.log(array.shift()); // 小明
+console.log(array.pop()); // 小美
 ```
 
 
@@ -100,7 +101,7 @@ array.splice(2, 2);
 console.log(array); // ["小明", "杰倫"]
 ```
 
-> 額外說明：`splice` 也會回傳值，回傳結果為陣列的本身。
+> 額外說明：`splice` 也會回傳值，回傳結果為 “被移除的值” 所組成的陣列，如果沒有移除則為空陣列。
 
 ## Array.prototype.reverse()
 就如同字面上的意思，`reverse()` 會反轉陣列的本身。
@@ -110,7 +111,7 @@ array.reverse();
 console.log(array); // ["小美", "漂亮阿姨", "杰倫", "小明"]
 ```
 
-> 額外說明：回傳結果一樣為陣列的本身。
+> 額外說明：回傳結果為陣列的本身。
 
 ## Array.prototype.concat()
 `concat` 與上述的不同，呼叫此語法時並不會直接操作原有的陣列。
@@ -124,16 +125,18 @@ console.log(newArray); // ["小明", "杰倫", "漂亮阿姨", "小美", "老爸
 > `array` 依然是 `["小明", "杰倫", "漂亮阿姨", "小美"]`
 
 ## Array.prototype.include()
-`include` 可以用來檢查陣列中是否包含特定值，結果會透過回傳的方式取得。
+`includes()` 可以用來檢查陣列中是否包含特定值，結果會透過回傳的方式取得。
 
 ```js
 console.log(array.includes('漂亮阿姨')); // true
 console.log(array.includes('阿明'));    // false
 ```
 
+> 2026/12 更新：標題的 `include()` 少了一個 s，正確的方法名稱是 `includes()`；另外也修正了 `pop()` 的範例及 `splice()` 的回傳值說明。
+
 
 ## Array.prototype.indexOf()
-與 `include()` 運作上相當類似，僅不過 `include()` 是回傳 `true`、`false`，而 `indexOf` 則是回傳該值的索引位置。
+與 `includes()` 運作上相當類似，僅不過 `includes()` 是回傳 `true`、`false`，而 `indexOf` 則是回傳該值的索引位置。
 
 ```js
 console.log(array.indexOf('漂亮阿姨')); // 2

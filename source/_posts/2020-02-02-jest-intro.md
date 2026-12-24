@@ -10,6 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F202002%2Fimg-jest.png?alt=media&token=1809e129-03de-4f61-9a13-f8753ddf1786
 published: true
+updated: 2026-12-24
 ---
 
 隨著應用程式越來越大，人工流程的測試也會耗去許多的時間，許多功能再開發後都必須重新進行點擊特定目標、撰寫複雜表單、送出來檢驗功能的正確性，當功能越來越複雜時，人工測試所花的時間也會越來越常，因此改用測試工具相對會節省去許多時間。尤其到了上線時才發現錯誤，那時候心中真的會吶喊 No、No、No～。
@@ -87,20 +88,21 @@ test('拿 200 元買套餐，預期會找 73 元', () => {
 **準備安裝環境及測試結果**，在上述過程中已經將原始碼及測試的過程都準備好，接下來只要小步驟就能將測試環境導入：
 
 1. 輸入 `npm install jest --save-dev` 安裝 Jest
-2. 打開 `package.json` 內將 script 內新增方法並加入 `jest`。
+2. 打開 `package.json` 內將 script 內新增方法並加入 `jest`，下方的 `"test": "jest"` 代表運行 `test` 的方法時，會使用 jest 作為套件開始運行。
 
 ```json
 {
   "devDependencies": {
-    "jest": "^24.9.0"
+    "jest": "^30.5.2"
   },
   "scripts": {
-    "test": "jest" // 運行 test 的方法時，會使用 jest 作為套件開始運行
-  },
-  // ...
+    "test": "jest"
+  }
 }
 ```
 3. 輸入 `npm run test` 查看結果
+
+> 2026/12 更新：範例版本改為 Jest 30（建議使用 Node.js 22 或 24），並移除 `package.json` 內的註解，因為 JSON 格式不支援註解，直接貼上會出現錯誤。
 
 如果過程沒有錯誤，你應該可以在終端機下看到以下結果，我們定義了一個目標「拿 200 元買套餐，預期會找 73 元」，這個測試結果是沒有問題的。
 
@@ -108,19 +110,16 @@ test('拿 200 元買套餐，預期會找 73 元', () => {
 
 到此，已經掌握到基礎的測試過程，提出一個目標並且使期望值通過（心中是否會聽到 Yes、Yes、Yes 的聲音呢？）。
 
-![](https://i.ytimg.com/vi/ixoK4PV7x0A/maxresdefault.jpg)
-
-監控測試：也可以將 `scripts` 中的方法改為如下，就可以不需要每次都重新輸入 `npm run test`
+監控測試：也可以將 `scripts` 中的方法改為如下，就可以不需要每次都重新輸入 `npm run test`；改用 `npm run testwatch` 時會持續用監控的形式，而不是只有單一次報告
 ```json
 {
   "devDependencies": {
-    "jest": "^24.9.0"
+    "jest": "^30.5.2"
   },
   "scripts": {
+    "test": "jest",
     "testwatch": "jest --watchAll"
- // 使用 npm run testwatch 時會持續用監控的形式，而不是只有單一次報告
-  },
-  // ...
+  }
 }
 ```
 
@@ -210,7 +209,7 @@ test('should ', () => {
 ## 常見的條件驗證方式 - matchers
 編寫測試時需要讓值符合期望，Jest 中的 expect 後方可以使用 `matchers`（匹配器）作為條件驗證，如先前的範例 `expect(...).toBe(...);` 中的 `toBe` 就屬於 `matchers`，作為各種不同條件的驗證使用。
 
-如果是熟悉 JavaScript 的開發者，可以直接看 Jest [官方文件](https://jestjs.io/docs/en/22.x/expect) expect 的部分，所有的 `matchers` 皆陳列於此，本段落會列出實際開發中常見的 `matchers`，有了基礎概念後，對於官方所提供的文件也能更快上手。
+如果是熟悉 JavaScript 的開發者，可以直接看 Jest [官方文件](https://jestjs.io/docs/expect) expect 的部分，所有的 `matchers` 皆陳列於此，本段落會列出實際開發中常見的 `matchers`，有了基礎概念後，對於官方所提供的文件也能更快上手。
 
 在 `fn.js` 中先定義多個方法，這些方法會回傳數值、`null`、`undefined` 等各種純值，另外還會回傳**物件**（物件的驗證概念會與純值不同）。
 ```js
@@ -248,7 +247,7 @@ test('測試 fn 是否為 Undefined', () => {
 });
 ```
 
-在 JavaScript 中，如果使用 `NaN === NaN` 則會回傳 False，官方另有提供 `toBeNaN` 作為驗證，但其實使用 `toBe(NaN)`也能通過，主要原因 toBe 是使用 `Object.is` 的方法，相關討論可參考 [NaN check](https://github.com/facebook/jest/issues/4907)：
+在 JavaScript 中，如果使用 `NaN === NaN` 則會回傳 False，官方另有提供 `toBeNaN` 作為驗證，但其實使用 `toBe(NaN)`也能通過，主要原因 toBe 是使用 `Object.is` 的方法，相關討論可參考 [NaN check](https://github.com/jestjs/jest/issues/4907)：
 ```js
 // toBeNaN：測試回傳值是否為 NaN
 test('測試 fn 是否為 是否為 NaN', () => {
