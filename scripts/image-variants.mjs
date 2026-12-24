@@ -9,7 +9,7 @@
 // 用法：npm run images:variants [-- --dry-run] [-- --out <資料夾>]
 //   --dry-run 只產檔、印省多少，不上傳也不寫 json。--out 把縮小版留在那個資料夾（放大檢查用）
 import { createHash } from 'node:crypto'
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
@@ -17,6 +17,7 @@ import { cardCover } from '../source/.vitepress/lib/cards.mjs'
 import { MANIFEST_FILE, OWN_HOSTS, PUBLIC_BASE, isOwnImage, postImages } from '../source/.vitepress/lib/image-variants.mjs'
 import { loadPosts } from '../source/.vitepress/lib/posts.mjs'
 import { ROOT, getBucket, getConfig, hasS3Creds, makeClient, putObject, runPool, wranglerPut } from './lib/r2.mjs'
+import { reserveR2 } from './lib/r2-budget.mjs'
 
 export const CARD = { w: 336, h: 210 }
 export const BODY_MAX = 1440
@@ -102,16 +103,20 @@ async function main() {
     const r = await fetch(`${PUBLIC_BASE}/${key}`, { cache: 'no-store' }).catch(() => null)
     return Boolean(r?.ok) && Buffer.from(await r.arrayBuffer()).equals(readFileSync(file))
   }
+  // 每天上限（站長 2026-12-24，每天 800 MB）：放不下會丟錯，一張都不傳
+  const budget = await reserveR2({ bucket: s3 ? s3.cfg.bucket : getBucket(), bytes: [...files.values()].reduce((t, f) => t + statSync(f).size, 0), files: files.size, label: `部落格縮圖 ${files.size} 張` })
   const bad = new Set()
   let n = 0
   await runPool([...files], 8, async ([key, file]) => {
     try {
+      budget.started(statSync(file).size)
       if (s3) await putObject(s3.conn, s3.cfg, key, readFileSync(file))
       else await wranglerPut(getBucket(), key, file)
       if (!(await publicOk(key, file))) throw new Error('公開網址拿到的內容不一樣')
     } catch (e) { bad.add(key); console.log(`上傳失敗 ${key}：${e.message}`) }
     if (++n % 100 === 0) console.log(`上傳 ${n} / ${files.size}`)
   })
+  budget.finish()
   for (const [url, row] of Object.entries(done)) if (!bad.has(row.card) && !bad.has(row.body)) manifest.images[url] = row
   manifest.images = Object.fromEntries(Object.entries(manifest.images).sort(([a], [b]) => (a < b ? -1 : 1)))
   const lines = Object.entries(manifest.images).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`)

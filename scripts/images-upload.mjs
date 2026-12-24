@@ -12,12 +12,15 @@
 //   npm run images:upload -- --keep  # 保留本機檔(仍會改寫文章為 R2 網址)
 //   npm run images:upload -- --force # (aws-sdk)不比對 ETag,一律重傳
 //   npm run images:upload -- --dry-run
+//
+// 每天上限(站長 2026-12-24,每天 800 MB,整個帳號一起算):傳之前先算整批,今天放不下就一張都不傳。見 scripts/lib/r2-budget.mjs。
 import { rmSync, statSync, readFileSync, writeFileSync, readdirSync, rmdirSync } from 'node:fs';
 import path from 'node:path';
 import {
   ROOT, getConfig, getBucket, getPublicBase, hasS3Creds, makeClient,
   walk, runPool, putObject, wranglerPut, headETag, md5hex, publicUrl,
 } from './lib/r2.mjs';
+import { reserveR2 } from './lib/r2-budget.mjs';
 
 const args = new Set(process.argv.slice(2));
 const dryRun = args.has('--dry-run');
@@ -33,7 +36,7 @@ if (files.length === 0) {
 }
 
 const cfg = useWrangler ? { bucket: getBucket(), publicBase: getPublicBase() } : getConfig();
-const items = files.map((abs) => ({ abs, key: path.relative(dir, abs).split(path.sep).join('/') }));
+const items = files.map((abs) => ({ abs, key: path.relative(dir, abs).split(path.sep).join('/'), size: statSync(abs).size }));
 
 console.log(
   `${dryRun ? '[dry-run] ' : ''}上傳 ${items.length} 個檔案到 R2 bucket「${cfg.bucket}」` +
@@ -41,6 +44,18 @@ console.log(
 );
 
 const conn = (useWrangler || dryRun) ? null : await makeClient(cfg);
+let budget = null;
+if (!dryRun) {
+  const inR2 = new Set(); // 內容已經在 R2 的不算額度
+  try {
+    if (conn && !force) await runPool(items, 8, async ({ abs, key }) => { if ((await headETag(conn, cfg, key)) === md5hex(readFileSync(abs))) inR2.add(key); });
+    const todo = items.filter((i) => !inR2.has(i.key));
+    budget = await reserveR2({ bucket: cfg.bucket, bytes: todo.reduce((n, i) => n + i.size, 0), files: todo.length, label: `部落格圖片 ${todo.length} 張` });
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
+  }
+}
 let ok = 0, skip = 0, fail = 0;
 const doneKeys = new Set(); // 已確認在 R2 的 key(上傳成功或內容相同)
 
@@ -52,6 +67,7 @@ await runPool(items, useWrangler ? 6 : 8, async ({ abs, key }) => {
   }
   try {
     if (useWrangler) {
+      budget.started(statSync(abs).size);
       await wranglerPut(cfg.bucket, key, abs);
     } else {
       const buf = readFileSync(abs);
@@ -61,6 +77,7 @@ await runPool(items, useWrangler ? 6 : 8, async ({ abs, key }) => {
         console.log(`  = ${url}(內容已在 R2,略過)`);
         return;
       }
+      budget.started(buf.length);
       await putObject(conn, cfg, key, buf);
     }
     doneKeys.add(key);
@@ -71,6 +88,8 @@ await runPool(items, useWrangler ? 6 : 8, async ({ abs, key }) => {
     console.error(`  ✗ ${key}: ${e.message}`);
   }
 });
+
+budget?.finish();
 
 // 改寫文章中對應的相對路徑 → R2 網址(只改已確認在 R2 的 key)
 let rw = { files: 0, refs: 0 };
