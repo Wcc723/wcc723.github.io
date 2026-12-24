@@ -26,6 +26,7 @@ npm run dev            # 本機預覽
 npm run build          # vitepress build，接著自動跑 scripts/audit-build.mjs
 npm run preview        # 預覽 build 結果
 npm test               # 腳本與設定的單元測試
+npm run check:e2e      # 操作測試，先 build：用系統的 Chrome 與 Safari 核心，從頭操作搜尋、目錄、複製鈕、翻頁與分類、選單、換語言、深色模式。CI 沒有跑，上線前在本機跑。-- 搜尋 只跑名稱有「搜尋」的；Safari 核心要有這台電腦的 Playwright WebKit 快取（~/Library/Caches/ms-playwright，不要重裝，別的測試也在用）和對得上的 playwright-core，缺了會印出安裝指令，沒有就加 -- --chrome 只跑 Chrome
 npm run migrate        # scripts/migrate-hexo.mjs：Hexo 內文轉換，可重跑，也可只跑指定檔案
 npm run images:upload  # r2-uploads/ 上傳到 R2（img.casper.tw）
 npm run images:variants # 文章圖片產縮小版上傳 R2，寫進 lib/image-variants.json
