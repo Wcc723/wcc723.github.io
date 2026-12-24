@@ -47,7 +47,7 @@ updated: 2026-12-25
 ## 網站主機與連線（GitHub Pages、Cloudflare）
 
 - www.casper.tw 上部落格的檔案（首頁、文章、列表頁等）放在 GitHub Pages。GitHub 會為了安全目的記錄造訪者的 IP 位址，不論你有沒有登入 GitHub。詳細內容請看 [GitHub 一般隱私聲明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)。
-- 本站的連線經過 Cloudflare，用來加速、快取與阻擋惡意流量。線上工具（包括 casper.tw 子網域上的工具）也由 Cloudflare 提供。Cloudflare 會處理 IP 位址、瀏覽器資訊這類連線資料；偵測到可疑流量時，可能設定安全用途的 Cookie（例如 `__cf_bm`、`cf_clearance`），這些 Cookie 不是用來追蹤你在不同網站之間的瀏覽。詳細內容請看 [Cloudflare 隱私權政策](https://www.cloudflare.com/privacypolicy/)。
+- 本站的連線經過 Cloudflare，用來加速、快取與阻擋惡意流量。線上工具（包括 casper.tw 子網域上的工具）也由 Cloudflare 提供。Cloudflare 會處理 IP 位址、瀏覽器資訊這類連線資料；偵測到可疑流量時，可能設定安全用途的 Cookie（例如 `__cf_bm`、`cf_clearance`），這些 Cookie 不是用來追蹤你在不同網站之間的瀏覽。本站也使用 Cloudflare Web Analytics 統計瀏覽量和載入時間，會區分是哪一頁、從哪個網站連過來（有這項資訊時）、國家、裝置類型、瀏覽器和作業系統。依 Cloudflare 的說明，這項統計不使用 Cookie，也不會用 IP 位址或瀏覽器資訊辨認個人。詳細內容請看 [Cloudflare 隱私權政策](https://www.cloudflare.com/privacypolicy/)。
 
 ## 文章裡嵌入的外部內容
 
