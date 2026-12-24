@@ -10,9 +10,11 @@
 // - 關掉 VitePress 內建的 emoji 轉換：Hexo 沒有這個功能，舊文的 :D、:( 線上照字面顯示，
 //   開著的話會被換成 😄、😦，文字指紋對不上。新文章要放 emoji 直接打字元
 // - 標題錨點 <a class="header-anchor"> 裡不放 &ZeroWidthSpace;，標題文字才跟 Hexo 相同（主題用 CSS 畫「#」）
+// - 內文圖加 srcset（R2 的縮小版）、寬高與延遲載入，src 照舊是原圖（image-variants.mjs）
 // - 原始 HTML 的 <a> 裡面不再被 linkify 多包一層連結（VitePress 1.6.4 的 html_inline 漏了 linkLevel）
 import path from 'node:path'
 import { createHeadingCounter, hexoHeadingId, hexoSlugify } from './hexo-slugify.mjs'
+import { imageVariantsPlugin } from './image-variants.mjs'
 
 // 無法精確重現的舊 id：文章檔名 → { 新 id: 舊 id }。
 // 新 id 是這份設定實際輸出的 id，舊 id 是 Hexo 基準（baseline/hexo-2026-11-03/pages.json 的 headingIds）裡的值。
@@ -133,5 +135,6 @@ export const markdownOptions = {
     md.use(codeInlineVPrePlugin)
     md.use(emptyHeaderAnchorPlugin)
     md.use(htmlInlineLinkLevelPlugin)
+    md.use(imageVariantsPlugin)
   }
 }

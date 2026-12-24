@@ -11,6 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  checkImages,
   runAudit, formatReport, legacyUrlFix, expectedSitemap, expectedContentEntry, canonicalJson, atomEntries,
   rootHasVpRaw, caseCollisions, callsHexo, loadBaseline, latestBaselineDir, NEW_URLS, INDEXNOW_KEY_URL, FIXED_ANCHORS, TEXT_EXPECTED, TEMPLATE_ALLOW,
   PROFILE_EXPECTED, PROFILE_LABEL, PROFILE_SEQUENCE_LABEL, THEME_CHUNK_MAX, SIDEBAR_RELATED_MAX, regionsOf, prefetchLinksOf, metaChunkOf,
@@ -75,12 +76,12 @@ const edit = (file, fn) => (dist) => dist.set(file, fn(dist.get(file)))
 const POST = 'development/2021/09/11/css-selector/index.html'
 const POST_URL = '/development/2021/09/11/css-selector/'
 
-test('沒改壞的測試世界：20 項檢查全部通過', async () => {
+test('沒改壞的測試世界：21 項檢查全部通過', async () => {
   const r = await audit()
   assert.equal(r.ok, true, formatReport(r))
-  assert.equal(r.checks.length, 20)
-  assert.equal(CHECKS.length, 20)
-  assert.match(formatReport(r), /結果：全部 20 項通過/)
+  assert.equal(r.checks.length, 21)
+  assert.equal(CHECKS.length, 21)
+  assert.match(formatReport(r), /結果：全部 21 項通過/)
   assert.equal(check(r, 'sidebar').stats.withSidebar, 4)
   assert.equal(check(r, 'sidebar').stats.posts, 4)
   assert.ok(r.expected.some((e) => e.target === '/_headers'))
@@ -257,7 +258,7 @@ function addNewPost(d, { position = 'first' } = {}) {
   d.set('sitemap.xml', d.get('sitemap.xml').replace('</urlset>', [`<url><loc>https://www.casper.tw${u}</loc><lastmod>2026-11-05</lastmod></url>`, '<url><loc>https://www.casper.tw/categories/development/</loc></url>', '<url><loc>https://www.casper.tw/tags/newtag/</loc></url>', '</urlset>'].join('\n')))
 }
 
-test('新文章：文章頁、首頁擠出第 3 頁、新分類與標籤頁、封存、atom、content.json、sitemap 都對時 20 項全部通過', async () => {
+test('新文章：文章頁、首頁擠出第 3 頁、新分類與標籤頁、封存、atom、content.json、sitemap 都對時 21 項全部通過', async () => {
   const r = await audit((d) => addNewPost(d), withNewPostOpts)
   assert.equal(r.ok, true, formatReport(r))
   assert.match(check(r, 'new-pages').summary, /基準之後的新文章 1 篇/)
@@ -645,11 +646,11 @@ const feature = at('feature')
 /** feature 世界，但 tools.json 換成 toolsIndex（產物照它產生，資料與 HTML 一致） */
 const featureWith = (toolsIndex, mutate = null) => audit(mutate, {}, 'feature', { toolsIndex })
 
-test('S 之後、I1 之後、多語、介紹區塊四份世界：20 項全部通過', async () => {
+test('S 之後、I1 之後、多語、介紹區塊四份世界：21 項全部通過', async () => {
   for (const [stage, run] of [['s', s], ['i1', i1], ['multi', multi], ['feature', feature]]) {
     const r = await run()
     assert.equal(r.ok, true, `${stage}\n${formatReport(r)}`)
-    assert.equal(r.checks.length, 20)
+    assert.equal(r.checks.length, 21)
   }
   const r = await i1()
   assert.deepEqual(check(r, 'locales').stats.published, ['en'])
@@ -1063,4 +1064,20 @@ test('expectedSiteHomeHead：D.2 的順序，x-default 在 hreflang 最後，og:
   assert.ok(hl.includes('hreflang:zh=https://www.casper.tw/'))
   assert.equal(seq.at(-1), 'jsonld=WebPage')
   assert.deepEqual(seq.filter((x) => x.startsWith('og:locale')), ['og:locale=en_US', 'og:locale:alternate=zh_TW'])
+})
+
+test('images：沒壓縮的圖、新文章打不開的圖、頁面上漏掉 srcset 都會被抓；舊文的壞圖與別人網站的圖放過', () => {
+  const u = (n) => `https://img.casper.tw/images/${n}.png`
+  const images = { [u('a')]: { w: 1600, h: 900, asCard: true, card: 'variants/a-card.webp', body: 'variants/a-body.webp' }, [u('gone')]: { gone: 403 } }
+  const post = (over) => ({ url: '/p/', date: '2026-12-01', published: true, thumbnail: u('a'), content: '', ...over })
+  const page = (html) => ({ url: '/p/', html })
+  const run = (posts, pages = []) => checkImages({ posts, pages: new Map(pages.map((d, i) => [String(i), d])) }, images).failures
+  const ok = `<img src="${u('a')}" srcset="https://img.casper.tw/variants/a-body.webp" alt="">`
+  assert.deepEqual(run([post()], [page(ok)]), [])
+  assert.match(run([post({ content: `![](${u('b')})` })])[0], /還沒壓縮/)
+  assert.match(run([post({ content: `![](${u('gone')})` })])[0], /打不開（403）/)
+  assert.deepEqual(run([post({ date: '2018-10-18', content: `![](${u('gone')})` }), post({ content: '![](https://example.com/x.png)' })]), [])
+  assert.match(run([post()], [page(`<img src="${u('a')}" alt="">`)])[0], /沒有放縮小版/)
+  assert.match(run([post()], [page(`<a class="post-card__cover" href="/p/"><img src="${u('a')}" alt=""></a>`)])[0], /沒有放縮小版/)
+  assert.match(run([post()], [page(`<img src="${u('ref')}" alt="">`)])[0], /清單外的圖/)
 })

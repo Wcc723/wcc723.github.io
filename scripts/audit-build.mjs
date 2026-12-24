@@ -28,6 +28,8 @@ import {
 import {
   SITE_NAME, SITE_NAME_EN, SITE_NAME_LEGACY, SITE_TITLE_LEGACY, ADS_MODE, ADSENSE_CLIENT, shouldLoadAds, countAdsLoaders,
 } from '../source/.vitepress/theme/shared/shell/site.mjs'
+import { cardCover } from '../source/.vitepress/lib/cards.mjs'
+import { imageVariants, isOwnImage, postImages } from '../source/.vitepress/lib/image-variants.mjs'
 import { pageTypeOf } from '../source/.vitepress/lib/pagetype.mjs'
 import { tagSlug } from '../source/.vitepress/lib/posts.mjs'
 import { NOT_FOUND_TITLE, NOT_FOUND_DESCRIPTION } from '../source/.vitepress/theme/head.mjs'
@@ -2202,7 +2204,53 @@ export function checkTools(ctx) {
 // 執行
 // ============================================================================
 
-export const CHECKS = [checkRepo, checkUrls, checkFrozenFiles, checkPages, checkSiteName, checkNewPages, checkAnchors, checkText, checkContent, checkLists, checkFeeds, checkAds, checkLayout, checkSidebar, checkCategories, checkTemplates, checkChunks, checkJsonLd, checkLocales, checkTools]
+/** 原圖打不開（清單的 gone）只放過這天以前的舊文，新文章的圖一定要讀得到 */
+export const IMAGES_GONE_BEFORE = '2021-01-01'
+
+/**
+ * 文章的圖都量過、太大的有縮小版（站長 2026-12-24「圖片或各項資源一定要壓縮」）：清單 lib/image-variants.json 裡要有每一張自己的圖；
+ * 建好的頁面上，有縮小版的圖要真的有 srcset（內文、文章頁封面看 body，列表卡片看 card）
+ */
+export function checkImages(ctx, images = imageVariants()) {
+  const c = newCheck('images', '文章圖片都有縮小版或本來就夠小')
+  if (!ctx.posts) { c.notes.push('讀不到文章索引，圖片沒查'); return c }
+  let total = 0
+  const used = new Map() // 文章網址 → 掃到的圖
+  const covers = new Set()
+  for (const post of ctx.posts.filter((x) => x.published)) {
+    const cover = cardCover(post)
+    used.set(post.url, new Set(postImages(post)))
+    if (cover) covers.add(cover)
+    for (const url of new Set([...postImages(post), ...(cover ? [cover] : [])])) {
+      if (!isOwnImage(url)) continue
+      total++
+      const row = images[url]
+      if (!row) fail(c, `${post.url} 的圖還沒壓縮：${url}。跑 npm run images:variants，把 image-variants.json 一起提交`)
+      else if (row.gone && post.date >= IMAGES_GONE_BEFORE) fail(c, `${post.url} 的圖打不開（${row.gone}）：${url}`)
+      else if (url === cover && !row.gone && !row.asCard) fail(c, `${post.url} 的封面還沒有列表用的縮圖：${url}。跑 npm run images:variants`)
+    }
+  }
+  let small = 0
+  for (const d of ctx.pages?.values() ?? []) {
+    for (const [, before, tag] of d.html.matchAll(/(<a class="post-card__cover"[^>]*>)?\s*(<img\s[^>]*>)/g)) {
+      const src = (/\ssrc="([^"]*)"/.exec(tag)?.[1] ?? '').replace(/&amp;/g, '&')
+      const row = images[src]
+      if (!row) {
+        // 參照式 Markdown 圖片這類 postImages 掃不到的寫法，在這裡抓
+        if (!before && used.has(d.url) && isOwnImage(src) && /\/(images|o)\//.test(src) && !/\ssrcset="/.test(tag)) fail(c, `${d.url} 有清單外的圖：${src}`)
+        continue
+      }
+      const want = before ? covers.has(src) && row.card : used.get(d.url)?.has(src) && row.body
+      if (!want) continue
+      small++
+      if (!/\ssrcset="[^"]+"/.test(tag)) fail(c, `${d.url} 的圖沒有放縮小版（srcset）：${src}`)
+    }
+  }
+  c.summary = `查了 ${total} 張，頁面上 ${small} 處用縮小版`
+  return c
+}
+
+export const CHECKS = [checkRepo, checkUrls, checkFrozenFiles, checkPages, checkSiteName, checkNewPages, checkAnchors, checkText, checkContent, checkImages, checkLists, checkFeeds, checkAds, checkLayout, checkSidebar, checkCategories, checkTemplates, checkChunks, checkJsonLd, checkLocales, checkTools]
 
 /** 分類白名單：theme/shared/data/categories.json（workspace 的 site-data 從 config/reserved-paths.json 產生，shell-sync 複製過來，主站首頁規格 H.3） */
 export const CATEGORIES_FILE = 'source/.vitepress/theme/shared/data/categories.json'

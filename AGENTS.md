@@ -28,6 +28,7 @@ npm run preview        # 預覽 build 結果
 npm test               # 腳本與設定的單元測試
 npm run migrate        # scripts/migrate-hexo.mjs：Hexo 內文轉換，可重跑，也可只跑指定檔案
 npm run images:upload  # r2-uploads/ 上傳到 R2（img.casper.tw）
+npm run images:variants # 文章圖片產縮小版上傳 R2，寫進 lib/image-variants.json
 npm run build:preview  # 外語首頁草稿：CS_STAGE=preview，寫到 source/.vitepress/preview-dist/，不跑 audit
 npm run preview:intl   # 本機開 preview-dist（VitePress 預設 http://localhost:4173），網址加 /en/ 這類；重跑 build:preview 之後要重開它，它只在啟動時讀檔案清單，新的資產檔會回 404，頁面被換成「這頁找不到」
 npm run i18n:check     # 外語首頁文案的 G1 與各語系狀態（prebuild 也跑）
@@ -85,6 +86,7 @@ Node 22 LTS，至少 22.12（package.json 的 engines）。`.nvmrc` 寫 `lts/jod
 - front matter：`title`、`category`、`tags`、`description`；`published: false` 不輸出。
 - `updated`：只有實質改寫內容時才加或改。補 description、改圖片路徑、改格式都不算。修改日期（JSON-LD、`article:modified_time`、sitemap lastmod）都用它，沒有就用發布日。
 - 圖片放 R2：貼到 `r2-uploads/posts/<檔名>/`，`npm run images:upload` 上傳，內文寫 `https://img.casper.tw/posts/...`。
+- 圖片一定要壓縮（站長 2026-12-24）：上傳後跑 `npm run images:variants`，產縮小的 WebP 放 R2 的 `variants/`，把 `lib/image-variants.json` 一起提交。原圖網址不換（`src`、og:image、JSON-LD 照舊），瀏覽器載 `srcset` 的縮小版。有圖沒跑過，audit 的 `images` 會擋下來。
 - 發新文章不用改 audit（站長 2026-11-06）：Hexo 基準沒有的已發布文章，audit 自動當成新文章（`newPostsOf`）。舊頁照樣跟基準逐頁比；新文章只驗自己的 canonical、og:url、FB data-href、title、description、h1、發布時間。首頁、分類、標籤、封存的卡片扣掉新文章後，要跟基準的順序相同。atom、content.json、sitemap 照時間把新文章插進去。
 - 對照基準的單元測試（`source/.vitepress/lib/*.test.mjs`）讀 `test-fixture.mjs` 的 `SOURCE_DIR`，它是不含新文章的基準視圖。新文章的日期一定要晚於基準日（2026-11-03），否則 `posts.test.mjs` 會失敗：不在基準裡又比基準早，代表舊文章的網址被改了。
 

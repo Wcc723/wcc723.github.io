@@ -9,6 +9,7 @@
 // - 上下篇照 post-nav.ejs：prev 是較新一篇（右邊「較新一篇 →」），next 是較舊一篇（左邊「← 較舊一篇」）。
 // - 標籤順序照 Hexo 資料庫的建立順序：依檔名讀文章時第一次出現的先後（基準 364 篇有 362 篇相同，見 feeds.test.mjs）。
 import { loadPosts, categoryDir, tagSlug, toAbsolute } from './posts.mjs'
+import { bodyVariant } from './image-variants.mjs'
 import { pageTypeOf } from './pagetype.mjs'
 import { SITE_NAME } from '../theme/shared/shell/site.mjs'
 import { LOCALES } from '../theme/shared/shell/i18n/locales.mjs'
@@ -295,6 +296,7 @@ function postData(url, index) {
       tags: orderedTags(p, index).map((name) => ({ name, url: tagUrl(name) })),
       readingTime: readingTimeFor(p),
       cover: postCover(p),
+      coverSet: bodyVariant(postCover(p)),
       updated: p.updated
     },
     prev,

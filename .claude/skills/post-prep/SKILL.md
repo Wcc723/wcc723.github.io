@@ -32,6 +32,7 @@ npm run images:upload
 - 記下輸出：**上傳幾張、改寫幾處**。有失敗就回報是哪張，該張本機檔會保留（可以重跑補傳）。
 - `r2-uploads/` 是空的：沒有待上傳的圖，跳過這一步。
 - 不覆蓋、不刪除 R2 上既有的物件（workspace 鐵則），不要用 `--force`。
+- 圖片與封面都定案後跑 `npm run images:variants`：產縮小的 WebP 上傳到 R2，寫進 `source/.vitepress/lib/image-variants.json`，跟文章一起提交。沒跑過，audit 的 `images` 會擋下來不能上線。
 
 ## 2. 封面圖（thumbnail）
 

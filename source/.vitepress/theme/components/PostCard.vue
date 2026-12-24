@@ -14,7 +14,7 @@ const href = computed(() => toHref(props.card.url))
 <template>
   <article class="post-card">
     <a v-if="card.cover" class="post-card__cover" :href="href" tabindex="-1" aria-hidden="true">
-      <img :src="card.cover" alt="" loading="lazy" decoding="async" />
+      <img :src="card.cover" :srcset="card.coverSet || undefined" alt="" loading="lazy" decoding="async" />
     </a>
     <h3 class="post-card__title"><a :href="href">{{ card.title }}</a></h3>
     <p class="post-card__meta">

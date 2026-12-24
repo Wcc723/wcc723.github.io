@@ -6,11 +6,13 @@
 //   空白壓成一格，超過 80 個字元（UTF-16 長度）就截斷並補「…」。
 // - 閱讀時間 reading_time：中文每分鐘 350 字、英數單字每分鐘 200 個，四捨五入，至少 1 分鐘。
 // - 卡片封面 thumbnail：front matter 的 thumbnail，沒有就用內文第一張圖。
+//   卡片只有 168×105，畫面上放 R2 的縮圖（image-variants.mjs 的 cardVariant，放 srcset），src 留原圖的網址。
 // - 文章頁封面 post_cover：只用 thumbnail，而且要是絕對網址、內文沒有同一張圖。
 // Hexo 算摘要和閱讀時間用的是 marked 渲染後的 HTML，markdown-it 重現不了，舊文的值凍結在 legacy-cards.json
 // （scripts/freeze-legacy-cards.mjs 從 origin/master 的列表頁抽出）；新文章一律寫 description，閱讀時間由內文算。
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { cardVariant } from './image-variants.mjs'
 import { categoryDir, tagSlug } from './posts.mjs'
 
 export const EXCERPT_LENGTH = 80
@@ -130,7 +132,8 @@ export function cardFor(post) {
     categoryUrl: categoryUrl(post.category),
     excerpt: excerptOf(post),
     readingTime: readingTimeFor(post),
-    cover: cardCover(post)
+    cover: cardCover(post),
+    coverSet: cardVariant(cardCover(post))
   }
 }
 
@@ -147,7 +150,7 @@ export function renderCard(item) {
   const c = asCard(item)
   const href = hrefOf(c.url)
   const cover = c.cover
-    ? `<a class="post-card__cover" href="${href}" tabindex="-1" aria-hidden="true"><img src="${escapeHtml(c.cover)}" alt="" loading="lazy" decoding="async"></a>`
+    ? `<a class="post-card__cover" href="${href}" tabindex="-1" aria-hidden="true"><img src="${escapeHtml(c.cover)}"${c.coverSet ? ` srcset="${escapeHtml(c.coverSet)}"` : ''} alt="" loading="lazy" decoding="async"></a>`
     : ''
   return (
     `<article class="post-card">` +

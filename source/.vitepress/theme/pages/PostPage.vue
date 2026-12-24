@@ -66,7 +66,7 @@ const sidebar = computed(() => fm.value.sidebar ?? {})
         </header>
 
         <figure v-if="post.cover" class="post-cover">
-          <img :src="post.cover" alt="" width="720" height="405" loading="eager" fetchpriority="high" decoding="async" />
+          <img :src="post.cover" :srcset="post.coverSet || undefined" alt="" width="720" height="405" loading="eager" fetchpriority="high" decoding="async" />
         </figure>
 
         <div class="post-body">
