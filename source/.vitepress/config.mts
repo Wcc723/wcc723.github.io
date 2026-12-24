@@ -10,6 +10,7 @@ import { buildFeeds, sitemapTransformItems } from './lib/feeds.mjs'
 import { buildSiteHomePlan, effectiveShell, vitepressLocales } from './lib/site-home.mjs'
 import { themeHead } from './theme/head.mjs'
 import { previewHead } from './lib/preview-links.mjs'
+import { keepScroll } from './lib/keep-scroll.mjs'
 
 // 介面與分工見同資料夾的 README.md。這個檔只負責接線。
 const srcDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -31,6 +32,7 @@ export default defineConfig({
   //   __CS_SITE_HOME__：這次有外語首頁要產生（B.6），登記 SiteHomePage
   //   __CS_SHARED_SHELL__：這次用共用頁首頁尾（G.5，S 版起或 preview），Layout 換成 components/SharedHeader.vue、SharedFooter.vue
   vite: {
+    plugins: [keepScroll()],
     define: {
       __CS_SITE_HOME__: hasSiteHome ? 'true' : 'false',
       __CS_SHARED_SHELL__: sharedShell ? 'true' : 'false'
