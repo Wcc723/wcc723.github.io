@@ -273,14 +273,14 @@
   color: inherit;
 }
 
-/* 手機上的表格：中文每個字之間都能斷行，沒有下限時窄的那欄一行只剩一個字；指令也不從字中間切開（ls-remo／te）。
+/* 手機上的表格：中文每個字之間都能斷行，沒有下限時窄的那欄一行只剩一個字；指令整串不折行，不然減號後面會斷開（--lts 變成 - 換行 -lts）。
    放不下就在表格裡橫向捲，所以只套用在鍵盤捲得動的表格：VitePress 替 Markdown 表格加了 tabindex，直接寫 HTML 的沒有 */
 :where(.prose) table[tabindex] :where(th, td) {
   min-width: 5em;
 }
 
 :where(.prose) table[tabindex] td code {
-  overflow-wrap: normal;
+  white-space: nowrap;
 }
 
 /* ---------- 程式碼區塊 ---------- */
@@ -305,6 +305,7 @@
 
 .prose div[class*='language-'] {
   position: relative;
+  --th-code-end: calc(var(--cs-size-tap) + 14px);
   margin: 0 0 1.4em;
   border: var(--cs-size-border) solid var(--th-code-border);
   border-radius: var(--cs-radius-tile);
@@ -331,7 +332,8 @@
   display: block;
   width: fit-content;
   min-width: 100%;
-  padding: 0 22px;
+  /* 右邊多留複製鈕的寬度：長指令捲到底時，最後幾個字才不會被鈕蓋住 */
+  padding: 0 var(--th-code-end) 0 22px;
   color: var(--cs-text);
 }
 
@@ -435,9 +437,9 @@ html.dark .vp-code span[style*='--shiki-dark:#6A737D' i] {
 /* VitePress 的行號、標示行（Markdown 有用到時） */
 .prose .vp-code .highlighted {
   display: inline-block;
-  width: calc(100% + 44px);
-  margin: 0 -22px;
-  padding: 0 22px;
+  width: calc(100% + 22px + var(--th-code-end));
+  margin: 0 calc(-1 * var(--th-code-end)) 0 -22px;
+  padding: 0 var(--th-code-end) 0 22px;
   background: var(--cs-soft);
 }
 
