@@ -10,6 +10,7 @@ jsdemo:
 thumbnail: https://img.casper.tw/posts/2026-07-07-anthropic-loop-engineering/cover.png
 photo: 
 published: true
+updated: 2026-12-24
 ---
 
 最近 Loop Engineering 這個詞非常的火紅，那 Anthropic 也推出一篇文章，專門在介紹 Claude Code 如何做到 Loop Engineering。
@@ -32,6 +33,8 @@ published: true
 | **主動式 Proactive** | 連「下 prompt」都交出去 | 工作重複且定義明確 | 事件／排程（無人即時介入） | 任務達標即退；routine 到你關閉 | 以上全部 + 動態工作流 |
 
 > **選擇心法：** 從「你自己是瓶頸」的任務下手，問自己能把哪一塊交出去——能寫出驗證檢查？→ 回合式 skill；目標夠明確？→ `/goal`；工作按排程進來？→ `/loop`／`/schedule`。
+
+> 2026/12 更新：原文中的 routine，Claude Code 官方文件現在已改稱為「雲端排程任務」（cloud scheduled task），文章中提到的 routine 都是指這個功能。
 
 ### 兩個共通原則
 
@@ -112,7 +115,7 @@ published: true
 /loop 5m check my PR, address review comments, and fix failing CI
 ```
 
-`/loop` 跑在你自己的電腦上，所以你關機它就停了。你可以用 `/schedule` 建立一個 routine，把 loop 搬到雲端。
+`/loop` 跑在你自己的電腦上，所以你關機它就停了。你可以用 `/schedule` 建立一個 routine（現在稱為雲端排程任務），把 loop 搬到雲端。
 
 ## 4. 主動式 Loop（Proactive）
 

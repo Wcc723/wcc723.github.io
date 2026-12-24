@@ -10,6 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fawait.jpg?alt=media&token=a8539023-9aff-4118-b80f-7344f2d02548
 published: true
+updated: 2026-12-24
 ---
 
 非同步在前端的做法不斷的在進行優化調整，先前介紹過 [Promise](https://wcc723.github.io/development/2020/02/16/all-new-promise/) 可以解決非同步過度巢狀的問題，而本篇要介紹的 `async function`（非同步函式） 及 `await` 則可以將非同步的程式碼寫成類似同步的形式。 
@@ -111,14 +112,16 @@ asyncFn().then(r => {
 
 `await` 是屬於一元運算子，它會直接回傳後方表達式的值；但如果是 **Promise 時則會 “等待” resovle 的結果並回傳**。
 
-雖然是運算子，但是在原始碼中直接運行 `await` 則會出現錯誤，它只能在 `async function` 中運行，所以  `async/await` 基本上是一體的，不會單獨出現。
+雖然是運算子，但是在一般的 `<script>` 中直接運行 `await` 則會出現錯誤，它需要在 `async function` 中運行，所以  `async/await` 基本上是一體的。
 ```js
 await 1;
-// Uncaught SyntaxError: await is only valid in async function
+// Uncaught SyntaxError: await is only valid in async functions and the top level bodies of modules
 ```
 
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2FC7D8B9EC-6C5E-4E88-B459-649F11018B74.png?alt=media&token=d027262a-0008-4b45-b9bb-5d8339bb2255)
 > 比較神奇的是 `await expression` 卻可以直接在 Chrome console 中運行。
+
+> 2026/12 更新：現在 ES Module 的最外層也可以直接使用 `await`，如 `<script type="module">` 或是 Node.js 的 `.mjs` 檔案，不需要再另外包一層 `async function`。
 
 `await` 可以直接回傳後方的表達式，或者將非同步函式中的 Promise 暫停，如以下範例的 `await promiseFn(2)` 會 **“等待”** `resolve` 結果回傳後，在賦予至 `data2` 才會回傳。 
 ```js
@@ -308,5 +311,5 @@ fetch('https://jsonplaceholder.typicode.com/todos/1')
 
 參考資源：
 
-- Google 開發者文件：https://developers.google.com/web/fundamentals/primers/async-functions
+- Google 開發者文件：https://web.dev/articles/async-functions
 - MDN Async/Await：https://developer.mozilla.org/zh-CN/docs/learn/JavaScript/%E5%BC%82%E6%AD%A5/Async_await

@@ -227,6 +227,36 @@ export const TEXT_EXPECTED = [
     min: 0.96,
     reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：內文與目錄文字的 include() 改 includes()（標題與 id 不動），pop()、splice() 的說明改正，提醒範例前重貼初始資料',
   },
+  {
+    url: '/development/2020/03/01/puppeteer/',
+    min: 0.9,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：舊的跳過下載指令、page.waitFor()、Google 搜尋框選擇器都失效，換成 Puppeteer 26 能跑的寫法，加兩則註記',
+  },
+  {
+    url: '/development/2020/09/16/chrome-js-alert/',
+    min: 0.94,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：補上新版 Chrome 的錯誤訊息；已下架的括號上色套件改寫成 VSCode 內建功能',
+  },
+  {
+    url: '/development/2020/12/13/vscode-extension/',
+    min: 0.97,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：已下架的套件拿掉失效網址，加一則註記',
+  },
+  {
+    url: '/development/2021/04/11/vscode-eslint-prettier/',
+    min: 0.86,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：Prettier 不是 VSCode 內建；安裝指令加版本號並說明原因（內文短，加一則註記就低於門檻）',
+  },
+  {
+    url: '/development/2023/10/07/docker-container/',
+    min: 0.93,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：Node.js 18 停止維護改 24，Dockerfile 檔名與 -f，映像檔名稱統一，背景執行保留 -p，加一則註記',
+  },
+  {
+    url: '/development/2023/10/11/portainer/',
+    min: 0.88,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：改用 :lts 映像檔與 9443，補 setup token、密碼長度、逾時處理（內文短，加幾句就低於門檻）',
+  },
 ]
 
 /**
@@ -276,6 +306,14 @@ export const PROFILE_EXPECTED = [
   { url: '/development/2020/10/04/js-array-methods/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：include() 改 includes()，加一則更新註記' },
   { url: '/javascript/2017/06/29/es6-native-array/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：更新註記裡的 forEach()、reduce()' },
   { url: '/javascript/2017/12/24/javascript-spread-operator/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：更新註記裡的 updateEasyCard(0)' },
+  { url: '/development/2020/03/01/puppeteer/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：puppeteer 與 puppeteer-core 的說明、puppeteer.config.cjs、更新註記' },
+  { url: '/development/2020/09/16/chrome-js-alert/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：更新註記裡的新版錯誤訊息' },
+  { url: '/development/2020/10/16/async-await/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：補上一般 <script> 才需要包 async function、ES Module 最外層可用 await' },
+  { url: '/development/2020/12/13/vscode-extension/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：更新註記裡的 editor.guides.bracketPairs' },
+  { url: '/development/2021/04/11/vscode-eslint-prettier/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：更新註記裡的 prettier-eslint、.eslintrc' },
+  { url: '/development/2023/10/07/docker-container/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：-f 的說明、-d 與 -p、更新註記裡的 node:24、node:18' },
+  { url: '/development/2023/10/11/portainer/', field: 'pre', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：補一段查 setup token 的 docker logs 指令' },
+  { url: '/development/2023/10/11/portainer/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：9443 的網址、setup_token=、逾時後的 docker restart' },
 ]
 
 /** 一定要是 ads: false 的頁（計畫「網站地圖」、docs/architecture/ads.md），front matter 的 ads: false 被拿掉時 audit 擋下 */

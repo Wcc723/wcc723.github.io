@@ -9,17 +9,22 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F202003%2Fimg-puppeteer.png?alt=media&token=42d44728-9eaf-42b3-8be2-fd62d0795dd0
 published: true
+updated: 2026-12-24
 ---
 
 Puppeteer 是 Node.js 的函式庫，它提供各種 API 來控制 Chrome 或 Chromium 瀏覽器，而此瀏覽器也是目前主流的瀏覽器，用來做為測試、爬蟲都相當合適，並且所提供的 API 語法淺顯易懂，只要具有 jQuery 的使用經驗就可以很快速地上手。
 
 ## 安裝
-官方提供兩個版本，一個包含 Chromium，另一個則無，如果有安裝 Chrome 的情況下可以不需要另外下載 Chromium，直接運行本機的應用程式即可（選擇輕量 headless 模式運行一樣很快）。
+官方提供兩個版本，`puppeteer` 預設安裝時會一併下載 Chrome for Testing（早期是 Chromium），`puppeteer-core` 則無，如果有安裝 Chrome 的情況下可以不需要另外下載，直接運行本機的應用程式即可（選擇輕量 headless 模式運行一樣很快）。
 
-所以可以採用以下語法加入設定後跳過下載（或者也可以直接使用 puppeteer-core）：
+所以可以在專案內新增 `puppeteer.config.cjs`，加入以下設定後跳過下載（或者也可以直接使用 puppeteer-core）：
 ```
-npm config set puppeteer_skip_chromium_download true
+module.exports = {
+  skipDownload: true
+};
 ```
+
+> 2026/12 更新：原本的 `npm config set puppeteer_skip_chromium_download true` 在新版的 npm 會直接出現錯誤，所以改用設定檔，後方的範例也調整為 Puppeteer 26 可以運行的寫法（Node.js 需要 22.12 以上）。
 
 下載 Puppepeer
 ```
@@ -41,7 +46,7 @@ const puppeteer = require('puppeteer');
 })();
 ```
 
-執行 `node test.js` 則會出現錯誤，主要原因是沒有下載 Chromium，這部分可以手動設置自己的 Chrome 使用。
+執行 `node test.js` 則會出現錯誤，主要原因是沒有下載瀏覽器，這部分可以手動設置自己的 Chrome 使用。
 
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F202003%2FD4B77A61-3F06-4F76-8B5E-2D91D9BFE0D9.png?alt=media&token=225e5015-189e-4933-bbf3-1960d22196b2)
 
@@ -53,9 +58,9 @@ const browser = await puppeteer.launch({
     headless: false
   });
 ```
-Windows 路徑可參考：
+Windows 路徑可參考（如果找不到，可以在 Chrome 網址列輸入 `chrome://version`，查看「可執行檔的路徑」）：
 ```
-'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
+'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 ```
 
 重新執行一次上述的原始碼，則可以發現快速打開了 Chrome 後就關閉了瀏覽器，打開你的專案資料夾可以發現多了一張圖片，在這個過程中 Chrome 已經依據腳本完成了流程，因此來看一下剛剛發生了什麼事：
@@ -75,7 +80,7 @@ const puppeteer = require('puppeteer-core');
   const browser = await puppeteer.launch({
     executablePath:
       '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    headless: false // 無外殼的 Chrome，有更佳的效能
+    headless: false // 顯示瀏覽器視窗，移除此行則是無外殼的 Chrome
   });
   const page = await browser.newPage(); // 開啟新分頁
   await page.goto('https://example.com'); // 進入指定頁面
@@ -135,7 +140,7 @@ page.click('#button'); // 點擊網頁中 id 為 button 的元素
 
 另外一種方式，如果確定元素具有特定的 HTML 屬性時，也可以使用以下的方式選取，這種寫法是使用 CSS 的屬性選取器。
 ```js
-await page.$('input[title="Google 搜尋"]')); // 可以選到標籤屬性為 title="Google 搜尋" 的項目
+await page.$('textarea[name="q"]'); // 可以選到標籤屬性為 name="q" 的項目（Google 的搜尋框）
 ```
 
 ## 流程實戰
@@ -143,9 +148,11 @@ await page.$('input[title="Google 搜尋"]')); // 可以選到標籤屬性為 ti
 最後，透過 Google 搜尋特定的文字，並且進入特定頁面的方式，規劃一個簡單的流程，來測試是否可以正確運行，流程如下：
 
 1. 開啟 Google 頁面
-2. 搜尋 `flex` 文字並送出
+2. 搜尋 `卡斯伯 flex` 文字並送出
 3. 轉址進入搜尋結果頁面
-4. 點選具有 `https://wcc723.github.io` 的頁面
+4. 點選具有 `https://www.casper.tw` 的頁面
+
+> 2026/12 更新：Google 現在遇到自動化操作時，可能會跳出真人驗證的畫面，或是搜尋結果沒有對應的連結，此時腳本就會卡住直到逾時。這段主要是了解流程的寫法，實際練習時建議換成自己的網站。
 
 ```js
 const puppeteer = require('puppeteer-core');
@@ -155,23 +162,22 @@ const puppeteer = require('puppeteer-core');
   const browser = await puppeteer.launch({
     executablePath:
       '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    headless: false // 無外殼的 Chrome，有更佳的效能
+    headless: false // 顯示瀏覽器視窗，移除此行則是無外殼的 Chrome
   });
   const page = await browser.newPage(); // 開啟新分頁
-  await page.waitFor(10000); // 等待十秒鐘（給我開錄影工具用的）
+  await new Promise(resolve => setTimeout(resolve, 10000)); // 等待十秒鐘（給我開錄影工具用的）
   await page.goto('https://www.google.com.tw'); // 進入指定頁面
-  await page.type('input[title="Google 搜尋"]', 'flex'); // Google 搜尋特定項目
-  await (await page.$('input[title="Google 搜尋"]')).press('Enter'); // 特定元素上按下 Enter
-  await page.waitFor(1000); // 等待一秒
-  await page.waitForSelector('#gsr'); // 確定網頁的元素出現
+  await page.type('textarea[name="q"]', '卡斯伯 flex'); // Google 搜尋特定項目
+  await (await page.$('textarea[name="q"]')).press('Enter'); // 特定元素上按下 Enter
+  await page.waitForSelector('#search a[href*="https://www.casper.tw"]'); // 確定搜尋結果的元素出現
   await page.click( // 點擊網址中包含以下的連結...
-    'a[href*="https://wcc723.github.io"]');
+    '#search a[href*="https://www.casper.tw"]');
 
   // 接下來也可插入 await browser.close(); 關閉瀏覽器
 })();
 ```
 
-在上述的範例中 `href*="https://wcc723.github.io"]` 是選取網址中**包含** `https://wcc723.github.io` 的連結，
+在上述的範例中 `href*="https://www.casper.tw"]` 是選取網址中**包含** `https://www.casper.tw` 的連結，
 
 
 <video width="320" height="240" controls autoplay>

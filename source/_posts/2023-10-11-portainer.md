@@ -10,6 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fportainer.jpg?alt=media&token=53074ae4-7d1d-4237-919c-7097db7797f9
 published: true
+updated: 2026-12-24
 ---
 
 <div class="ratio ratio-16x9">
@@ -33,23 +34,29 @@ published: true
 使用以下指令下載 Portainer 的 Docker 映像：
     
 ```bash
-sudo docker pull portainer/portainer-ce
+sudo docker pull portainer/portainer-ce:lts
 ```
     
 2. **建立 Portainer 容器**：
-使用以下指令建立 Portainer 容器，並將其綁定到主機的 9000 port：
+使用以下指令建立 Portainer 容器，並將其綁定到主機的 9443 port（HTTPS）：
     
 ```bash
-sudo docker run -d -p 9000:9000 --name=portainer --restart=always -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce
+sudo docker run -d -p 9443:9443 --name=portainer --restart=always -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:lts
 ```
     
 3. **瀏覽 Portainer**：
 
-至此，Portainer 已經在您的主機上運行（沒錯，真的已經裝好了）。現在，您可以打開瀏覽器並訪問 `http://伺服器IP:9000`。應該能夠看到 Portainer 的登錄界面。第一次訪問時，需要設置管理員密碼，按照你的配置輸入帳密即可完成。
+至此，Portainer 已經在您的主機上運行（沒錯，真的已經裝好了）。現在，您可以打開瀏覽器並訪問 `https://伺服器IP:9443`（預設使用自簽憑證，瀏覽器會先跳出警告）。應該能夠看到 Portainer 的登錄界面。第一次訪問時，需要輸入 setup token 並設置管理員密碼（至少 12 個字元），按照你的配置輸入帳密即可完成；其中 setup token 可以透過以下指令，在 `setup_token=` 那一行找到：
+
+```bash
+sudo docker logs portainer
+```
+
+> 2026/12 更新：Portainer 現在預設使用 9443 port（HTTPS），第一次設定也多了 setup token，以上步驟已調整為新版的方式。如果超過 5 分鐘沒有完成設定會逾時，執行 `sudo docker restart portainer` 重新啟動後，再用上方指令查看最新的 setup token 即可。
 
 
 4. **配置 Portainer**：
-藉此，Portainer 已經基礎配置完成，在嚮導流程中，可以在選擇 Get Started Docker 的選項，並且選擇 Local，這樣就可以看到本機運行中的 Docker 環境了。
+藉此，Portainer 已經基礎配置完成，在嚮導流程中，如果出現 Edge Compute 的設定可以先選擇 Skip，接著選擇 Get Started 的選項，並且選擇 Local，這樣就可以看到本機運行中的 Docker 環境了。
 
 ![Portainer 介面](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F%E6%88%AA%E5%9C%96%202023-10-08%2009.46.18.png?alt=media&token=ac76abb2-a2cb-4176-8205-6f0c583bf2cf)
 

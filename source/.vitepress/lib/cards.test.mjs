@@ -148,7 +148,9 @@ test('基準：364 篇的卡片摘要、閱讀時間、封面跟 Hexo 列表頁�
   // install-nvm 2026-12-23 改寫 Windows 步驟（nvm-windows 2.x）；其餘是 2026-12-24 內容更正（加更新註記，凍結值改成重算）
   assert.deepEqual(diffs.sort(), [
     '/development/2020/03/25/import-export/ readingTime：6 ≠ 7',
+    '/development/2020/10/16/async-await/ readingTime：9 ≠ 10',
     '/development/2022/01/10/install-nvm/ readingTime：8 ≠ 5',
+    '/development/2023/10/11/portainer/ readingTime：4 ≠ 3',
     '/javascript/2017/06/29/es6-native-array/ readingTime：5 ≠ 6',
   ])
 })

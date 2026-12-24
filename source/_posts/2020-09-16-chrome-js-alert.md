@@ -9,6 +9,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Firon2020_01.jpg?alt=media&token=3f3582ae-2f2f-44e2-8f8f-d1ca33a3a698
 published: true
+updated: 2026-12-24
 ---
 
 身為一個開發者，當然都會了解經驗越多，除錯上會更為容易，這種事情你我都清楚。但對於一個新手來就是缺少錯誤上的經驗，所以當遇到紅字時會不知如何著手。
@@ -49,6 +50,8 @@ var person = {
 
 語法解析錯誤，因為在物件結構中缺少一個逗點，除了透過 VSCode 查看外，也可以直接透過 Chrome Console 連結至 Source 頁面查看錯誤行數，並請檢查此行的前後文是否有語法結構上的錯誤。
 
+> 2026/12 更新：新版 Chrome 會多顯示是哪一個字，訊息為 `Uncaught SyntaxError: Unexpected identifier 'family'`。
+
 
 ![點擊連結就可到該錯誤位置](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F912950B6-4757-4F09-BDD8-21E9DDBD3D6E.png?alt=media&token=7ab22f94-fd04-4589-b42c-0fb17d922a4b)
 
@@ -80,7 +83,9 @@ if (name)
 
 語法解析錯誤：未預期的符號 `}`，程式碼多了 `}` 結尾符號導致環境運行錯誤，此錯誤排除與上述相同，盡可能將程式碼排整齊且維持首尾符號的一致。
 
-除此之外再推薦一個 VSCode 工具，為你的首尾標籤加上對應的色彩：https://marketplace.visualstudio.com/items?itemName=CoenraadS.bracket-pair-colorizer
+除此之外再推薦一個 VSCode 功能，為你的首尾標籤加上對應的色彩：Bracket Pair Colorization
+
+> 2026/12 更新：原本推薦的 Bracket Pair Colorizer 套件已經下架，VSCode 已內建此功能，1.67 版之後為預設開啟，不需要另外安裝。
 
 範例：程式碼中的 `{}` 都會以一對的色彩呈現。
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F4EDE3D9B-8111-4BB2-9794-63A72D6352B1.png?alt=media&token=b7af7db6-5bf6-4d18-b90a-bb266db94d48)
@@ -144,6 +149,8 @@ if (typeof a !== 'undefined') {
   console.log(a.a);
 }
 ```
+
+> 2026/12 更新：新版 Chrome 的訊息改為 `Uncaught TypeError: Cannot read properties of undefined (reading 'a')`，意思與解決方式都相同。
 
 ### Uncaught TypeError: console.log(...) is not a function
 

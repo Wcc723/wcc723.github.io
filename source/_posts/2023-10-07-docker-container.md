@@ -9,6 +9,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fdocker-image.jpg?alt=media&token=895a087f-2b85-469d-8670-2c9fe663016b
 published: true
+updated: 2026-12-24
 ---
 
 <div class="ratio ratio-16x9">
@@ -32,11 +33,11 @@ published: true
 docker --version
 ```
 
-Dockerfile 是一個純文字檔案，檔案名稱必須為 `Dockerfile`，並且放在專案的根目錄下，以下是一個 Node.js 的 Dockerfile 範例：
+Dockerfile 是一個純文字檔案，預設的檔案名稱為 `Dockerfile`，並且放在專案的根目錄下（如果要使用其他名稱，建構時加上 `-f` 指定即可，如 `docker build -f Dockerfile.dev .`），以下是一個 Node.js 的 Dockerfile 範例：
 
 ```dockerfile
 # 選擇 Node.js 的基礎映像檔
-FROM node:18
+FROM node:24
 
 # 設置工作目錄，WORKDIR 是 Dockerfile 的指令，用來設置在容器內部用於存儲應用程式檔案的目錄。
 WORKDIR /usr/src/app
@@ -63,6 +64,8 @@ EXPOSE 3000
 CMD ["npm", "start"]
 ```
 
+> 2026/12 更新：Node.js 18 已經在 2025 年 4 月停止維護，範例改為 `node:24`，上方 GitHub 範例內的 Dockerfile 還是 `node:18`，使用時請一併調整；另外也修正了下方在背景運行的指令。
+
 其中因為專案中會使用到 Swagger，所以必須額外運行 `RUN npm run swagger` 來進行初始化。在上述範例中均有包含註解，但要額外解釋的是 `RUN` 與 `CMD` 的差異：
 - `RUN` 是在構建映像檔時執行的命令，每個專案可以包含多個 `RUN` 指令。
 - `CMD` 是在容器啟動時執行的命令，每個專案只能包含 **一個 `CMD` 指令**。
@@ -79,7 +82,7 @@ node_modules
 docker build -t {自訂名稱} .
 ```
 
-範例如：`docker build -t my-nodejs-app .`，其中的 -t 是定義標籤用的，也就是後方的名稱，如果沒有這個名稱會被隨機分配 id，以後也不好管理。除此之外，後面需要加上 `.`，表示當前路徑。
+範例如：`docker build -t sample-node-express .`，其中的 -t 是定義標籤用的，也就是後方的名稱，如果沒有這個名稱會被隨機分配 id，以後也不好管理。除此之外，後面需要加上 `.`，表示當前路徑。
 
 ![打包中的圖片](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fdocker-image-01.png?alt=media&token=24ae08d0-9e1e-496f-bdc3-c5771e4b1e5c)
 
@@ -91,9 +94,9 @@ docker build -t {自訂名稱} .
 docker run -p 3000:3000 sample-node-express
 ```
 上述指令所代表的意思是：
-- -p 是內部 port 與外部 port 對應的指令，因為我們建立時是使用 3000 port，所以後者輸入 3000，後者可以映射另一個 port 來執行它（前者）
+- -p 是內部 port 與外部 port 對應的指令，因為我們建立時是使用 3000 port，所以後者輸入 3000，前者則可以映射另一個 port 來執行它
 - 範例：docker run -p 5678:3000 sample-node-express
-- 運行後，終端機會卡在容器運行的狀態，如果想直接在背景運行，可以使用 `-d` 取代掉 `-p`
+- 運行後，終端機會卡在容器運行的狀態，如果想直接在背景運行，可以再加上 `-d`（`-p` 要保留，否則瀏覽器會連不到）：docker run -d -p 3000:3000 sample-node-express
 
 如果要關閉容器，可以這麼做：
 - 另外開一個終端機，輸入 `docker ps` ，列出所有運行中的容器

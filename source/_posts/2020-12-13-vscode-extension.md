@@ -9,6 +9,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fvscode.jpg?alt=media&token=4454d966-0526-44e6-b043-f488c2f97af4
 published: true
+updated: 2026-12-24
 ---
 
 工欲善其事，缺乏好工具必定壞脾氣。
@@ -45,7 +46,7 @@ Bracket Pair Colorizer 協助大中小括號（`{}`、`[]`、`()`）一一的獨
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2FBD077B13-DBDC-4AEB-992C-F77168C6E111.png?alt=media&token=f08ea66b-82bf-48b7-8d2e-34c43344d1a9)
 
 > 如果安裝此套件還是找不到結尾，代表你的程式碼真的太亂惹。
-套件網址：https://marketplace.visualstudio.com/items?itemName=CoenraadS.bracket-pair-colorizer
+套件網址：已下架
 
 私心推薦：⭐⭐⭐⭐
 
@@ -57,6 +58,8 @@ Bracket Pair Colorizer 協助大中小括號（`{}`、`[]`、`()`）一一的獨
     "editor.guides.bracketPairs":"active"
 }
 ```
+
+> 2026/12 更新：此套件已經下架，VSCode 1.67 版之後括號上色也改為預設開啟，不用再調整設定；上方的 `editor.guides.bracketPairs` 是括號的導引線，有需要再加入即可。
 
 
 ## indent-rainbow

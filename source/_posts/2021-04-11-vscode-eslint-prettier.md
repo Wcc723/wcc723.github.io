@@ -9,9 +9,10 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fvscode_eslint_prettier.jpg?alt=media&token=fb98775e-0bfe-4d52-8dfe-96caf43641f5
 published: true
+updated: 2026-12-24
 ---
 
-VSCode 中有一個非常不錯的格式化工具，可以透過一個按鍵將雜亂的程式碼排列的整整齊齊，無論是 HTML、CSS、JavaScript 均可以套用。而此工具稱為 “Prettier”，在 VSCode 中也是屬於預設工具，除了預設選項外也能有許多的客製化調整。
+VSCode 中有一個非常不錯的格式化工具，可以透過一個按鍵將雜亂的程式碼排列的整整齊齊，無論是 HTML、CSS、JavaScript 均可以套用。而此工具稱為 “Prettier”，在 VSCode 中需要另外安裝延伸模組（VSCode 內建的是另一套格式化工具），除了預設選項外也能有許多的客製化調整。
 
 而我們在開發的過程中，為了確保團隊的開發風格一致，JS 部分通常也會導入 ESLint 來統一撰寫風格。
 
@@ -29,7 +30,7 @@ VSCode 中有一個非常不錯的格式化工具，可以透過一個按鍵將�
 本篇介紹 Prettier 與 ESLint 的整合，因此 ESLint 的設定檔案是必要的，各大框架都有導入 ESLint 的流程，或是可參考「[透過 ESLint 學習 JavaScript ES6](https://wcc723.github.io/javascript/2018/01/01/javascript-eslint/)」來安裝 ESLint 至你的開發環境中。
 
 #### 步驟二：VSCode 安裝 Prettier ESLint 延伸模組
-此套件可以讓 VSCode 中的 Prettier 套件使用 ESLint 的設定檔案，直接在 VSCode 模組搜尋安裝即可。
+此套件可以讓 Prettier 使用 ESLint 的設定檔案，只需要安裝這一個（不用再另外安裝 Prettier 的延伸模組），直接在 VSCode 模組搜尋安裝即可。
 
 延伸模組說明：https://marketplace.visualstudio.com/items?itemName=rvest.vs-code-prettier-eslint
 
@@ -38,10 +39,12 @@ VSCode 中有一個非常不錯的格式化工具，可以透過一個按鍵將�
 #### 步驟三：專案中加入「prettier」及「prettier-eslint」
 至上「步驟二」以後，可以試著跳過此流程直接跳下一段落試試看，許多框架會直接引入此套件，因此在框架所產生的環境已可直接使用 ESLint 結合 Prettier。
 
-但如果還是無法運作，可以在專案中安裝這兩個套件。官方文檔有說明這是必要的，而你可以選擇安裝在全域或是在此專案中。
+但如果還是無法運作，可以在專案中安裝這兩個套件，並搭配相對應版本的 ESLint。官方文檔有說明這是必要的，而你可以選擇安裝在全域或是在此專案中。
 ```shell
-npm i prettier prettier-eslint --save-dev
+npm i prettier@^3.1.0 eslint@^8.52.0 prettier-eslint@^16.1.2 --save-dev
 ```
+
+> 2026/12 更新：此延伸模組的說明文件目前是搭配 ESLint 8，如果沒有指定版本會裝到搭配 ESLint 10 的 `prettier-eslint`（已不支援 `.eslintrc` 設定檔），所以上方指令加上了版本號，Vue、TypeScript 專案則要再依說明文件加裝對應的套件。如果專案已經使用 ESLint 9 以上的版本，說明文件並沒有提到是否支援，建議先另外測試。
 
 ## 使用 Prettier 一鍵符合 ESLint 格式吧
 
