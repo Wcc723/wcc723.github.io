@@ -48,7 +48,7 @@ export async function swipe(p, x, y, dx, dy) {
 
 // 同一個網域底下的工具站不在這個 repo：只有 tools.json 寫的那個網址才給假頁，連錯了照樣 404
 const HOMES = new Set(TOOLS.flatMap((t) => Object.values(t.locales).map((l) => l.url))), ART = new Set(TOOLS.flatMap((t) => [t.mark, ...(t.images ?? []).map((i) => i.src)]))
-const ok = (type, body) => ({ status: 200, headers: { 'content-type': type, 'access-control-allow-origin': '*' }, body }), pic = (w, h) => ok('image/svg+xml', `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`)
+export const ok = (type, body) => ({ status: 200, headers: { 'content-type': type, 'access-control-allow-origin': '*' }, body }), pic = (w, h) => ok('image/svg+xml', `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`)
 const fake = (q) => (HOMES.has(q.url) ? ok('text/html; charset=utf-8', `<!doctype html><html data-e2e-other><link rel="icon" href="data:,"><title>別的站</title><h1>${q.url}</h1>`) : ART.has(q.url) ? pic(1, 1) : null)
 // 文章的圖要給原圖的比例：給一個小方塊的話，圖一載好版面就跳，測到的是假圖不是網站
 const SIZE = new Map(Object.entries(JSON.parse(readFileSync(src('.vitepress/lib/image-variants.json'), 'utf8')).images).flatMap(([url, i]) => [url, ...[i.body, i.card].filter(Boolean).map((v) => `https://img.casper.tw/${v}`)].map((u) => [u, i])))
@@ -60,11 +60,10 @@ const EMBEDS = new Set([
 ])
 const embed = (q) => (EMBEDS.has(q.url) ? ok({ document: 'text/html', script: 'text/javascript', stylesheet: 'text/css' }[q.type] ?? 'video/mp4', '') : null)
 /** 測正式站也把文章嵌的東西換成空的：只看有沒有到那一篇的測試用。不然點到哪一篇，就連那篇的 YouTube、舊示範自己的錯一起算 */
-export const blankEmbeds = (p) => p.route(async (q) => {
-  if (!p.live || q.type !== 'stylesheet') return embed(q)
-  // 舊示範的樣式檔用真的，壞了要報錯；只拿掉裡面用 http 抓的 Google 字型（瀏覽器一定會擋，2026-12-24 決定先不修）
-  const r = await fetch(q.url); return r.ok ? ok('text/css', (await r.text()).replace(/@import url\("http:\/\/fonts\.googleapis\.com\/[^)]*\);/g, '')) : null
-})
+export const blankEmbeds = (p) => p.route((q) => (p.live && q.type === 'stylesheet' ? oldCss(q) : embed(q)))
+/** 舊示範的樣式檔用真的，壞了要報錯；只拿掉裡面用 http 抓的 Google 字型（瀏覽器一定會擋，2026-12-24 決定先不修） */
+export const noOldFont = (css) => css.replace(/@import url\("http:\/\/fonts\.googleapis\.com\/[^)]*\);/g, '')
+const oldCss = async (q) => { const r = await fetch(q.url); return r.ok ? ok('text/css', noOldFont(await r.text())) : null }
 // 沒有做過尺寸的舊圖、示範用的外站圖（例如 Unsplash）：只認原始檔寫的那個網址
 const PICS = new Set(POSTS.flatMap((x) => [...x.body.matchAll(/(?:https?:)?\/\/[^\s"'<>()\\]+/g)].flatMap(([u]) => { try { return new URL(u.replaceAll('&amp;', '&'), 'https://www.casper.tw').href } catch { return [] } })))
 const photo = (q) => { if (q.type !== 'image') return null; const i = SIZE.get(q.url); return i?.w ? pic(i.w, i.h) : PICS.has(q.url) ? pic(1, 1) : null }
