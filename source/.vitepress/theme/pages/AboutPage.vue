@@ -1,11 +1,10 @@
 <script setup lang="ts">
-// 關於：/about/、/about/hexschool-traning（.html）。H1 旁放揮手的小幽靈（s-wave），下面是本文和 FB 留言。
-// 本文一樣是 <div class="prose"> 到 <div class="post-foot">，跟 Hexo 的 page.ejs 相同，基準的本文指紋才對得上。
+// 關於：/about/、/about/hexschool-traning（.html）。H1 旁放揮手的小幽靈（s-wave），下面是本文。
+// 本文是 <div class="prose">，跟 Hexo 的 page.ejs 相同，基準的本文指紋才對得上。
 import { computed } from 'vue'
 import { useData } from 'vitepress'
 import { formatDate } from '../utils/format.mjs'
 import Breadcrumbs from '../components/Breadcrumbs.vue'
-import FbComments from '../components/FbComments.vue'
 import GhostImg from '../components/GhostImg.vue'
 
 const { frontmatter } = useData()
@@ -25,9 +24,6 @@ const updated = computed(() => formatDate(frontmatter.value.updated) ?? formatDa
       </header>
       <div class="post-body">
         <div class="prose"><Content /></div>
-        <div class="post-foot">
-          <FbComments v-if="frontmatter.fbHref" :href="frontmatter.fbHref" />
-        </div>
       </div>
     </article>
   </div>

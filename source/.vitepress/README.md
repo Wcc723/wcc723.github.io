@@ -70,7 +70,6 @@ chunk 載入失敗（部署後還開著舊頁、離線）：瀏覽器端的 load
 | `prev`、`next` | post | `{ title, url }` 或 `null`，方向和文字跟 Hexo 的 post-nav 相同：`prev` 是較新的一篇，`next` 是較舊的一篇 |
 | `related` | post | 同分類 3 篇 `[{ title, url }]` |
 | `sidebar` | post | 文章側欄的資料 `{ related: [{ title, url, date }], tags: [{ name, url, count }] }`，規則見下面「文章側欄」。每頁約 1.6 KB（最多約 1.8 KB） |
-| `fbHref` | post、about | FB 留言的 data-href，跟基準逐字相同 |
 | `cards` | home | 10 張 `{ title, url, date, category, categoryUrl, excerpt, readingTime, cover }` |
 | `pager` | home、blog-index、taxonomy-list | `{ current, total, prevUrl, nextUrl, base, pages: [{ number, url }] }` |
 | `heading` | 全部 | 頁面 H1 文字，例「分類：css」「封存：2014 / 5」；文章、about、法務頁是標題，首頁是站名，404 是 NotFound 的標題 |
@@ -97,7 +96,7 @@ chunk 載入失敗（部署後還開著舊頁、離線）：瀏覽器端的 load
 
 版面（`theme/styles/pages.css` 的「文章側欄」）：
 
-- 1120px 以上且支援 subgrid：兩欄，本文維持 720px，側欄 288px。`.post-layout` 五列（hero、封面、本文、post-foot、接著讀），側欄從封面那列開始。目錄在本文那列裡 sticky，捲過本文就停；其餘各塊從 post-foot 那列開始（沒有目錄時從最上面），FB 留言長高不會推動它們。1100px 時本文擠不下 720px，所以斷點是 1120px。
+- 1120px 以上且支援 subgrid：兩欄，本文維持 720px，側欄 288px。`.post-layout` 五列（hero、封面、本文、post-foot、接著讀），側欄從封面那列開始。目錄在本文那列裡 sticky，捲過本文就停；其餘各塊從 post-foot 那列開始（沒有目錄時從最上面）。1100px 時本文擠不下 720px，所以斷點是 1120px。
 - 目錄比視窗高時自己捲動（`overflow-y: auto`），不設 `overscroll-behavior: contain`：Chrome 在滑鼠停在目錄上時整頁會捲不動，目錄沒有超出也一樣。
 - 小於 1120px 或不支援 subgrid：側欄排在文章與「接著讀」下方，目錄不顯示（排在文末用不到），其餘各塊兩欄（`columns: 2 300px`），手機一欄。
 - 點擊目標至少 44px（熱門標籤的 chip 用 `::after` 補足），顏色只用已在 `contrast.test.mjs` 驗過的組合。

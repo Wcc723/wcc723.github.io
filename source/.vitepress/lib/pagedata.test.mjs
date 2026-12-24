@@ -162,12 +162,11 @@ test('導覽索引：/categories/、/tags/、/archives/ 與年、月的 H1、麵
   assert.equal(month.postCount, 8)
 })
 
-test('文章：post、上下篇（prev 較新、next 較舊）、接著讀、FB data-href、麵包屑', () => {
+test('文章：post、上下篇（prev 較新、next 較舊）、接著讀、麵包屑', () => {
   const fm = run('development/2020/09/22/js-function/index.md')
   assert.equal(fm.pageType, 'post')
   assert.deepEqual(fm.prev, { title: index.byUrl.get('/development/2020/09/22/javascript-training-1st/').title, url: '/development/2020/09/22/javascript-training-1st/' })
   assert.equal(fm.next.url, '/development/2020/09/21/js-object/')
-  assert.equal(fm.fbHref, 'https://www.casper.tw/development/2020/09/22/js-function/')
   assert.deepEqual(Object.keys(fm.post).sort(), ['category', 'categoryUrl', 'cover', 'coverSet', 'date', 'readingTime', 'tags', 'updated'])
   assert.equal(fm.post.categoryUrl, '/categories/development/')
   assert.equal(fm.related.length, 3)
@@ -282,11 +281,9 @@ test('文章側欄：熱門標籤是文章數前 20 名，網址是合併後的�
 
 test('關於、法務、404', () => {
   const about = run('about/index.md', { title: '關於卡斯伯' })
-  assert.equal(about.fbHref, 'https://www.casper.tw/about/')
   assert.deepEqual(about.breadcrumbs, [{ name: '首頁', url: '/' }, { name: '關於卡斯伯' }])
   const hex = run('about/hexschool-traning.md', { title: '卡斯伯 前端作品實戰直播班預約' })
   assert.equal(hex.url, '/about/hexschool-traning')
-  assert.equal(hex.fbHref, 'https://www.casper.tw/about/hexschool-traning')
   assert.deepEqual(hex.breadcrumbs.map((b) => b.name), ['首頁', '關於卡斯伯', '卡斯伯 前端作品實戰直播班預約'])
   const privacy = run('privacy/index.md', { title: '隱私權政策' })
   assert.equal(privacy.pageType, 'legal')
@@ -294,17 +291,6 @@ test('關於、法務、404', () => {
   const nf = run('404.md')
   assert.equal(nf.url, '/404.html')
   assert.equal(nf.breadcrumbs, undefined)
-})
-
-test('FB data-href：364 篇與 2 個 about 頁跟基準逐字相同', () => {
-  const diffs = []
-  for (const b of baselinePages.filter((x) => x.type === 'post' || x.type === 'about')) {
-    // 文章：/<category>/.../<slug>/ → .../index.md；about：about/index.html、about/hexschool-traning.html → .md
-    const rel = b.type === 'post' ? decodeURI(b.url).slice(1) + 'index.md' : b.file.replace(/\.html$/, '.md')
-    const fm = run(rel)
-    if (fm.fbHref !== b.fbCommentsHref) diffs.push(`${b.url}：${fm.fbHref} ≠ ${b.fbCommentsHref}`)
-  }
-  assert.deepEqual(diffs, [])
 })
 
 test('網址對等：列表與文章網址跟 urls.txt 的 HTML 網址相同，差異只有 README 列的預期新增', () => {

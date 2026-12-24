@@ -305,8 +305,7 @@ function postData(url, index) {
     sidebar: {
       related: sidebarRelatedOf(p, index, [...neighbours, ...related.map((r) => r.url)]),
       tags: popularTags(index)
-    },
-    fbHref: toAbsolute(url)
+    }
   }
 }
 
@@ -380,9 +379,7 @@ export function pageDataFor(pageData, ctx, srcDir, { plan, config = siteConfig }
     case 'about':
       data = {
         heading: title,
-        breadcrumbs: url === '/about/' ? [HOME, { name: title || ABOUT_NAME }] : [HOME, { name: ABOUT_NAME, url: '/about/' }, { name: title }],
-        // FB 留言的 data-href 跟基準逐字相同：/about/hexschool-traning 不帶 .html
-        fbHref: toAbsolute(url)
+        breadcrumbs: url === '/about/' ? [HOME, { name: title || ABOUT_NAME }] : [HOME, { name: ABOUT_NAME, url: '/about/' }, { name: title }]
       }
       break
     case 'legal':

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// 文章頁：麵包屑、標題面板（分類膠囊、H1、日期、閱讀時間、s-deco）、封面、本文、標籤、上一篇下一篇、FB 留言、接著讀、側欄。
+// 文章頁：麵包屑、標題面板（分類膠囊、H1、日期、閱讀時間、s-deco）、封面、本文、標籤、上一篇下一篇、接著讀、側欄。
 //
 // 結構跟 Hexo 版一樣，基準的本文指紋才算得出來（scripts/blog-baseline.mjs 的 articleOf）：
 // 本文是 <div class="prose"> 到 <div class="post-foot">，兩個 class 都不能加別的屬性或 class，
-// 這兩個 div 之間只放 <Content />，標題區、標籤、上下篇、留言都不在這段裡。
+// 這兩個 div 之間只放 <Content />，標題區、標籤、上下篇都不在這段裡。
 // 上下篇照 lib/pagedata.mjs：next 是較舊一篇（左邊「← 較舊一篇」），prev 是較新一篇（右邊「較新一篇 →」）。
 //
 // 側欄（components/PostAside.vue）是 <article> 後面的兄弟元素，排在「接著讀」之後，不在 prose 到 post-foot 之間，
@@ -14,7 +14,6 @@ import { useData } from 'vitepress'
 import { formatDate, dateFromPath, readingText, toHref } from '../utils/format.mjs'
 import { tocItems } from '../utils/toc.mjs'
 import Breadcrumbs from '../components/Breadcrumbs.vue'
-import FbComments from '../components/FbComments.vue'
 import GhostImg from '../components/GhostImg.vue'
 import PostAside from '../components/PostAside.vue'
 
@@ -87,8 +86,6 @@ const sidebar = computed(() => fm.value.sidebar ?? {})
                 <span class="post-nav__title">{{ newer.title }}</span>
               </a>
             </nav>
-
-            <FbComments v-if="fm.fbHref" :href="fm.fbHref" />
           </div>
         </div>
       </article>

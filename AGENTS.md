@@ -57,7 +57,7 @@ Node 22 LTS，至少 22.12（package.json 的 engines）。`.nvmrc` 寫 `lts/jod
 
 ## 舊網址一字不改
 
-- 文章路徑、大小寫、點、尾斜線、canonical、og:url、FB 留言 data-href、標題 id 全部照舊。
+- 文章路徑、大小寫、點、尾斜線、canonical、og:url、標題 id 全部照舊。
 - 日期一律從檔名取，以 Asia/Taipei 為準，不做時區轉換。
 - 分類 `css` 輸出到 `/categories/CSS/`（大寫，分類裡唯一的例外）。
 - 新標籤一律小寫。既有、只有一種寫法的大寫標籤照舊（`AI`、`Claude Code`、`Cloudflare`，網址是 `/tags/AI/` 這類舊網址），改成小寫會改掉舊網址。不能有只差大小寫的兩個標籤，audit 會擋下。
@@ -87,7 +87,7 @@ Node 22 LTS，至少 22.12（package.json 的 engines）。`.nvmrc` 寫 `lts/jod
 - `updated`：只有實質改寫內容時才加或改。補 description、改圖片路徑、改格式都不算。修改日期（JSON-LD、`article:modified_time`、sitemap lastmod）都用它，沒有就用發布日。
 - 圖片放 R2：貼到 `r2-uploads/posts/<檔名>/`，`npm run images:upload` 上傳，內文寫 `https://img.casper.tw/posts/...`。
 - 圖片一定要壓縮（站長 2026-12-24）：上傳後跑 `npm run images:variants`，產縮小的 WebP 放 R2 的 `variants/`，把 `lib/image-variants.json` 一起提交。原圖網址不換（`src`、og:image、JSON-LD 照舊），瀏覽器載 `srcset` 的縮小版。有圖沒跑過，audit 的 `images` 會擋下來。
-- 發新文章不用改 audit（站長 2026-11-06）：Hexo 基準沒有的已發布文章，audit 自動當成新文章（`newPostsOf`）。舊頁照樣跟基準逐頁比；新文章只驗自己的 canonical、og:url、FB data-href、title、description、h1、發布時間。首頁、分類、標籤、封存的卡片扣掉新文章後，要跟基準的順序相同。atom、content.json、sitemap 照時間把新文章插進去。
+- 發新文章不用改 audit（站長 2026-11-06）：Hexo 基準沒有的已發布文章，audit 自動當成新文章（`newPostsOf`）。舊頁照樣跟基準逐頁比；新文章只驗自己的 canonical、og:url、title、description、h1、發布時間。首頁、分類、標籤、封存的卡片扣掉新文章後，要跟基準的順序相同。atom、content.json、sitemap 照時間把新文章插進去。
 - 對照基準的單元測試（`source/.vitepress/lib/*.test.mjs`）讀 `test-fixture.mjs` 的 `SOURCE_DIR`，它是不含新文章的基準視圖。新文章的日期一定要晚於基準日（2026-11-03），否則 `posts.test.mjs` 會失敗：不在基準裡又比基準早，代表舊文章的網址被改了。
 
 ## 提交

@@ -98,10 +98,10 @@ test('網址：少了基準頁、多了沒登記的網址、_headers 還在、�
   assert.deepEqual(caseCollisions(['/categories/CSS/', '/css/2013/10/20/Vertical-write/']), [])
 })
 
-test('每頁欄位：canonical、FB data-href 的尾斜線、title、description、noindex', async () => {
+test('每頁欄位：canonical、停用的 FB 留言框、title、description、noindex', async () => {
   // canonical 跑掉時，sitemap 的網址也對不上該頁 canonical
   assertFails(await audit(edit(POST, (h) => h.replace(`href="https://www.casper.tw${POST_URL}"`, 'href="https://www.casper.tw/development/2021/09/11/css-selector"'))), ['pages', 'feeds'], /canonical/)
-  assertFails(await audit(edit(POST, (h) => h.replace(/data-href="([^"]*)\/"/, 'data-href="$1"'))), ['pages'], /fbCommentsHref：預期/)
+  assertFails(await audit(edit(POST, (h) => h.replace('</article>', '<div class="fb-comments" data-href="https://www.casper.tw/x/"></div></article>'))), ['pages'], /還有 FB 留言框/)
   assertFails(await audit(edit(POST, (h) => h.replace(/<title>[^<]*<\/title>/, '<title>新標題</title>'))), ['pages'], /title：預期/)
   assertFails(await audit(edit(POST, (h) => h.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="改寫">'))), ['pages'], /description：預期/)
   assertFails(await audit(edit(POST, (h) => h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">'))), ['pages'], /有 noindex/)
@@ -224,7 +224,7 @@ const listHtml = (h, cards) => h.replace(/<div class="post-list">[\s\S]*?<\/div>
 function addNewPost(d, { position = 'first' } = {}) {
   const u = NEW_POST.url
   const main = `<nav class="breadcrumbs"><a href="/">首頁</a></nav><article class="post"><header><h1>${NEW_POST.title}</h1></header>` +
-    `<div class="prose" data-v-7a1b2c3d><div><h2 id="第一段">第一段</h2><p>內文。</p></div></div><div class="post-foot" data-v-7a1b2c3d><div class="fb-comments" data-href="https://www.casper.tw${u}" data-width="100%"></div></div></article>`
+    `<div class="prose" data-v-7a1b2c3d><div><h2 id="第一段">第一段</h2><p>內文。</p></div></div><div class="post-foot" data-v-7a1b2c3d></div></article>`
   const mod = `${NEW_POST.date}T00:00:00+08:00`
   const html = builtHtml({
     file: NEW_POST_FILE, title: `${NEW_POST.title} | ${SITE_TITLE_LEGACY}`, description: NEW_POST.description, canonical: `https://www.casper.tw${u}`,
@@ -316,7 +316,6 @@ test('新文章：文章頁自己的 SEO 欄位、atom 與 content.json 漏掉�
   assertFails(await audit(onPost((h) => h.replace(`content="${NEW_POST_PUBLISHED}"`, 'content="2026-11-05T00:00:00.000Z"')), withNewPostOpts), ['new-pages'], /new-post\/ article:published_time：預期/)
   assertFails(await audit(onPost((h) => h.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="別的說明">')), withNewPostOpts), ['new-pages'], /new-post\/ description：預期 「新文章自己寫的說明。」/)
   assertFails(await audit(onPost((h) => h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">')), withNewPostOpts), ['new-pages'], /new-post\/ 不該 noindex/)
-  assertFails(await audit(onPost((h) => h.replace(/data-href="[^"]*"/, 'data-href="https://www.casper.tw/development/2026/11/05/new-post"')), withNewPostOpts), ['new-pages'], /FB 留言 data-href：預期/)
   assertFails(await audit((d) => addNewPost(d), { posts: [...WORLD_POSTS, { ...NEW_POST, description: '' }] }), ['new-pages'], /front matter 沒有 description/)
   const atomBefore = (d) => { const a = d.get('atom.xml'); addNewPost(d); d.set('atom.xml', a) }
   assertFails(await audit(atomBefore, withNewPostOpts), ['feeds'], /atom.xml 第 1 筆 <id>：預期 「https:\/\/www\.casper\.tw\/development\/2026\/11\/05\/new-post\/」/)
@@ -446,7 +445,7 @@ test('文章側欄：在本文指紋範圍裡、跟上下篇或接著讀重複�
   const inside = await audit(edit(POST, move))
   assert.ok(check(inside, 'sidebar').failures.some((f) => /在本文指紋範圍/.test(f)), check(inside, 'sidebar').failures.join('\n'))
   const nav = `<nav class="post-nav" aria-label="上一篇與下一篇"><a class="c3d post-nav__item" href="${OTHER}">較舊一篇</a></nav>`
-  assertFails(await audit(edit(POST, (h) => h.replace('<div class="fb-comments"', `${nav}<div class="fb-comments"`))), ['sidebar'], /跟上一篇、下一篇或接著讀重複/)
+  assertFails(await audit(edit(POST, (h) => h.replace('<div class="post-foot" data-v-7a1b2c3d>', (x) => x + nav))), ['sidebar'], /跟上一篇、下一篇或接著讀重複/)
   const next = `<section class="related" aria-label="接著讀"><h2>接著讀</h2><a class="c3d related__card" href="${OTHER}">x</a></section>`
   assertFails(await audit(edit(POST, (h) => h.replace('</article>', `</article>${next}`))), ['sidebar'], /跟上一篇、下一篇或接著讀重複/)
   assertFails(await audit(edit(POST, (h) => h.replace(`href="${OTHER}"`, `href="${POST_URL}"`))), ['sidebar'], /相關文章連回本篇/)

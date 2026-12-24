@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 全站版面。根元素一定要有 vp-raw：VitePress 1.6.4 的路由不攔 .vp-raw 裡的連結，
-// 站內連結因此都是一般的整頁載入（計畫的網址規則 12、決策 0006），FB 留言、GA、Auto ads、舊文示範每頁照常初始化。
+// 站內連結因此都是一般的整頁載入（計畫的網址規則 12、決策 0006），GA、Auto ads、舊文示範每頁照常初始化。
 // 依 frontmatter.pageType（lib/pagedata.mjs 寫的）分派頁型；VitePress 的 404（page.isNotFound）顯示 NotFound。
 // 主題只讀 frontmatter，不 import source/.vitepress/lib/，文章資料不會進主題 chunk。
 // 頁首頁尾（主站首頁規格 G.5）：__CS_SHARED_SHELL__ 為 true（S 版起，或 preview 建置）而且這頁有 fm.site 時用共用元件，

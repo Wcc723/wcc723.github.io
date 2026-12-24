@@ -64,7 +64,7 @@ export const TEXT_MIN = 0.98
 
 /**
  * 主題 chunk（assets/chunks/theme.*.js）上限：120 KiB，未壓縮。
- * 理由：每一頁都會下載它。自訂主題只有版面、頁首頁尾、麵包屑、⌘K 搜尋、FB 留言、深淺色切換，正常應在數十 KB；
+ * 理由：每一頁都會下載它。自訂主題只有版面、頁首頁尾、麵包屑、⌘K 搜尋、深淺色切換，正常應在數十 KB；
  * 把文章資料打包進來就會明顯超過：364 篇的卡片摘要約 100 KB（每篇約 90 字，UTF-8 約 270 bytes），content.json 本身 145,678 bytes。
  * demos/ 的示範元件已改成按需載入（theme/index.ts 的 defineAsyncComponent，每支各自一個 chunk），不算在主題 chunk 裡；
  * 2026-11-03 整合時主題 chunk 是 41,792 bytes（改之前 91,166）。超過上限時先查是誰被打進主題 chunk，不要直接調高上限。
@@ -528,7 +528,7 @@ export function checkFrozenFiles(ctx) {
   return c
 }
 
-/** 基準頁的 SEO 欄位：title、description、canonical、og:url、FB data-href、lang、h1、published_time、robots、文章的 keywords 與 article:tag、head 標籤不重複 */
+/** 基準頁的 SEO 欄位：title、description、canonical、og:url、lang、h1、published_time、robots、文章的 keywords 與 article:tag、head 標籤不重複 */
 export function checkPages(ctx) {
   const c = newCheck('pages', '每頁 SEO 欄位跟基準相同')
   let compared = 0
@@ -539,7 +539,7 @@ export function checkPages(ctx) {
     compared++
     const exp = {
       title: p.title, description: p.description, canonical: p.canonical, ogUrl: p.ogUrl,
-      fbCommentsHref: p.fbCommentsHref, lang: p.lang, h1: p.h1,
+      lang: p.lang, h1: p.h1,
     }
     const fixedCanonical = legacyUrlFix(p.canonical ?? '')
     if (fixedCanonical !== p.canonical) {
@@ -564,7 +564,7 @@ export function checkPages(ctx) {
       exp.description = HOME_DESCRIPTION
       ctx.expect('pages', p.url, '首頁與 /page/N/ 的 description 換成 HOME_DESCRIPTION（站長 2026-11-17）')
     }
-    for (const k of ['title', 'canonical', 'ogUrl', 'fbCommentsHref', 'lang']) {
+    for (const k of ['title', 'canonical', 'ogUrl', 'lang']) {
       if (d.f[k] !== exp[k]) fail(c, `${p.url} ${k}：預期 ${show(exp[k])}，實際 ${show(d.f[k])}`)
     }
     if (p.description === null) {
@@ -576,6 +576,8 @@ export function checkPages(ctx) {
     if (p.type === 'post' && checkPostTags(ctx, c, p, d)) tagged++
   }
   for (const d of ctx.pages.values()) if (d.f.dupes.length) fail(c, `${d.url} head 標籤重複：${d.f.dupes.join('、')}`)
+  // Meta 2026-02-10 停用網站的留言外掛，留言框只剩一塊空白，2026-12-24 拿掉（卡 ezhUhDK0）
+  for (const d of ctx.pages.values()) if (d.f.fbCommentsHref !== null) fail(c, `${d.url} 還有 FB 留言框，外掛已經停用`)
   c.stats = { compared, tagged }
   c.summary = `比了 ${compared} 頁，其中 ${tagged} 篇文章比了 keywords 與 article:tag`
   return c
@@ -701,7 +703,6 @@ export function checkNewPages(ctx) {
     const title = `${x.post.title} | ${SITE_TITLE_LEGACY}`
     if (d.f.canonical !== want) fail(c, `${u} canonical：預期 ${show(want)}，實際 ${show(d.f.canonical)}`)
     if (d.f.ogUrl !== want) fail(c, `${u} og:url：預期 ${show(want)}，實際 ${show(d.f.ogUrl)}`)
-    if (d.f.fbCommentsHref !== want) fail(c, `${u} FB 留言 data-href：預期 ${show(want)}，實際 ${show(d.f.fbCommentsHref)}`)
     if (d.f.title !== title) fail(c, `${u} title：預期 ${show(title)}，實際 ${show(d.f.title)}`)
     if (!x.post.description) fail(c, `${u} front matter 沒有 description（新文章一律自己寫）`)
     else if (d.f.description !== x.post.description) fail(c, `${u} description：預期 ${show(x.post.description)}（front matter），實際 ${show(d.f.description)}`)

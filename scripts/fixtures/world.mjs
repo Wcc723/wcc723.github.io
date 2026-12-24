@@ -406,7 +406,7 @@ export function buildWorld(mutate, { stage = 'p1', toolsIndex } = {}) {
       const post = POSTS.find((x) => x.url === p.url)
       const prose = toVitePressProse(articleOf(hexo), p.url)
       main = `<nav class="breadcrumbs"><a href="/">首頁</a></nav><article class="post"><header><h1>${esc(p.h1[0])}</h1></header>` +
-        `<div class="prose" data-v-7a1b2c3d><div>${prose}</div></div><div class="post-foot" data-v-7a1b2c3d><div class="fb-comments" data-href="${p.fbCommentsHref}" data-width="100%"></div></div></article>`
+        `<div class="prose" data-v-7a1b2c3d><div>${prose}</div></div><div class="post-foot" data-v-7a1b2c3d></div></article>`
       common.demoCss = demoCssLinks(hexo)
       if (post) {
         common.tags = expectedContentEntry(content.find((x) => '/' + x.path === p.url)).tags.map((t) => t.name)
