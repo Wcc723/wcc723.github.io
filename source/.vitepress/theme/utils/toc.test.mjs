@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { activeSlug, tocItems, TOC_MAX_ITEMS, TOC_MIN_H2 } from './toc.mjs'
+import { activeSlug, decodeHash, tocItems, TOC_MAX_ITEMS, TOC_MIN_H2 } from './toc.mjs'
 
 const h = (level, title, children = []) => ({ level, title, slug: title.replace(/\s+/g, '-'), link: '#x', children })
 
@@ -40,4 +40,11 @@ test('activeSlug：最後一個已經過線的標題；都還沒過線就是空�
   assert.equal(activeSlug(slugs, [true, false, false]), 'a')
   assert.equal(activeSlug(slugs, [true, true, false]), 'b')
   assert.equal(activeSlug(slugs, [true, true, true]), 'c')
+})
+
+test('decodeHash：中文 hash 還原成標題 id，壞掉的編碼不丟錯', () => {
+  assert.equal(decodeHash('#%E8%80%81%E9%97%86'), '老闆')
+  assert.equal(decodeHash('#_4-abc'), '_4-abc')
+  assert.equal(decodeHash(''), '')
+  assert.equal(decodeHash('#100%'), '100%')
 })

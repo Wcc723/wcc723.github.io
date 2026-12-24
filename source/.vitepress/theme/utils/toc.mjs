@@ -41,3 +41,13 @@ export function activeSlug(slugs, passed) {
   })
   return current
 }
+
+/** 網址的 #hash → 標題 id。中文標題的 hash 會被瀏覽器編碼；編碼壞掉時照原樣回傳，不丟錯 */
+export function decodeHash(hash) {
+  const raw = String(hash ?? '').replace(/^#/, '')
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    return raw
+  }
+}
