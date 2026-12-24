@@ -273,6 +273,16 @@
   color: inherit;
 }
 
+/* 手機上的表格：中文每個字之間都能斷行，沒有下限時窄的那欄一行只剩一個字；指令也不從字中間切開（ls-remo／te）。
+   放不下就在表格裡橫向捲，所以只套用在鍵盤捲得動的表格：VitePress 替 Markdown 表格加了 tabindex，直接寫 HTML 的沒有 */
+:where(.prose) table[tabindex] :where(th, td) {
+  min-width: 5em;
+}
+
+:where(.prose) table[tabindex] td code {
+  overflow-wrap: normal;
+}
+
 /* ---------- 程式碼區塊 ---------- */
 :where(.prose) pre {
   margin: 0 0 1.4em;

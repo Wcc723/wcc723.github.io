@@ -27,9 +27,9 @@ published: true
 <img no-lazy src="https://img.casper.tw/images/2019/vscode/vscode_02.png" alt="">
 
 
-安裝後系統會自動跳出是否切換成該語系，按下 Yes 後就會套用成中文版囉～
+安裝後系統會自動跳出提示，詢問是否切換成該語系，按下 Change Language and Restart（舊版的按鈕是 Yes），重新啟動後就會套用成中文版囉～
 
-<img no-lazy src="https://img.casper.tw/images/2019/vscode/vscode_02.png" alt="">
+<img no-lazy src="https://img.casper.tw/images/2019/vscode/vscode_03.png" alt="">
 
 
 不過人生中最怕的就是那個 "But"，如果沒有自動跳出右下方的提示該如何切換呢？另外 VSCode 如果更新時，可能也會再次切換為英文版，這時候就需要手動切換語系。

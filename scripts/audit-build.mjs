@@ -178,6 +178,11 @@ export const FROZEN_EDITS = { 'robots.txt': (buf) => Buffer.concat([buf, Buffer.
  */
 export const TEXT_EXPECTED = [
   {
+    url: '/development/2019/12/01/vscode-chinese/',
+    min: 0.96,
+    reason: '2026-12-24 體驗巡檢 blog-2：切換語系的提示，按鈕名稱從 Yes 改成 Change Language and Restart（VS Code 後來改名），並註明圖是舊版；第三張圖換回 2020-12-13 搬圖時寫錯的 vscode_03.png',
+  },
+  {
     url: '/development/2021/10/04/css-animation/',
     min: 0.92,
     reason: '計畫「css-animation 的 Vue 3 示範」：原本用 unpkg 的 vue@next 在瀏覽器裡掛載，基準 HTML 是還沒編譯的模板文字（{{ ani.name… }}、v-for）；改寫成 CssAnimationDemo.vue 後 SSR 直接輸出 8 組選單的標籤與選項，以及套用中的 CSS（2026-11-03 整合時看過 firstDiff，差異都在示範區）',
