@@ -358,7 +358,7 @@ input[type="checkbox"]:checked {
         </div>
       </div>
       <div class="list-group list-group-flush">
-        <a href="http://www.facebook.com/" class="list-group-item list-group-item-action">Facebook</a>
+        <a href="http://www.w3schools.com/" class="list-group-item list-group-item-action">W3Schools</a>
         <a href="https://www.google.com/" class="list-group-item list-group-item-action">Google</a>
         <a href="https://www.apple.com/tw/" class="list-group-item list-group-item-action">Apple</a>
       </div>
