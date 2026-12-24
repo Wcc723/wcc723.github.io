@@ -28,7 +28,7 @@ import {
 import {
   SITE_NAME, SITE_NAME_EN, SITE_NAME_LEGACY, SITE_TITLE_LEGACY, ADS_MODE, ADSENSE_CLIENT, shouldLoadAds, countAdsLoaders,
 } from '../source/.vitepress/theme/shared/shell/site.mjs'
-import { cardCover } from '../source/.vitepress/lib/cards.mjs'
+import { cardCover, cardExcerpt } from '../source/.vitepress/lib/cards.mjs'
 import { imageVariants, isOwnImage, postImages } from '../source/.vitepress/lib/image-variants.mjs'
 import { pageTypeOf } from '../source/.vitepress/lib/pagetype.mjs'
 import { tagSlug } from '../source/.vitepress/lib/posts.mjs'
@@ -257,6 +257,21 @@ export const TEXT_EXPECTED = [
     min: 0.88,
     reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：改用 :lts 映像檔與 9443，補 setup token、密碼長度、逾時處理（內文短，加幾句就低於門檻）',
   },
+  {
+    url: '/development/2020/03/25/import-export/',
+    min: 0.96,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：具名匯出的寫法、匯入時整個模組會執行一次的說明，加兩則註記',
+  },
+  {
+    url: '/development/2020/10/16/async-await/',
+    min: 0.97,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：一般 <script> 才需要包 async function、新的錯誤訊息，加兩則註記',
+  },
+  {
+    url: '/development/2026/07/07/anthropic-loop-engineering/',
+    min: 0.96,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：加兩則註記：routine 的新名稱、雲端排程的頻率與 Auto mode 的限制',
+  },
 ]
 
 /**
@@ -281,6 +296,18 @@ export const PROFILE_SEQUENCE_LABEL = {
   inlineCode: 'inline code', // <pre> 以外的 <code>，逐個比文字
   lists: '清單結構', // ul、ol 的範圍，每個 li 的層級與 ol 編號（例 ol( 1#5 ol( 2#1 2#2 ) 1#6 )）
 }
+
+/**
+ * 舊文改過 description 的預期差異：{ url, description, reason }。description 寫死新的那一句，改了別的字照樣失敗；
+ * 卡片摘要跟著用這一句。title、canonical 沒有例外。
+ */
+export const DESCRIPTION_EXPECTED = [
+  {
+    url: '/development/2021/04/11/vscode-eslint-prettier/',
+    description: 'Prettier 可以透過一個按鍵將雜亂的程式碼排列整齊，但預設的格式不一定符合專案的 ESLint 規範。本篇介紹如何在 VSCode 安裝 Prettier ESLint 並載入專案的 ESLint 設定檔，讓一鍵排版也能符合團隊風格。',
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：凍結的描述截自舊的第一段，還寫 Prettier 是 VSCode 的預設工具，內文已改，描述跟著補寫一句',
+  },
+]
 
 /** 內容輪廓的預期差異：{ url, field, reason }，field 是 PROFILE_LABEL 或 PROFILE_SEQUENCE_LABEL 的鍵。出現差異先查原因再加 */
 export const PROFILE_EXPECTED = [
@@ -314,6 +341,7 @@ export const PROFILE_EXPECTED = [
   { url: '/development/2023/10/07/docker-container/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：-f 的說明、-d 與 -p、更新註記裡的 node:24、node:18' },
   { url: '/development/2023/10/11/portainer/', field: 'pre', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：補一段查 setup token 的 docker logs 指令' },
   { url: '/development/2023/10/11/portainer/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：9443 的網址、setup_token=、逾時後的 docker restart' },
+  { url: '/development/2026/07/07/anthropic-loop-engineering/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：更新註記裡的 /loop 5m' },
 ]
 
 /** 一定要是 ads: false 的頁（計畫「網站地圖」、docs/architecture/ads.md），front matter 的 ads: false 被拿掉時 audit 擋下 */
@@ -645,6 +673,11 @@ export function checkPages(ctx) {
       // 首頁與 /page/N/ 的 description 從 Hexo 的「前端，沒有極限」換成 HOME_DESCRIPTION（站長 2026-11-17），其他欄位照基準
       exp.description = HOME_DESCRIPTION
       ctx.expect('pages', p.url, '首頁與 /page/N/ 的 description 換成 HOME_DESCRIPTION（站長 2026-11-17）')
+    }
+    const rewritten = DESCRIPTION_EXPECTED.find((e) => e.url === p.url)
+    if (rewritten) {
+      exp.description = rewritten.description
+      ctx.expect('pages', p.url, rewritten.reason)
     }
     for (const k of ['title', 'canonical', 'ogUrl', 'lang']) {
       if (d.f[k] !== exp[k]) fail(c, `${p.url} ${k}：預期 ${show(exp[k])}，實際 ${show(d.f[k])}`)
@@ -999,6 +1032,7 @@ export function checkLists(ctx) {
     pages++
     compareWithNewPosts(c, u, [], postLinks(d.html), fresh, fresh.filter((x) => x.archives.includes(u)), '封存的文章連結')
   }
+  for (const e of DESCRIPTION_EXPECTED) if (excerpts.has(e.url)) excerpts.set(e.url, cardExcerpt(e.description))
   // 每張卡的摘要跟基準同一篇的卡片摘要相同（計畫「文章卡片」：首頁和列表頁的卡片摘要跟基準相同）
   const badExcerpt = new Set()
   for (const d of ctx.pages.values()) {

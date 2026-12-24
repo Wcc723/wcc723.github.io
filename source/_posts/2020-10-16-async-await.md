@@ -59,6 +59,8 @@ promiseFn(1)
 
 `await` 則是可以暫停非同步函式的運行（中止 `Promise` 的運行），直到非同步進入 `resolve` 或 `reject`，當接收完回傳值後繼續非同步函式的運行。
 
+> 2026/12 更新：補充一下，`await` 暫停的是目前這個非同步函式，後面的 Promise 本身還是會繼續執行。
+
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F202002%2Fimg-promise-pending.png?alt=media&token=f5a5607b-4436-44e6-ab1f-0d8dd4bf59b3)
 > Promise 的回傳狀態，需要進入 `resolve` 或 `reject` 後，非同步函式才會繼續運行
 

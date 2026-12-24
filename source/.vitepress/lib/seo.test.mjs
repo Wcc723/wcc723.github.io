@@ -12,6 +12,7 @@ import { createTitle, mergeHead, escapeHtml as vpEscape } from 'vitepress/dist/c
 import { SITE_NAME, SITE_NAME_EN, SITE_NAME_LEGACY, SITE_TITLE_LEGACY, ADSENSE_CLIENT, countAdsLoaders, shouldLoadAds } from '../theme/shared/shell/site.mjs'
 import { categoryDir, tagSlug } from './posts.mjs'
 import { NOT_FOUND_DESCRIPTION, NOT_FOUND_TITLE } from '../theme/head.mjs'
+import { DESCRIPTION_EXPECTED } from '../../../scripts/audit-build.mjs'
 import {
   siteHead,
   siteHeadFor,
@@ -270,6 +271,11 @@ function expectedReason(field, r) {
   if (field === 'ogSiteName' && base === SITE_TITLE_LEGACY && ours === SITE_NAME) return 'P3 og:site_name 改名'
   // 首頁與 /page/N/ 的 description 換掉 Hexo 的「前端，沒有極限」（站長 2026-11-17）；og:description 照舊不輸出
   if (field === 'description' && (b.type === 'home' || b.type === 'home-page') && base === '前端，沒有極限' && ours === HOME_DESCRIPTION) return '首頁 description 改寫（2026-11-17）'
+  // 改過 description 的舊文：新的那一句寫死在 DESCRIPTION_EXPECTED，其他文章仍要跟基準逐字相同
+  if (field === 'description' || field === 'ogDescription') {
+    const e = DESCRIPTION_EXPECTED.find((x) => x.url === b.url)
+    if (e && ours === e.description) return `描述改寫：${e.url}`
+  }
   if ((field === 'canonical' || field === 'ogUrl') && b.url.startsWith('/categories/CSS/') && ours === base.replace('/categories/css/', '/categories/CSS/')) {
     return '/categories/CSS/ 改大寫（站長 2026-11-03）'
   }
@@ -327,8 +333,9 @@ test('364 篇文章：title、description、canonical、og:url、og:title、og:t
   const fields = ['title', 'description', 'canonical', 'ogUrl', 'ogTitle', 'ogType', 'ogImage', 'ogDescription', 'publishedTime']
   for (const f of fields) {
     const same = postResults.filter((r) => r.got[f] === r.b[f]).length
-    t.diagnostic(`文章 ${f}: ${same}/364`)
-    assert.equal(same, 364, f)
+    const rewritten = f === 'description' || f === 'ogDescription' ? DESCRIPTION_EXPECTED.length : 0
+    t.diagnostic(`文章 ${f}: ${same}/364${rewritten ? `，描述改寫 ${rewritten} 篇` : ''}`)
+    assert.equal(same, 364 - rewritten, f)
   }
   const modSame = postResults.filter((r) => r.got.modifiedTime === r.b.modifiedTime).length
   t.diagnostic(`文章 modifiedTime 與基準相同 ${modSame}/364（基準多半是作者電腦的檔案時間；只有 install-nvm 有 updated）`)

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 import {
   checkImages,
   runAudit, formatReport, legacyUrlFix, expectedSitemap, expectedContentEntry, canonicalJson, atomEntries,
-  rootHasVpRaw, caseCollisions, callsHexo, loadBaseline, latestBaselineDir, NEW_URLS, INDEXNOW_KEY_URL, FIXED_ANCHORS, TEXT_EXPECTED, TEMPLATE_ALLOW,
+  rootHasVpRaw, caseCollisions, callsHexo, loadBaseline, latestBaselineDir, NEW_URLS, INDEXNOW_KEY_URL, FIXED_ANCHORS, TEXT_EXPECTED, DESCRIPTION_EXPECTED, TEMPLATE_ALLOW,
   PROFILE_EXPECTED, PROFILE_LABEL, PROFILE_SEQUENCE_LABEL, THEME_CHUNK_MAX, SIDEBAR_RELATED_MAX, regionsOf, prefetchLinksOf, metaChunkOf,
   CHECKS, CATEGORIES_FILE, siteHomeUrlRule, gaConfigsOf, unpublishedCopyProbes, mainTextWithoutForeign, expectedSiteHomeHead,
   toolsRegionProblems, previewLinkScriptsIn, PREVIEW_LINKS_TOKEN, ROBOTS_P3_LINE, expectedAtom, listFamilyOf,
@@ -577,7 +577,7 @@ test('atomEntries：真實基準 20 筆，id 與 link 是含尾斜線的完整�
 })
 
 test('白名單：每條都有理由，指到的網址在基準裡；NEW_URLS 只放行計畫列的新網址', () => {
-  for (const e of [...TEXT_EXPECTED, ...TEMPLATE_ALLOW, ...PROFILE_EXPECTED]) {
+  for (const e of [...TEXT_EXPECTED, ...TEMPLATE_ALLOW, ...PROFILE_EXPECTED, ...DESCRIPTION_EXPECTED]) {
     assert.ok(e.reason && e.reason.length > 10, JSON.stringify(e))
     assert.ok(REAL.byUrl.has(encodeURI(e.url)), e.url)
   }

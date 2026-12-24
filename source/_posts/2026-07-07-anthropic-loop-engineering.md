@@ -142,6 +142,8 @@ updated: 2026-12-24
 /schedule every hour: check the project-feedback channel for bug reports. /goal: don't stop until every report found this run is triaged, actioned, and responded to. When fixing a bug, use a workflow to explore three solutions in parallel worktrees and have a judge adversarially review them.
 ```
 
+> 2026/12 更新：以目前官方文件來看，雲端排程任務最快每小時執行一次（前面 `/loop 5m` 這樣的間隔無法直接搬過去），另外使用 Auto mode 時，部分操作還是會停下來等確認。
+
 ## 維持程式碼品質
 
 Loop 的產出品質取決於它周遭的系統。設計系統時：

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: VSCode Prettier 整合 ESLint 自動排版
+description: Prettier 可以透過一個按鍵將雜亂的程式碼排列整齊，但預設的格式不一定符合專案的 ESLint 規範。本篇介紹如何在 VSCode 安裝 Prettier ESLint 並載入專案的 ESLint 設定檔，讓一鍵排版也能符合團隊風格。
 category: development
 tagline:
 tags: [vue,js,javascript]
