@@ -54,7 +54,7 @@ MacOS 則是使用指令進行安裝，打開「終端機」或自行安裝的�
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 ```
 
-安裝後預期會顯示以下片段及算安裝完成，而此時如果你有安裝其它指令工具，有可能會發生輸入 `nvm` 無法呼叫的狀況（例如：`zsh: command not found: nvm`）。
+安裝後預期會顯示以下片段，即算安裝完成，而此時如果你有安裝其它指令工具，有可能會發生輸入 `nvm` 無法呼叫的狀況（例如：`zsh: command not found: nvm`）。
 ![macOS 終端機執行 nvm 安裝指令後的輸出畫面](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F2CE395C0-B566-4FBB-BA01-C69584560989.png?alt=media&token=3b53e246-2f91-4e89-bcc4-b51d59e94692)
 
 接下來可以在你所使用的命令設定檔案加入以下片段程式碼，以下提供 zsh、bash 的說明，依你的 shell 環境選擇其一即可。**注意：macOS 自 Catalina（2019）起預設 shell 已改為 zsh**，若你沒有特別更換過，直接採用下方 zsh 的設定即可：
@@ -83,7 +83,7 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 ```
 
-設定完成以後，按下 `nvm` 就會跳出如下圖就算完成了。
+設定完成以後，輸入 `nvm` 有跳出如下圖的指令列表，就算完成了。
 ![設定 shell 設定檔後輸入 nvm 顯示指令列表](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2FECA8043A-CD93-4074-B652-BD91F9B735A0.png?alt=media&token=6ff29801-7a12-4622-af6b-aa6a1fddec23)
 
 ## 🚀 常用 NVM 指令
