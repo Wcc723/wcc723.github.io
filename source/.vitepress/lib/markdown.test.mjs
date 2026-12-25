@@ -196,8 +196,6 @@ const SPECIAL_IDS = [
 
 // Hexo 線上就已經找不到目標的站內 # 連結（基準裡沒有這個 id），不算這次的問題
 const KNOWN_BROKEN_HASH_LINKS = [
-  // 連結寫小寫 id，標題是「ID 選取」，Hexo 的 id 保留大小寫是 ID-選取
-  ['2021-09-11-css-selector.md', 'id-選取'],
   // 示範 Hexo 標題輸出的 HTML 片段，故意沒有對應的 id
   ['2019-11-23-ten-mins-learn-markdown.md', '這是標題'],
   // 舊 .html 文章的 CSS :target 示範，連到不存在的 id 來「關掉」效果（Hexo 產物同樣沒有這個 id）
