@@ -553,6 +553,7 @@ export function siteHomeHead({ code, canonical, title, home, codes, preview = fa
   meta('property', 'og:image:height', String(image.height))
   meta('property', 'og:image:alt', home.meta.ogImageAlt)
   meta('name', 'twitter:card', HOME_TWITTER_CARD)
+  meta('name', 'twitter:image', image.url)
   const jsonLd = jsonLdFor({ type: 'site-home', fm: { site: { locale: code } }, canonical, displayTitle: title, description: home.meta.description })
   head.push(['script', { type: 'application/ld+json' }, jsonLdString(jsonLd)])
   return head

@@ -755,6 +755,16 @@ test('外語首頁的 head：順序照 D.2，hreflang 照 LOCALES 排序、zh �
   assert.equal(kinds.filter((k) => k === 'og:locale:alternate').length, 2)
 })
 
+test('外語首頁的分享圖：每個語系指到自己那張，twitter:card 只有一條大圖卡片，twitter:image 跟 og:image 同一張', async () => {
+  for (const code of ['en', 'ja']) {
+    const { html } = await renderSiteHome(`${code}/index.md`)
+    const metas = (k, n) => [...html.matchAll(new RegExp(`<meta ${k}="${n}" content="([^"]*)"`, 'g'))].map((m) => m[1])
+    const { url } = siteHomeOgImage(code)
+    assert.ok(url.includes(`home-${code}-`))
+    assert.deepEqual([metas('property', 'og:image'), metas('name', 'twitter:image'), metas('name', 'twitter:card')], [[url], [url], ['summary_large_image']], code)
+  }
+})
+
 test('外語首頁的 JSON-LD：WebPage 一筆，inLanguage 是頁面語言，isPartOf 指 / 的 WebSite', async () => {
   const { html } = await renderSiteHome('ja/index.md')
   const x = extract(html)
