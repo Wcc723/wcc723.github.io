@@ -22,11 +22,19 @@ export const headings = (p) => [...p.body.replace(/^```[\s\S]*?\n```[ \t]*$/gm, 
 const zh = (t) => t.locales['zh-tw'] ?? t.locales[t.xDefaultLocale]
 export const toolUrl = (t) => zh(t).url, toolName = (t) => zh(t).name
 
-/** 全部符合的，照順序，每列是 [標題, 網址]：工具在前、文章新到舊；每個詞都要出現在名稱、分類、標籤（工具是名稱、用途、關鍵字）裡 */
+/**
+ * 全部符合的，照順序，每列是 [標題, 網址]：工具在前、文章新到舊；每個詞都要出現在名稱、分類、標籤（工具是名稱、用途、關鍵字）裡。
+ * 照打的字找得到的先列，中英數字切開（「flex排版」當成 flex 和排版）才找到的接在後面。全形英數用 NFKC 轉，跟網站的寫法不同，才抓得到兩邊一起錯
+ */
 export const allHits = (q) => {
-  const has = (list) => q.toLowerCase().split(/\s+/).every((t) => list.join(' ').toLowerCase().includes(t))
-  const tools = TOOLS.filter((t) => has([toolName(t), t.locales['zh-tw']?.summary, ...(t.keywords ?? [])])).sort((a, b) => !a.locales['zh-tw'] - !b.locales['zh-tw'])
-  return [...tools.map((t) => [toolName(t), toolUrl(t)]), ...POSTS.filter((x) => has([x.title, x.category, ...x.tags])).map((x) => [x.title.replace(/\s+/g, ' '), full(x)])]
+  const low = (s) => s.normalize('NFKC').toLowerCase(), typed = low(q).trim().split(/\s+/), cut = typed.flatMap((t) => t.match(/[a-z\d]+|[^a-z\d]+/g).reduce((all, x) => { const last = all.at(-1) ?? ''; if (last && !(/[a-z\d]$/.test(last) && /^\p{Lo}/u.test(x)) && !(/\p{Lo}$/u.test(last) && /^[a-z\d]/.test(x))) all[all.length - 1] += x; else all.push(x); return all }, []))
+  const find = (terms) => {
+    const has = (list) => terms.every((t) => low(list.join(' ')).includes(t))
+    const tools = TOOLS.filter((t) => has([toolName(t), t.locales['zh-tw']?.summary, ...(t.keywords ?? [])])).sort((a, b) => !a.locales['zh-tw'] - !b.locales['zh-tw'])
+    return [...tools.map((t) => [toolName(t), toolUrl(t)]), ...POSTS.filter((x) => has([x.title, x.category, ...x.tags])).map((x) => [x.title.replace(/\s+/g, ' '), full(x)])]
+  }
+  const first = find(typed), urls = new Set(first.map(([, url]) => url))
+  return [...first, ...find(cut).filter(([, url]) => !urls.has(url))]
 }
 /** 畫面上列得出來的，最多 50 筆 */
 export const hits = (q) => allHits(q).slice(0, 50)

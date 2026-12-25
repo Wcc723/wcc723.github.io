@@ -26,6 +26,15 @@ export default [
     const list = hits('css 選取器'), [title, url] = list.at(-1); assert.ok(list.length > 1)
     await p.nav(() => p.click(`.search-hit:nth-child(${list.length}) a`)); assert.equal(await here(p), url); assert.equal(await p.text('h1'), title)
   } },
+  // 大家常不打空格，輸入法停在全形也常見，以前這樣打都是 0 筆
+  { name: '中英文黏在一起、打成全形也找得到，標題裡對得上的字有標出來', path: '/categories/', on: ['phone', 'desktop', 'safari'], async run(p, assert) {
+    await open(p); const marked = () => p.eval((q) => [...document.querySelector(q).querySelectorAll('mark')].map((m) => m.textContent.toLowerCase()), HIT)
+    for (const [q, marks] of [['vscode中文', ['vscode', '中文']], ['flex排版', ['flex', '排版']], ['IG抽獎', null], ['ｖｓｃｏｄｅ', ['vscode']]]) {
+      await search(p, q); assert.ok(hits(q).length, `原始檔裡沒有「${q}」，換一個詞`); assert.deepEqual(await shown(p), hits(q), `「${q}」的結果不對`)
+      if (marks) { const got = await marked(); for (const m of marks) assert.ok(got.includes(m), `「${q}」第一筆沒有標出「${m}」：${got}`) }
+    }
+    assert.deepEqual(hits('ｖｓｃｏｄｅ'), hits('vscode'), '全形和半形找到的要一樣')
+  } },
   // 方向鍵是程式幫忙捲的，結果區鎖住了也會動；手指和滾輪不會，所以要真的滑
   { name: '結果很多時往下滑得到後面的，點到的就是那一篇', path: '/', async run(p, assert) {
     blankEmbeds(p); await open(p); await search(p, 'javascript'); const { x, y } = await p.eval(() => { const r = document.querySelector('.search-modal__results').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })

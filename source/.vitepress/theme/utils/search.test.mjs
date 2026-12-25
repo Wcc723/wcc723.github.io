@@ -51,6 +51,40 @@ test('searchIndex：每個詞都要出現，比對標題、分類、標籤，不
   assert.deepEqual(searchIndex(idx, '   '), [])
 })
 
+test('searchIndex：中英文、數字黏在一起也找得到，全形英數當半形', () => {
+  const idx = buildPostIndex([
+    { title: 'VSCode 推薦使用中文套件', path: 'development/2020/01/01/vscode/', categories: ['development'], tags: [] },
+    { title: 'CSS Flex 排版', path: 'css/2017/07/21/css-flex/', categories: ['css'], tags: [] },
+    { title: 'Ｖｕｅ３ 入門', path: 'vue/2020/01/01/vue/', categories: ['vue'], tags: [] }
+  ])
+  const titles = (q) => searchIndex(idx, q).map((e) => e.title)
+  for (const q of ['vscode中文', '中文vscode', 'ｖｓｃｏｄｅ', 'ＶＳＣｏｄｅ中文', '推薦vscode套件']) assert.deepEqual(titles(q), ['VSCode 推薦使用中文套件'], q)
+  assert.deepEqual(titles('flex排版'), ['CSS Flex 排版'])
+  for (const q of ['vue3', 'ｖｕｅ３', 'vue3入門', 'ＶＵＥ３入門']) assert.deepEqual(titles(q), ['Ｖｕｅ３ 入門'], q)
+  const node = buildPostIndex([{ title: 'Node.js 是什麼？', path: 'development/2020/01/02/node/', categories: [], tags: [] }])
+  for (const q of ['Ｎｏｄｅ．ｊｓ', 'node.js是什麼', '是什麼?', '是什麼？']) assert.equal(searchIndex(node, q).length, 1, q)
+  assert.deepEqual(titles('vscode排版'), [], '切開的每一段還是都要出現')
+  assert.deepEqual(titles('vs3code'), [], '英文和數字之間不切')
+})
+
+test('searchIndex：照打的字就找得到的排前面，切開才找到的接在後面，兩段都是工具在前', () => {
+  const posts = buildPostIndex(['CSS 的 3 種動畫', 'CSS3 動畫', 'CSS3動畫入門', '動畫與 CSS3'].map((title, i) => ({ title, path: `css/2020/01/0${i + 1}/p/` })))
+  const tools = buildToolIndex([{ slug: 'a', name: '動畫', description: 'CSS3' }, { slug: 'b', name: 'CSS3動畫產生器' }])
+  assert.deepEqual(searchIndex([...posts, ...tools], 'css3動畫').map((e) => e.title), ['CSS3動畫產生器', 'CSS3動畫入門', '動畫', 'CSS3 動畫', '動畫與 CSS3'])
+  assert.deepEqual(searchIndex([...posts, ...tools], 'css3動畫', 2).map((e) => e.title), ['CSS3動畫產生器', 'CSS3動畫入門'])
+})
+
+test('highlightParts：黏在一起打、用全形打，標題裡對得上的字照樣標，原本的字不變', () => {
+  assert.deepEqual(highlightParts('CSS Flex 排版', 'flex排版'), [
+    { text: 'CSS ', hit: false },
+    { text: 'Flex', hit: true },
+    { text: ' ', hit: false },
+    { text: '排版', hit: true }
+  ])
+  assert.deepEqual(highlightParts('Ｖｕｅ３ 入門', 'vue3'), [{ text: 'Ｖｕｅ３', hit: true }, { text: ' 入門', hit: false }])
+  assert.deepEqual(highlightParts('Vue 入門', 'ｖｕｅ'), [{ text: 'Vue', hit: true }, { text: ' 入門', hit: false }])
+})
+
 test('searchIndex：工具排在文章前面，最多 limit 筆', () => {
   const posts = buildPostIndex(Array.from({ length: 80 }, (_, i) => ({ title: `抽獎 ${i}`, path: `life/2020/01/01/p${i}/` })))
   const tools = buildToolIndex([{ slug: 'lucky-draw', name: '抽獎大師', description: '抽獎、轉盤、分組' }])

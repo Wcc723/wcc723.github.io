@@ -12,6 +12,18 @@ const toUrl = (p) => {
   return `/${u}`
 }
 
+// 全形英數和半形也有的符號轉半形（Ｎｏｄｅ．ｊｓ → node.js）、轉小寫。一個字換一個字，長度不變，標黃字的位置才對得上
+const fold = (s) => String(s ?? '').replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).toLowerCase()
+
+/** 空白分開的詞 */
+const words = (query) => fold(query).split(/\s+/).filter(Boolean)
+
+// 中文（含注音、日文、韓文）和英數相接的地方。不用 lookbehind：iOS 16.3 以前的 Safari 看不懂，整個檔會壞掉
+const CJK = '\\p{Script=Han}\\p{Script=Bopomofo}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}'
+const EDGE = new RegExp(`[a-z0-9](?=[${CJK}])|[${CJK}](?=[a-z0-9])`, 'gu')
+/** 再從中英數字相接的地方切開：「vscode中文」→ vscode、中文 */
+const pieces = (query) => words(words(query).join(' ').replace(EDGE, '$& '))
+
 /** content.json → [{ kind: 'post', title, url, date, category, hay }] */
 export function buildPostIndex(data) {
   const posts = Array.isArray(data) ? data : Array.isArray(data?.posts) ? data.posts : []
@@ -25,7 +37,7 @@ export function buildPostIndex(data) {
       url,
       date: dateFromPath(url) || String(p.date ?? '').slice(0, 10),
       category: cats[0] ?? '',
-      hay: [p.title ?? '', ...cats, ...tags].join(' ').toLowerCase()
+      hay: fold([p.title ?? '', ...cats, ...tags].join(' '))
     }
   })
 }
@@ -37,7 +49,7 @@ export function buildToolIndex(tools) {
     title: t.name,
     url: `/${t.slug}/`,
     description: t.description ?? '',
-    hay: [t.name, t.description ?? '', ...(t.keywords ?? [])].join(' ').toLowerCase()
+    hay: fold([t.name, t.description ?? '', ...(t.keywords ?? [])].join(' '))
   }))
 }
 
@@ -51,26 +63,32 @@ export function buildSiteToolIndex(links) {
     title: t.label,
     url: t.href,
     description: t.summary ?? '',
-    hay: [t.label, t.summary ?? '', ...(t.keywords ?? [])].join(' ').toLowerCase()
+    hay: fold([t.label, t.summary ?? '', ...(t.keywords ?? [])].join(' '))
   }))
 }
 
-/** 空白分開的每個詞都要出現；工具排在文章前面，其餘照原本順序（文章是新到舊） */
+/**
+ * 每個詞都要出現。照打的字就找得到的排前面，中英數字切開才找到的接在後面；
+ * 兩段裡面都是工具在文章前面，其餘照原本順序（文章是新到舊）
+ */
 export function searchIndex(entries, query, limit = 50) {
-  const terms = String(query ?? '').toLowerCase().split(/\s+/).filter(Boolean)
-  if (!terms.length) return []
-  const hits = entries.filter((e) => terms.every((t) => e.hay.includes(t)))
-  const tools = hits.filter((e) => e.kind === 'tool')
-  const rest = hits.filter((e) => e.kind !== 'tool')
-  return [...tools, ...rest].slice(0, limit)
+  const whole = words(query)
+  const cut = pieces(query)
+  if (!whole.length) return []
+  const has = (e, terms) => terms.every((t) => e.hay.includes(t))
+  const rank = (e) => (has(e, whole) ? 0 : 2) + (e.kind === 'tool' ? 0 : 1)
+  // 切開的詞都是原詞的一部分，照打的字找得到的一定也在這裡面
+  const groups = [[], [], [], []]
+  for (const e of entries) if (has(e, cut)) groups[rank(e)].push(e)
+  return groups.flat().slice(0, limit)
 }
 
 /** 把標題切成 [{ text, hit }]，元件用 <mark> 標出命中的字，不用 v-html */
 export function highlightParts(text, query) {
   const src = String(text ?? '')
-  const terms = String(query ?? '').toLowerCase().split(/\s+/).filter(Boolean)
+  const terms = pieces(query)
   if (!terms.length || !src) return [{ text: src, hit: false }]
-  const lower = src.toLowerCase()
+  const lower = fold(src)
   const marks = new Array(src.length).fill(false)
   for (const t of terms) {
     let i = lower.indexOf(t)
