@@ -87,7 +87,10 @@ test('stamp：AI 的章（workspace 決策 0027）真的設定每個語系都能
   assert.equal(r.code, 0, r.out)
   const after = readJson(dir, 'ja').$meta.review
   assert.deepEqual([after[first].by, after[first].ai], ['ai-cross', ['gemini', 'codex']])
-  assert.deepEqual({ ...after, [first]: null }, { ...before.$meta.review, [first]: null })
+  // 只比站長的章：AI 的章重蓋會換成這次的日期與兩家，正式檔案哪一天審的不影響這個測試
+  const human = Object.entries(before.$meta.review).filter(([, v]) => v.by !== 'ai-cross')
+  assert.ok(human.length > 0)
+  for (const [key, stamp] of human) assert.deepEqual(after[key], stamp, key)
   assert.match(r.out, /站長蓋過而且字沒改的 \d+ 個 key 不動/)
   assert.equal(checkHome({ config: siteConfig, dir }).errors.length, 0)
   for (const code of siteConfig.home.locales) assert.equal((await run(['stamp', '--locale', code, ...ai], { dir, config: siteConfig })).code, 0, code)
