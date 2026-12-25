@@ -31,7 +31,7 @@ published: true
 
 ## 失控的 Margin top
 
-![](http://i.imgur.com/Q3cUg29.gif)
+![](https://i.imgur.com/Q3cUg29.gif)
 
 在遇到這個問題時，如果不熟的情況下就會說：「Bug 啦！」，通常只能用各種~~拋開羞恥心~~其它的方式去解決這個問題，但只要拿抓住發生的原因，就能輕易的去克服它。
 
