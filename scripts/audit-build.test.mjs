@@ -587,6 +587,7 @@ test('白名單：每條都有理由，指到的網址在基準裡；NEW_URLS �
   }
   for (const e of PROFILE_EXPECTED) assert.ok(e.field in PROFILE_LABEL || e.field in PROFILE_SEQUENCE_LABEL, `${e.url} 的 field「${e.field}」不是內容輪廓的欄位`)
   const allowed = (u) => NEW_URLS.some((r) => r.test(u))
+  assert.equal(allowed('/img/og/home-zh-tw-tech-1225.jpg'), true, '繁中首頁的分享圖')
   assert.equal(allowed('/img/og/home-zh-tw-1225.jpg'), true, '用過的首頁分享圖，檔案留著')
   for (const u of ['/img/og/home-zh-tw-1226.jpg', '/img/og/', '/img/og/home-zh-tw-1225.png']) assert.equal(allowed(u), false, u)
   for (const u of ['/categories/', '/privacy/', '/contact/', '/terms/', '/404.html', '/404', '/tags/sass/page/8/', '/tags/bootstrap/page/2/', '/assets/app.x.js', '/hashmap.json', '/vp-icons.css', '/sitemap-index.xml', INDEXNOW_KEY_URL]) assert.ok(allowed(u), u)

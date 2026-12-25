@@ -39,7 +39,7 @@ import {
   HOLD_ROBOTS, SITE_HOME_CODES, SITE_INDEX, buildSiteHomePlan, formatHomeCopy, homesOutOfSitemap, languageTargets, readHomeMessages, siteHomeTitle,
 } from '../source/.vitepress/lib/site-home.mjs'
 import { UNLISTED_SITEMAPS } from '../source/.vitepress/lib/feeds.mjs'
-import { HOME_DESCRIPTION, HOME_TITLE, PERSON_ID, SITE_HOME_OG_IMAGE, WEBSITE_ID } from '../source/.vitepress/lib/seo.mjs'
+import { HOME_DESCRIPTION, HOME_OG_IMAGE, HOME_TITLE, PERSON_ID, SITE_HOME_OG_IMAGE, WEBSITE_ID } from '../source/.vitepress/lib/seo.mjs'
 import { LOCALES, getLocale, sortLocaleCodes } from '../source/.vitepress/theme/shared/shell/i18n/locales.mjs'
 import { ZH_CATCHALL, siteHomeAlternates, siteHomeUrl } from '../source/.vitepress/theme/shared/shell/i18n/urls.mjs'
 import { siteName } from '../source/.vitepress/theme/shared/shell/i18n/seo.mjs'
@@ -100,7 +100,8 @@ export const NEW_URLS = [
   { test: (u) => u === '/hashmap.json' || u === '/vp-icons.css', reason: 'VitePress 產物，名稱已列進 config/reserved-paths.json' },
   { test: (u) => u === '/sitemap-index.xml', reason: 'P3 的 sitemap 索引：部落格的 sitemap 加上各工具的 /<slug>/sitemap.xml，robots.txt 指向它（計畫網站地圖）' },
   { test: (u) => u === INDEXNOW_KEY_URL, reason: 'IndexNow 金鑰檔：www.casper.tw 整個主機（部落格與 www 底下的工具）共用，內容等於 workspace config/indexnow.json 的 key（站長 2026-12-01，workspace 0024）' },
-  { test: (u) => u === '/img/og/home-zh-tw-1225.jpg', reason: '2026-12-25 當天用過的首頁分享圖。站長說部落格不用小幽靈，首頁改回沒有分享圖；已經上線的檔不刪，現在沒有頁面指到它' },
+  { test: (u) => u === new URL(HOME_OG_IMAGE.url).pathname, reason: '繁中首頁的分享圖，只放行 HOME_OG_IMAGE 指到的這一個檔' },
+  { test: (u) => u === '/img/og/home-zh-tw-1225.jpg', reason: '2026-12-25 當天用過的首頁分享圖。站長說部落格不用小幽靈，換成 HOME_OG_IMAGE 那張；已經上線的檔不刪，現在沒有頁面指到它' },
 ]
 
 /** 外語首頁的網址規則：plan.published 的每個 /<code>/（主站首頁規格 J.1 的 checkUrls）；P1 是空陣列，什麼都不放行 */
