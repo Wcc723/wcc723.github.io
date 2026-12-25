@@ -34,7 +34,9 @@ import {
   HOME_OG_IMAGE,
   HOME_TITLE,
   jsonLdFor,
+  siteHomeOgImage,
 } from './seo.mjs'
+import realSiteConfig from '../site.config.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const srcDir = path.resolve(here, '..', '..')
@@ -260,7 +262,7 @@ const results = baseline.map((b) => {
 // ---------------------------------------------------------------------------
 
 const FIELDS = ['title', 'description', 'canonical', 'ogUrl', 'ogTitle', 'ogSiteName', 'ogDescription', 'ogType', 'ogImage', 'publishedTime', 'modifiedTime', 'robots']
-test('首頁的分享圖：只有 / 有 HOME_OG_IMAGE，寬高和 alt 都輸出，檔案是 1200 × 630 的 JPEG；/page/N/ 和其他列表頁照舊沒有', () => {
+test('首頁的分享圖：只有 / 有 HOME_OG_IMAGE，寬高和 alt 都輸出，它和每個外語首頁的檔案都是 1200 × 630 的 JPEG；/page/N/ 和其他列表頁照舊沒有', () => {
   const metas = (url, name) => results.find((x) => x.b.url === url).pageData.frontmatter.head.filter(([t, a]) => t === 'meta' && a.property === name).map(([, a]) => a.content)
   assert.deepEqual(metas('/', 'og:image'), [HOME_OG_IMAGE.url])
   assert.deepEqual(['width', 'height', 'alt'].map((k) => metas('/', `og:image:${k}`)), [['1200'], ['630'], [HOME_OG_IMAGE.alt]])
@@ -268,10 +270,13 @@ test('首頁的分享圖：只有 / 有 HOME_OG_IMAGE，寬高和 alt 都輸出�
   // 其他每一頁（文章、列表頁）都沒有這張圖，也沒有多出寬、高、alt
   const extra = (r) => r.pageData.frontmatter.head.some(([t, a]) => t === 'meta' && (/^og:image:/.test(a.property ?? '') || a.content === HOME_OG_IMAGE.url))
   assert.deepEqual(results.filter(extra).map((r) => r.b.url), ['/'])
-  const buf = fs.readFileSync(path.join(here, '../../public', new URL(HOME_OG_IMAGE.url).pathname))
-  let i = 2
-  while (!(buf[i + 1] >= 0xc0 && buf[i + 1] <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(buf[i + 1]))) i += 2 + buf.readUInt16BE(i + 2)
-  assert.deepEqual([buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)], [HOME_OG_IMAGE.width, HOME_OG_IMAGE.height])
+  for (const image of [HOME_OG_IMAGE, ...realSiteConfig.home.locales.map(siteHomeOgImage)]) {
+    const buf = fs.readFileSync(path.join(here, '../../public', new URL(image.url).pathname))
+    let i = 2
+    while (!(buf[i + 1] >= 0xc0 && buf[i + 1] <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(buf[i + 1]))) i += 2 + buf.readUInt16BE(i + 2)
+    assert.deepEqual([buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)], [image.width, image.height], image.url)
+    assert.deepEqual([image.width, image.height], [1200, 630])
+  }
 })
 
 const MERGED_TAG_PAGES = new Set(['/tags/sass/', '/tags/bootstrap/', '/tags/vue/'])
