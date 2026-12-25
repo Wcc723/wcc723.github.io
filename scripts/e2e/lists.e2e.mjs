@@ -6,16 +6,20 @@ const folder = (name) => { const u = encodeURI(`/categories/${name}/`); return f
 const CARD = '.post-card__title a', urls = (list, n = 1) => list.slice((n - 1) * 10, n * 10).map(full), pages = Math.ceil(POSTS.length / 10)
 /** 用滑鼠或手指在選單選一項。系統的下拉清單無頭瀏覽器開不出來，所以跟 Playwright 的 selectOption 一樣，選好再送出 change */
 const select = (p, q, label) => p.eval((s, t) => { const e = document.querySelector(s); e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); e.focus(); e.value = [...e.options].find((o) => o.text === t).value; for (const n of ['input', 'change']) e.dispatchEvent(new Event(n, { bubbles: true })) }, q, label)
+/** 這一頁的程式載好了 */
+const ready = (p) => p.wait(() => !!document.getElementById('app')?.__vue_app__)
 
 export default [
-  { name: '用選單跳頁後按上一頁：選單寫的是現在這一頁，還能再選同一頁', path: '/', on: ['phone', 'desktop', 'safari'], async run(p, assert) {
+  // 正式站不跑 Safari：離開首頁時還沒下載完的程式被取消，它會記成錯誤（換過去的頁是好的），測試分不出來
+  { name: '用選單跳頁後按上一頁：選單寫的是現在這一頁，還能再選同一頁', path: '/', on: process.argv.includes('--live') ? ['phone', 'desktop'] : ['phone', 'desktop', 'safari'], async run(p, assert) {
     const now = () => p.eval(() => document.querySelector('.pager__select').selectedOptions[0].innerText.trim())
-    for (let i = 0; i < 2; i += 1) { assert.equal(await p.nav(() => select(p, '.pager__select', '第 5 頁')), '/page/5/'); await p.back(); await p.wait(() => location.pathname === '/' && !!document.getElementById('app')?.__vue_app__ && document.querySelector('.pager__select').selectedIndex === 0, { why: '選單沒有回到第 1 頁' }) }
+    for (let i = 0; i < 2; i += 1) { assert.equal(await p.nav(() => select(p, '.pager__select', '第 5 頁')), '/page/5/'); await ready(p); await p.back(); await p.wait(() => location.pathname === '/' && !!document.getElementById('app')?.__vue_app__ && document.querySelector('.pager__select').selectedIndex === 0, { why: '選單沒有回到第 1 頁' }) }
     // 回來之後按前進，還到得了第 5 頁
-    assert.equal(await p.nav(() => p.eval(() => history.forward())), '/page/5/'); assert.equal(await now(), '第 5 頁'); await p.back(); await p.wait(() => location.pathname === '/' && !!document.getElementById('app')?.__vue_app__)
+    assert.equal(await p.nav(() => p.eval(() => history.forward())), '/page/5/'); await ready(p); assert.equal(await now(), '第 5 頁'); await p.back(); await p.wait(() => location.pathname === '/' && !!document.getElementById('app')?.__vue_app__)
     // 整頁從快取拿回來，選單停在剛才選的那一頁（不是每次都會）：照它的樣子再試一次
     await p.eval(() => { document.querySelector('.pager__select').selectedIndex = 4; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })) }); assert.equal(await now(), '第 1 頁')
-    // 重新載入時瀏覽器照上次填的還原：程式還沒來之前就停在第 5 頁
+    // 重新載入時瀏覽器照上次填的還原：程式還沒來之前就停在第 5 頁。正式站的程式檔在瀏覽器的快取裡，擋不到，這一段只測本機
+    if (p.live) return
     const gate = Promise.withResolvers(); p.route(async (r) => { if (/\/assets\/.*\.js/.test(r.url)) await gate.promise; return null })
     await p.eval(() => { document.documentElement.dataset.old = ''; location.reload() }); await p.wait(() => !('old' in document.documentElement.dataset) && !!document.querySelector('.pager__select')); await p.eval(() => { document.querySelector('.pager__select').selectedIndex = 4 }); assert.equal(await now(), '第 5 頁')
     gate.resolve(); await p.wait(() => document.querySelector('.pager__select').selectedIndex === 0, { why: '選單沒有改回第 1 頁' })
