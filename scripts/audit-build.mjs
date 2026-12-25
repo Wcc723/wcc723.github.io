@@ -374,7 +374,7 @@ export const TEMPLATE_ALLOW = [
 ]
 
 /**
- * 舊文裡還用 http 的圖，只放過這幾張（整條網址要一樣）：{ url, src, reason }。瀏覽器會自己改用 https 去抓，抓不到就是破圖。
+ * 舊文裡還用 http 的圖，只放過這幾張（只限 <img src>，文章和整條網址都要一樣）：{ url, src, reason }。瀏覽器會自己改用 https 去抓，抓不到就是破圖。
  * 要換掉還是拿掉由站長決定，處理完就把那一行刪掉。2026-12-25 列的，不要再往這裡加新的
  */
 export const EMBED_ALLOW = [
@@ -1620,6 +1620,27 @@ export function checkCategories(ctx) {
   return c
 }
 
+/** 每種標籤真的會載入的屬性 */
+const EMBED_ATTRS = { iframe: ['src'], embed: ['src'], object: ['data'], img: ['src', 'srcset'], source: ['src', 'srcset'], video: ['src', 'poster'], audio: ['src'], track: ['src'] }
+/** srcset 裡的每個網址，照 HTML 規格切：逗號後面不一定有空格，網址裡也可以有逗號 */
+export function srcsetUrls(value) {
+  const out = []
+  for (let rest = value.replace(/^[\s,]+/, ''); rest; rest = rest.replace(/^[\s,]+/, '')) {
+    const url = /^\S+/.exec(rest)[0]
+    rest = rest.slice(url.length)
+    out.push(url.replace(/,+$/, ''))
+    if (!url.endsWith(',')) rest = rest.replace(/^(?:[^,(]|\([^)]*\)?)*/, '')
+  }
+  return out
+}
+/** 嵌進來的網址有什麼問題：http、wcc723.github.io（主機尾端多一個點也算），沒問題回空字串 */
+export function embedProblem(src, base) {
+  const u = URL.parse(src.replace(/&colon;?/gi, ':').replace(/&#(\d+);?/g, (_, n) => String.fromCodePoint(+n)), base)
+  if (!u) return ''
+  if (u.protocol === 'http:') return 'http'
+  return u.protocol === 'https:' && u.hostname.replace(/\.$/, '') === 'wcc723.github.io' ? 'github' : ''
+}
+
 /** 模板殘留與 iframe：<pre>、<code> 以外沒有 {% 和 {{，沒有 {% raw %}，--lts 沒被轉成破折號；
  * 嵌進來的框、圖、影音沒有 http:// 的，也沒有指到 wcc723.github.io 的（它會轉到 http://www.casper.tw，瀏覽器不讓 https 的頁面載入，框就是空白；2026-12-25 有 7 個） */
 export function checkTemplates(ctx) {
@@ -1641,15 +1662,15 @@ export function checkTemplates(ctx) {
     const text = textOf(body)
     if (/\{%-?\s*(?:end)?raw\s*-?%\}/.test(text)) fail(c, `${d.url} 有沒處理掉的 {% raw %} 或 {% endraw %}`)
     if (/[\u2013\u2014]lts\b/.test(text)) fail(c, `${d.url} 的 --lts 被轉成破折號`)
-    for (const name of ['iframe', 'img', 'video', 'audio', 'source', 'track', 'embed', 'object']) {
+    for (const [name, attrs] of Object.entries(EMBED_ATTRS)) {
       for (const f of findTags(body, name)) {
         if (name === 'iframe') iframes++
-        const srcs = [f.src, f.poster, f.data, ...(f.srcset ?? '').split(/,\s+/).map((x) => x.trim().split(/\s+/)[0])].map((x) => (x ?? '').trim()).filter(Boolean)
-        for (const src of srcs) {
-          const rule = embedAllow.find((a) => a.url === d.url && a.src === src)
+        for (const attr of attrs) for (const src of (attr === 'srcset' ? srcsetUrls(f.srcset ?? '') : [(f[attr] ?? '').trim()]).filter(Boolean)) {
+          const problem = embedProblem(src, SITE + d.url)
+          const rule = name === 'img' && attr === 'src' && embedAllow.find((a) => a.url === d.url && a.src === src)
           if (rule) { used.add(rule); ctx.expect('templates', `${d.url} 的 http 圖 ${src}`, rule.reason); continue }
-          if (/^http:/i.test(src) || (name === 'iframe' && src.startsWith('//'))) fail(c, `${d.url} 的 ${name} src 不是 https：${src}`)
-          else if (/^(?:https:)?\/\/wcc723\.github\.io(?:[/:?#]|$)/i.test(src)) fail(c, `${d.url} 的 ${name} 指到 wcc723.github.io，會轉到 http 而變成空白，主機換成 www.casper.tw：${src}`)
+          if (problem === 'http' || (name === 'iframe' && src.startsWith('//'))) fail(c, `${d.url} 的 ${name} ${attr} 不是 https：${src}`)
+          else if (problem) fail(c, `${d.url} 的 ${name} ${attr} 指到 wcc723.github.io，會轉到 http 而變成空白，主機換成 www.casper.tw：${src}`)
         }
       }
     }
