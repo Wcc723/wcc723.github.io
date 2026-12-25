@@ -315,6 +315,18 @@ export const DESCRIPTION_EXPECTED = [
   },
 ]
 
+/** 改標題的舊文，要站長點頭：{ url, from, title, reason }。from 是基準的標題；網址、標題 id 照舊不能動，其他文章的標題仍要跟基準逐字相同 */
+export const TITLE_EXPECTED = [
+  {
+    url: '/development/2023/10/07/docker-container/',
+    from: '在 Ubuntu 上加入 Docker 環境並部署 Node.js 專案',
+    title: '用 Docker 打包 Node.js 專案：撰寫 Dockerfile 與啟動容器',
+    reason: '站長 2026-12-25 同意（blog-old-articles）：標題跟隔天那一篇一模一樣，內容不是那一篇的，換成這一篇的（Neon 定稿）',
+  },
+]
+/** 這一篇現在應有的標題：改過的用新的，沒改過的照基準 */
+export const expectedTitle = (url, old) => TITLE_EXPECTED.find((e) => e.url === url && e.from === old)?.title ?? old
+
 /** 內容輪廓的預期差異：{ url, field, reason }，field 是 PROFILE_LABEL 或 PROFILE_SEQUENCE_LABEL 的鍵。出現差異先查原因再加 */
 export const PROFILE_EXPECTED = [
   { url: '/design/2018/10/18/grid-system/', field: 'emphasis', reason: 'Hexo 把公式裡的兩個乘號 * 當成斜體吃掉（「欄位寬度 * (欄數 - 1)」到「20 * 11」變成一段 <em>），新版照字面顯示乘號，公式才是對的' },
@@ -679,6 +691,12 @@ export function checkPages(ctx) {
       // 首頁與 /page/N/ 的 description 從 Hexo 的「前端，沒有極限」換成 HOME_DESCRIPTION（站長 2026-11-17），其他欄位照基準
       exp.description = HOME_DESCRIPTION
       ctx.expect('pages', p.url, '首頁與 /page/N/ 的 description 換成 HOME_DESCRIPTION（站長 2026-11-17）')
+    }
+    const renamed = TITLE_EXPECTED.find((e) => e.url === p.url)
+    if (renamed) {
+      exp.title = p.title?.replace(renamed.from, () => renamed.title)
+      exp.h1 = p.h1.map((h) => expectedTitle(p.url, h))
+      ctx.expect('pages', p.url, renamed.reason)
     }
     const rewritten = DESCRIPTION_EXPECTED.find((e) => e.url === p.url)
     if (rewritten) {
@@ -1331,7 +1349,7 @@ export function expectedContentEntry(post) {
   }
   const tags = []
   for (const t of post.tags.map(fixTerm)) if (!tags.some((x) => x.name === t.name)) tags.push(t)
-  return { ...post, categories: post.categories.map((t) => ({ ...t, permalink: legacyUrlFix(t.permalink) })), tags }
+  return { ...post, title: expectedTitle(`/${post.path}`, post.title), categories: post.categories.map((t) => ({ ...t, permalink: legacyUrlFix(t.permalink) })), tags }
 }
 
 /** key 排序後的 JSON，比內容不比 key 順序 */

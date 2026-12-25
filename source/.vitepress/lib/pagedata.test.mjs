@@ -26,6 +26,7 @@ import {
   urlOf
 } from './pagedata.mjs'
 import { decodeEntities } from '../../../scripts/freeze-legacy-cards.mjs'
+import { expectedTitle } from '../../../scripts/audit-build.mjs'
 import { SOURCE_DIR, hasHexoOutput, hexoFileOf, hexoOutputs, readBaseline } from './test-fixture.mjs'
 
 const srcDir = SOURCE_DIR
@@ -397,7 +398,7 @@ test('基準：364 篇的上下篇（方向、網址、標題）跟 Hexo 的 pos
     const nav = html.get(hexoFileOf(p.url)).match(/<nav class="post-nav">([\s\S]*?)<\/nav>/)?.[1] ?? ''
     const pick = (cls) => {
       const m = nav.match(new RegExp(`<a class="${cls}" href="([^"]+)">[\\s\\S]*?<span class="ttl">([\\s\\S]*?)</span>`))
-      return m ? { title: decodeEntities(m[2]), url: decodeURI(m[1]) } : null
+      return m ? { title: expectedTitle(decodeURI(m[1]), decodeEntities(m[2])), url: decodeURI(m[1]) } : null
     }
     const fm = run(p.out)
     // Hexo 的 <a class="next"> 是較新一篇（page.prev），<a class="prev"> 是較舊一篇（page.next）

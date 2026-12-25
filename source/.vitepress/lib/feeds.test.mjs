@@ -7,7 +7,13 @@ import { atomXml, buildFeeds, contentJson, isNoindex, sitemapIndexXml, sitemapTr
 import { listUrls, siteIndex } from './pagedata.mjs'
 import { SITE_URL } from './posts.mjs'
 import { SOURCE_DIR, readBaseline } from './test-fixture.mjs'
+import { TITLE_EXPECTED, expectedTitle } from '../../../scripts/audit-build.mjs'
 
+/** 基準的 atom，改過標題的那幾篇（TITLE_EXPECTED）換成新標題 */
+const atomBase = () => readBaseline('atom.xml').replace(/<entry>[\s\S]*?<\/entry>/g, (entry) => {
+  const e = TITLE_EXPECTED.find((x) => entry.includes(`<id>https://www.casper.tw${x.url}</id>`))
+  return e ? entry.replace(`<title>${e.from}</title>`, () => `<title>${e.title}</title>`) : entry
+})
 const srcDir = SOURCE_DIR
 const index = siteIndex(srcDir)
 
@@ -23,7 +29,7 @@ test('atom.xml：跟基準逐行比對，只差 generator、<updated> 和合併�
   // docker-container 2026-12-24 內容更正，凍結的 Hexo 摘要（切到一半的 <iframe>）不再用，改成純文字，少 3 行；2026-12-25 起是這一篇自己的 description
   const dockerSummary = /(<id>https:\/\/www\.casper\.tw\/development\/2023\/10\/07\/docker-container\/<\/id>[\s\S]*?)    <summary>\n[\s\S]*?<\/summary>/
   assert.match(readBaseline('atom.xml'), dockerSummary)
-  const base = readBaseline('atom.xml').replace(dockerSummary, (_, head) => `${head}    <summary>docker-container</summary>`).split('\n')
+  const base = atomBase().replace(dockerSummary, (_, head) => `${head}    <summary>docker-container</summary>`).split('\n')
   const at = base.indexOf('    <summary>docker-container</summary>')
   assert.match(ours[at], /^    <summary>帶你為 Node\.js 專案撰寫 Dockerfile[^<]*<\/summary>$/)
   base[at] = ours[at]
@@ -42,7 +48,7 @@ test('atom.xml：跟基準逐行比對，只差 generator、<updated> 和合併�
 test('atom.xml：20 筆的 <id>、<link>、<published> 跟基準逐字相同；<updated> 是 updated 或發布日', () => {
   const pick = (xml, tag) => [...xml.matchAll(new RegExp(`    <${tag}[^>]*?>?([^<]*)(?:</${tag}>)?`, 'g'))].map((m) => m[0])
   const ours = atomXml(srcDir)
-  const base = readBaseline('atom.xml')
+  const base = atomBase()
   assert.equal((ours.match(/<entry>/g) ?? []).length, 20)
   for (const tag of ['id', 'link', 'published', 'title']) assert.deepEqual(pick(ours, tag), pick(base, tag), tag)
   const nvm = ours.match(/<id>https:\/\/www\.casper\.tw\/development\/2022\/01\/10\/install-nvm\/<\/id>[\s\S]*?<updated>([^<]+)<\/updated>/)[1]
@@ -61,7 +67,7 @@ test('content.json：364 筆、欄位與順序相同（含標籤順序），差�
     const a = ours[i]
     const b = base[i]
     assert.deepEqual(Object.keys(a), Object.keys(b))
-    for (const k of ['title', 'date', 'path']) if (a[k] !== b[k]) diffs.push(`${b.path} ${k}`)
+    for (const k of ['title', 'date', 'path']) if (a[k] !== (k === 'title' ? expectedTitle(`/${b.path}`, b.title) : b[k])) diffs.push(`${b.path} ${k}`)
     const bc = b.categories.map((c) => (c.name === 'css' ? { ...c, permalink: `${SITE_URL}/categories/CSS/` } : c))
     if (JSON.stringify(a.categories) !== JSON.stringify(b.categories)) counts.cssPermalink++
     if (JSON.stringify(a.categories) !== JSON.stringify(bc)) diffs.push(`${b.path} categories`)

@@ -1,6 +1,6 @@
 ---
 layout: post
-title: 在 Ubuntu 上加入 Docker 環境並部署 Node.js 專案
+title: "用 Docker 打包 Node.js 專案：撰寫 Dockerfile 與啟動容器"
 category: development
 tagline:
 description: "帶你為 Node.js 專案撰寫 Dockerfile 與 .dockerignore，釐清 RUN 與 CMD 差異，建立 Docker Image、對應 port 並啟動容器，最後補充容器化概念與 Docker 常見指令。"
