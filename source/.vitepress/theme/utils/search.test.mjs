@@ -71,6 +71,9 @@ test('searchIndex：照打的字就找得到的排前面，切開才找到的接
   const posts = buildPostIndex(['CSS 的 3 種動畫', 'CSS3 動畫', 'CSS3動畫入門', '動畫與 CSS3'].map((title, i) => ({ title, path: `css/2020/01/0${i + 1}/p/` })))
   const tools = buildToolIndex([{ slug: 'a', name: '動畫', description: 'CSS3' }, { slug: 'b', name: 'CSS3動畫產生器' }])
   assert.deepEqual(searchIndex([...posts, ...tools], 'css3動畫').map((e) => e.title), ['CSS3動畫產生器', 'CSS3動畫入門', '動畫', 'CSS3 動畫', '動畫與 CSS3'])
+  // 全形才對上的也接在後面，不會插到本來就找得到的前面
+  const marks = buildPostIndex(['有趣？', '真的假的!?'].map((title, i) => ({ title, path: `life/2020/01/0${i + 1}/p/` })))
+  assert.deepEqual(searchIndex(marks, '?').map((e) => e.title), ['真的假的!?', '有趣？'])
   assert.deepEqual(searchIndex([...posts, ...tools], 'css3動畫', 2).map((e) => e.title), ['CSS3動畫產生器', 'CSS3動畫入門'])
 })
 
