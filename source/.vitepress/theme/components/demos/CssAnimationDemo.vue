@@ -6,7 +6,7 @@
 // - 下拉選單的值直接寫進 inline style 的 animation-name，所以 @keyframes 不能被 scoped 改名，
 //   放在下面沒有 scoped 的 <style>；文章本身的 .box、.rotate、.move 樣式在文章的 <style scoped> 裡。
 // - Hexo 的版面沒有載入 Bootstrap，row、col 這些 class 原本沒有作用，這裡補上簡單的兩欄排版。
-import { reactive } from 'vue'
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
 const animationStyle = reactive({
   animationName: {
@@ -57,6 +57,19 @@ const selectProperties = reactive({
   'animation-iteration-count': 'infinite',
   'animation-timing-function': 'linear'
 })
+
+// 系統開了「減少動態效果」，全站的動畫都會停（styles/base.css），要說一聲，不然看起來像工具壞了
+const still = ref(false)
+let motion
+const check = () => {
+  still.value = motion.matches
+}
+onMounted(() => {
+  motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  check()
+  motion.addEventListener('change', check)
+})
+onBeforeUnmount(() => motion?.removeEventListener('change', check))
 </script>
 
 <template>
@@ -72,6 +85,7 @@ const selectProperties = reactive({
         </select>
       </div>
     </div>
+    <p v-if="still" class="still-note">你的裝置開了「減少動態效果」，所以方塊不會動。選單和下面的程式碼照樣可以用。</p>
     <div class="demo my-3">
       <div class="box" :style="selectProperties"></div>
     </div>
@@ -136,5 +150,8 @@ const selectProperties = reactive({
 }
 .my-3 {
   margin-block: 1rem;
+}
+.still-note {
+  margin-top: 1rem;
 }
 </style>

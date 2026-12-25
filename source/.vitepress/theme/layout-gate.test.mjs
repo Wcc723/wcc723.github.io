@@ -1,6 +1,7 @@
 // 兩個建置開關（主站首頁規格 B.6、E.7、G.5）：
 //   __CS_SITE_HOME__：SiteHomePage.vue 只在 true 時由 Layout.vue 登記，它 import 的 CSS 跟著進出建置
 //   __CS_SHARED_SHELL__：共用頁首頁尾的接線元件（SharedHeader、SharedFooter）與繁中首頁的工具區（HomeTools）只在 true 時載入
+//   （共用頁首 2026-12-25 起跟主題一起下載，false 時只是不畫）
 // P1、P2 的正式建置兩個都是 false，產物（含全站一份的 CSS）因此不變（K.4 第 2 步的 dist-diff 驗）
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -64,9 +65,11 @@ test('config.mts：兩個開關都一律有定義（true 或 false）；共用�
   assert.match(read('env.d.ts'), /declare const __CS_SHARED_SHELL__: boolean/)
 })
 
-test('Layout.vue：共用頁首頁尾包在 __CS_SHARED_SHELL__ 裡，用動態 import；v-if / v-else 跟舊的頁首頁尾二選一', () => {
+test('Layout.vue：共用頁首頁尾包在 __CS_SHARED_SHELL__ 裡，頁首跟主題一起下載、頁尾用動態 import；v-if / v-else 跟舊的頁首頁尾二選一', () => {
   const src = stripComments(read('Layout.vue'))
-  assert.match(src, /const SharedHeader = __CS_SHARED_SHELL__ \? defineAsyncComponent\(\(\) => import\('\.\/components\/SharedHeader\.vue'\)\) : null/)
+  // 頁首有搜尋和深淺色鈕，自己一支檔時載不到就按不動（2026-12-25）。放在最後一個 import，樣式的順序才不變
+  assert.match(src, /import BlogSharedHeader from '\.\/components\/SharedHeader\.vue'\s+const VIEWS/)
+  assert.match(src, /const SharedHeader = __CS_SHARED_SHELL__ \? BlogSharedHeader : null/)
   assert.match(src, /const SharedFooter = __CS_SHARED_SHELL__ \? defineAsyncComponent\(\(\) => import\('\.\/components\/SharedFooter\.vue'\)\) : null/)
   assert.match(src, /const sharedShell = computed\(\(\) => __CS_SHARED_SHELL__ && !!frontmatter\.value\.site\)/)
   const template = src.slice(src.indexOf('<template>'))
@@ -80,12 +83,12 @@ test('Layout.vue：共用頁首頁尾包在 __CS_SHARED_SHELL__ 裡，用動態 
   assert.match(template, /<a class="skip-link" href="#main">\{\{ skipText \}\}<\/a>/)
 })
 
-test('共用外殼的元件與 CSS 只從開關後面進來：沒有靜態 import 能把它們帶進 P1 的建置', () => {
+test('共用外殼的元件與 CSS 只從 Layout.vue 與 HomePage.vue 進來，別的地方不能 import', () => {
   const importers = (pattern) => themeFiles().filter((f) => pattern.test(stripComments(fs.readFileSync(f, 'utf8')))).map((f) => path.relative(THEME, f)).sort()
   // 共用元件只由接線元件 import
   assert.deepEqual(importers(/from '\.\.\/shared\/shell\/SiteHeader\.vue'/), [path.join('components', 'SharedHeader.vue')])
   assert.deepEqual(importers(/from '\.\.\/shared\/shell\/SiteFooter\.vue'/), [path.join('components', 'SharedFooter.vue')])
-  // 接線元件與 HomeTools 只出現在開關後面的動態 import
+  // 接線元件只由 Layout.vue 用，HomeTools 只由 HomePage.vue 在開關後面動態 import
   assert.deepEqual(importers(/SharedHeader\.vue|SharedFooter\.vue/), ['Layout.vue'])
   assert.deepEqual(importers(/HomeTools\.vue/), [path.join('pages', 'HomePage.vue')])
   const home = stripComments(read('pages/HomePage.vue'))

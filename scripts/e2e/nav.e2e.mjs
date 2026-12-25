@@ -8,6 +8,18 @@ const cards = (p) => p.eval(() => [...document.querySelectorAll('#tools .cs-tool
 const home = (code) => JSON.parse(readFileSync(new URL(`../../source/.vitepress/i18n/home/${code}.json`, import.meta.url), 'utf8'))
 
 export default [
+  { name: '分批載入的檔都載不到時，頁首的搜尋和深淺色照樣能用', path: post('install-nvm').url, messy: true, live: false, async run(p, assert) {
+    // 預先載入清單裡的（主題、框架、這一頁）載得到，其他分批載入的都斷線
+    const first = await p.eval(() => [...document.querySelectorAll('link[rel=modulepreload], script[type=module][src]')].map((e) => e.href ?? e.src).map((u) => new URL(u, location.href).pathname)); assert.ok(first.length > 2); let cut = 0
+    p.route((r) => { const u = new URL(r.url).pathname; if (!/^\/assets\/chunks\/.*\.js$/.test(u) || first.includes(u) || /\/(metadata|theme|framework)\./.test(u)) return null; cut += 1; return 'fail' })
+    await p.go('/development/2020/10/12/frosted-glass/'); await p.sleep(300); assert.ok(cut > 0, '沒有檔案被擋，這一次沒有測到')
+    const dark = () => p.eval(() => document.documentElement.outerHTML.split('>')[0]), was = await dark(); await p.click('.theme-toggle'); await p.wait((w) => document.documentElement.outerHTML.split('>')[0] !== w, { args: [was], why: '深淺色鈕按了沒反應' }); await p.click('.theme-toggle')
+    await p.click('header .search-btn'); await p.wait('.search-modal__input', { why: '搜尋鈕按了沒反應' })
+  } },
+  { name: '手機首頁的自我介紹：文字用頭像旁邊整個寬度，按鈕在下一列', path: '/', on: ['phone', 'safari'], async run(p, assert) {
+    const r = await p.eval(() => Object.fromEntries(['avatar', 'text'].map((k) => [k, document.querySelector(`.about-strip__${k}`)]).concat([['btn', document.querySelector('.about-strip a')], ['all', document.querySelector('.about-strip')]]).map(([k, e]) => { const b = e.getBoundingClientRect(); return [k, { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width }] })))
+    assert.ok(r.text.width > r.all.width * 0.55, `文字只有 ${Math.round(r.text.width)}px 寬`); assert.ok(r.text.left >= r.avatar.right && r.text.top < r.avatar.bottom, '文字要在頭像右邊'); assert.ok(r.btn.top >= r.text.bottom, '按鈕要在下一列'); assert.ok(r.btn.right <= r.all.right)
+  } },
   { name: '從文章的選單找到工具，點進第一個工具', path: post('install-nvm').url, async run(p, assert) {
     await menu(p); assert.deepEqual(await texts(p, `${nav(p)} a`), ['工具', '文章', '關於'])
     assert.equal(await p.nav(() => p.click(`${nav(p)} a:nth-of-type(1)`)), '/#tools')

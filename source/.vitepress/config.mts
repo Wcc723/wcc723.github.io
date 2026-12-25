@@ -28,7 +28,7 @@ const sharedShell = effectiveShell(homePlan) === 'shared'
 export default defineConfig({
   // 有外語首頁才設 locales；P1、P2 不設，產物跟改之前相同（K.4 第 2 步的 dist-diff 驗）。
   ...(hasSiteHome ? { locales: vitepressLocales(homePlan) } : {}),
-  // 兩個建置開關，true 時才把對應的非同步元件與它們 import 的 CSS 放進建置；P1、P2 的正式建置兩個都是 false。
+  // 兩個建置開關，true 時才把對應的非同步元件與它們 import 的 CSS 放進建置（共用頁首例外，2026-12-25 起跟主題一起下載）；P1、P2 的正式建置兩個都是 false。
   // 兩種情況都要給值：沒有定義時 Layout.vue 在 SSR 會丟 ReferenceError
   //   __CS_SITE_HOME__：這次有外語首頁要產生（B.6），登記 SiteHomePage
   //   __CS_SHARED_SHELL__：這次用共用頁首頁尾（G.5，S 版起或 preview），Layout 換成 components/SharedHeader.vue、SharedFooter.vue

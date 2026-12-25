@@ -46,4 +46,16 @@ export default [
     assert.deepEqual(list.map(([href, text]) => [href, text]), [['https://www.apple.com/', 'Apple 官網連結'], ['http://www.w3schools.com/', 'W3Schools']]); assert.equal(list[0][2], 'rgb(255, 0, 0)'); assert.notEqual(list[1][2], 'rgb(255, 0, 0)')
     const code = await p.eval(() => document.querySelector('.demo-5').nextElementSibling.innerText); for (const [href, text] of list) { assert.ok(code.includes(`href="${href}"`), `程式碼沒有 ${href}`); assert.ok(code.includes(`>${text}</a>`)) }
   } },
+  { name: '系統開了「減少動態效果」：CSS Animation 的工具會說方塊為什麼不動，沒開就不說', path: post('css-animation').url, on: ['desktop', 'phone'], reducedMotion: true, async run(p, assert) {
+    await p.wait('.css-animation-demo .still-note'); assert.match(await p.text('.css-animation-demo .still-note'), /減少動態效果/); assert.equal(await p.eval(() => getComputedStyle(document.querySelector('.css-animation-demo .box')).animationName), 'none')
+  } },
+  { name: '沒開「減少動態效果」：CSS Animation 的工具不會多一行說明', path: post('css-animation').url, on: ['desktop'], async run(p, assert) {
+    await alive(p, '#animationName'); assert.equal(await p.count('.still-note'), 0)
+  } },
+  // 字級不到 16px，iPhone 一點就把整頁放大，也不會自己縮回來
+  ...['css-selector', 'css-animation', 'frosted-glass'].map((slug) => ({ name: `範例裡的輸入框和選單，字級至少 16px（${slug}）`, path: post(slug).url, on: ['phone', 'safari'], async run(p, assert) {
+    // 電腦版 WebKit 的原生選單不管怎麼寫都是 13px（iPhone 不會），量之前先拿掉原生外觀
+    const list = await p.eval(() => [...document.querySelectorAll('.prose :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea)')].filter((e) => e.getClientRects().length).map((e) => { if (e.localName === 'select') e.style.appearance = 'none'; return e }).map((e) => [e.id, parseFloat(getComputedStyle(e).fontSize), e.getBoundingClientRect().right <= innerWidth])); assert.ok(list.length)
+    assert.deepEqual(list.filter(([, size, fits]) => size < 16 || !fits), [])
+  } })),
 ]

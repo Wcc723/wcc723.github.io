@@ -18,6 +18,8 @@ import IndexPage from './pages/IndexPage.vue'
 import AboutPage from './pages/AboutPage.vue'
 import LegalPage from './pages/LegalPage.vue'
 import NotFound from './pages/NotFound.vue'
+// 放最後一個：它帶的 styles/shared-shell.css 要排在主題其他樣式後面，跟分批載入時的順序一樣
+import BlogSharedHeader from './components/SharedHeader.vue'
 
 const VIEWS = {
   home: HomePage,
@@ -33,8 +35,9 @@ const VIEWS = {
   ...(__CS_SITE_HOME__ ? { 'site-home': defineAsyncComponent(() => import('./pages/SiteHomePage.vue')) } : {})
 } as const
 
-// 共用頁首頁尾：false 時（P1、P2 的正式建置）兩個都是 null，動態 import 連同元件與它們 import 的 CSS 一起被拿掉
-const SharedHeader = __CS_SHARED_SHELL__ ? defineAsyncComponent(() => import('./components/SharedHeader.vue')) : null
+// 共用頁首跟主題一起下載：以前分開載，只有那支檔載不到時，搜尋和深淺色鈕看得到卻按不動，也不會重試。
+// 頁尾沒有要按的東西，照舊分批載入
+const SharedHeader = __CS_SHARED_SHELL__ ? BlogSharedHeader : null
 const SharedFooter = __CS_SHARED_SHELL__ ? defineAsyncComponent(() => import('./components/SharedFooter.vue')) : null
 
 const { page, frontmatter } = useData()

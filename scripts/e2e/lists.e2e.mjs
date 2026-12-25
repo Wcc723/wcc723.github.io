@@ -4,10 +4,37 @@ import { POSTS, full, links, texts } from './site.mjs'
 const OLD = JSON.parse(readFileSync(new URL('../../baseline/hexo-2026-11-03/pages.json', import.meta.url), 'utf8')).pages.map((x) => x.url)
 const folder = (name) => { const u = encodeURI(`/categories/${name}/`); return full({ url: OLD.find((x) => x.toLowerCase() === u.toLowerCase()) ?? u }) }
 const CARD = '.post-card__title a', urls = (list, n = 1) => list.slice((n - 1) * 10, n * 10).map(full), pages = Math.ceil(POSTS.length / 10)
-/** 選單選一項。系統的下拉清單無頭瀏覽器開不出來，所以跟 Playwright 的 selectOption 一樣，選好再送出 change */
-const select = (p, q, label) => p.eval((s, t) => { const e = document.querySelector(s); e.focus(); e.value = [...e.options].find((o) => o.text === t).value; for (const n of ['input', 'change']) e.dispatchEvent(new Event(n, { bubbles: true })) }, q, label)
+/** 用滑鼠或手指在選單選一項。系統的下拉清單無頭瀏覽器開不出來，所以跟 Playwright 的 selectOption 一樣，選好再送出 change */
+const select = (p, q, label) => p.eval((s, t) => { const e = document.querySelector(s); e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); e.focus(); e.value = [...e.options].find((o) => o.text === t).value; for (const n of ['input', 'change']) e.dispatchEvent(new Event(n, { bubbles: true })) }, q, label)
 
 export default [
+  { name: '用選單跳頁後按上一頁：選單寫的是現在這一頁，還能再選同一頁', path: '/', on: ['phone', 'desktop', 'safari'], async run(p, assert) {
+    const now = () => p.eval(() => document.querySelector('.pager__select').selectedOptions[0].innerText.trim())
+    for (let i = 0; i < 2; i += 1) { assert.equal(await p.nav(() => select(p, '.pager__select', '第 5 頁')), '/page/5/'); await p.back(); await p.wait(() => location.pathname === '/' && !!document.getElementById('app')?.__vue_app__ && document.querySelector('.pager__select').selectedIndex === 0, { why: '選單沒有回到第 1 頁' }) }
+    // 回來之後按前進，還到得了第 5 頁
+    assert.equal(await p.nav(() => p.eval(() => history.forward())), '/page/5/'); assert.equal(await now(), '第 5 頁'); await p.back(); await p.wait(() => location.pathname === '/' && !!document.getElementById('app')?.__vue_app__)
+    // 整頁從快取拿回來，選單停在剛才選的那一頁（不是每次都會）：照它的樣子再試一次
+    await p.eval(() => { document.querySelector('.pager__select').selectedIndex = 4; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })) }); assert.equal(await now(), '第 1 頁')
+    // 重新載入時瀏覽器照上次填的還原：程式還沒來之前就停在第 5 頁
+    const gate = Promise.withResolvers(); p.route(async (r) => { if (/\/assets\/.*\.js/.test(r.url)) await gate.promise; return null })
+    await p.eval(() => { document.documentElement.dataset.old = ''; location.reload() }); await p.wait(() => !('old' in document.documentElement.dataset) && !!document.querySelector('.pager__select')); await p.eval(() => { document.querySelector('.pager__select').selectedIndex = 4 }); assert.equal(await now(), '第 5 頁')
+    gate.resolve(); await p.wait(() => document.querySelector('.pager__select').selectedIndex === 0, { why: '選單沒有改回第 1 頁' })
+  } },
+  { name: '換頁選單用鍵盤或報讀軟體：改值不會跳走，按「前往」才去選單寫的那一頁', path: '/', on: ['desktop', 'safari'], async run(p, assert) {
+    // 真的點下去時，瀏覽器有送出判斷用的事件（送不出來的話，用滑鼠的人也要多按一次「前往」）
+    await p.eval(() => { const s = document.querySelector('.pager__select'); s.addEventListener('pointerdown', () => { window.__down = true }); s.addEventListener('mousedown', (e) => e.preventDefault()) })
+    if (!p.phone) { await p.click('.pager__select'); assert.equal(await p.eval(() => window.__down), true) }
+    // 用滑鼠打開又取消，再由報讀軟體改值（沒有按鍵）：不能當成滑鼠選的
+    if (!p.phone) { assert.equal(await p.eval(() => { const s = document.querySelector('.pager__select'); s.focus(); const on = document.activeElement === s; document.querySelector('.pager a').focus(); return on }), true, '選單沒有拿到焦點，這一段沒有測到'); await p.sleep(100); await p.eval(() => { const s = document.querySelector('.pager__select'); s.selectedIndex = 1; s.dispatchEvent(new Event('change', { bubbles: true })) }); await p.wait('.pager__go'); await p.sleep(150); assert.equal(await p.path(), '/', '取消選單後改值就跳走了') }
+    // Windows、Linux 沒展開時按方向鍵，值在這一次按鍵裡就改好、送出 change；有的瀏覽器晚一點才送；報讀軟體可能完全沒有按鍵。測試用的 Mac 會先展開選單，所以照那個順序自己送
+    const set = (i, keys = ['ArrowDown'], late = 0) => p.eval(async (n, ks, ms) => { const s = document.querySelector('.pager__select'); s.focus(); for (const key of ks) s.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); s.selectedIndex = n; if (ms) await new Promise((r) => { setTimeout(r, ms) }); for (const x of ['input', 'change']) s.dispatchEvent(new Event(x, { bubbles: true })) }, i, keys, late)
+    for (const [i, keys, late] of [[1], [2, ['ArrowDown'], 200], [3, []], [4, ['ArrowDown', 'Enter']]]) { await set(i, keys, late); await p.wait('.pager__go'); await p.sleep(150); assert.equal(await p.path(), '/', '還沒按「前往」就跳走了'); assert.equal(await p.eval(() => document.querySelector('.pager__go').getAttribute('aria-label')), `前往第 ${i + 1} 頁`) }
+    // 改回現在這一頁就不用去了
+    await set(0); await p.wait(() => !document.querySelector('.pager__go')); await set(7); await p.wait('.pager__go'); assert.deepEqual(await p.wide(), [], '頁面橫向捲動')
+    assert.equal(await p.nav(() => p.click('.pager__go')), '/page/8/'); assert.equal(await p.count('.pager__go'), 0)
+    // 用 Tab 走到「前往」按 Enter。iPhone 沒有 Tab
+    await set(5); await p.wait('.pager__go'); if (p.phone) { await p.nav(() => p.click('.pager__go')) } else { await p.key('Tab'); assert.equal(await p.eval(() => document.activeElement.className), 'b3d-lite pager__go'); await p.nav(() => p.key('Enter')) } assert.equal(await p.path(), '/page/6/')
+  } },
   { name: '首頁翻頁：下一頁、跳到最後一頁、上一頁，文章不重複也不漏', path: '/', async run(p, assert) {
     assert.deepEqual(await links(p, CARD), urls(POSTS)); assert.deepEqual(await texts(p, CARD), POSTS.slice(0, 10).map((x) => x.title.replace(/\s+/g, ' ')))
     assert.equal(await p.nav(() => p.click('.pager a[rel=next]')), '/page/2/'); assert.deepEqual(await links(p, CARD), urls(POSTS, 2))

@@ -20,6 +20,13 @@ const FOOTER = [['posts', '最新文章', '/', '卡斯伯工具'], ['posts', '�
   ['site', '關於卡斯伯', '/about/', '關於卡斯伯'], ['site', '聯絡', '/contact/', '聯絡與問題回報'], ['site', '隱私權政策', '/privacy/', '隱私權政策'], ['site', '使用條款', '/terms/', '使用條款與免責聲明']]
 
 export default [
+  // 舊文寫死的位置早就換了內容：一個連到列表第 27 頁，一個連到首頁裡已經沒有的 #日期
+  { name: '兩篇舊文的連結：「連續 100 篇發文」到 2013 年的封存，「上一集」到前一天那篇', path: post('design-to-developer').url, on: ['desktop'], async run(p, assert) {
+    const at = POSTS.find((x) => x.url === '/design/2018/11/12/design-to-developer/'); assert.ok(at); await p.go(at.url)
+    const go = async (text) => { await p.eval((t) => [...document.querySelectorAll('.prose a')].find((a) => a.innerText.trim() === t).setAttribute('data-go', ''), text); return hop(p, '[data-go]') }
+    assert.equal(await go('連續 100 篇發文'), `${SITE}/archives/2013/`); assert.ok((await p.count('main a[href^="/"]')) > 50)
+    await p.go('/sass/2013/08/31/why-sass/'); assert.equal(await go('上一集'), `${SITE}/sass/2013/08/30/why-sass/`); assert.match(await p.text('.prose'), /Compass/)
+  } },
   { name: '標籤一覽：每個標籤的篇數、網址都對，點進去就是那個標籤的文章', path: '/tags/', async run(p, assert) {
     const of = Map.groupBy(POSTS.flatMap((x) => [...new Set(x.tags)].map((t) => [t, x])), ([t]) => t), url = (t) => `/tags/${t.replace(/[\s.]+/g, '-')}/`
     const seen = await p.eval(() => [...document.querySelectorAll('.tag-cloud__item')].map((a) => [a.firstChild.textContent.trim(), a.querySelector('.tag-cloud__count').innerText.trim(), decodeURI(a.href)]))

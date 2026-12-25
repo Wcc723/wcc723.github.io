@@ -28,8 +28,8 @@ const lost = (why, path, q, on) => ({
     // 重試也失敗了：頁面程式檔擋掉兩次（斷線時拿不到新清單，只有一次）。然後不是留下一行說明，就是（沒修好時）換成找不到頁面，兩個都沒有就是沒測到
     const end = Date.now() + 8000, wait = async (ok, why) => { for (; !(await ok()); await p.sleep(40)) assert.ok(Date.now() < end, why) }
     await wait(() => list >= 1 && page >= (why === '斷線' ? 1 : 2), 'VitePress 沒有重試，這一次沒有測到')
-    await wait(async () => p.logs.slice(logs).some((e) => e.text.includes('[blog] 這一頁的程式檔載不到')) || (await p.count('.page-not-found')) > 0, '重試失敗後什麼都沒發生，這一次沒有測到')
-    await p.sleep(300); assert.equal(await p.count('.page-not-found'), 0, '變成「這頁找不到」了'); assert.equal(await mounted(p), false); same(assert, await seen(p, q), before)
+    await wait(async () => p.logs.slice(logs).some((e) => e.text.includes('[blog] 這一頁的程式檔載不到')) || (await p.count('.not-found__title')) > 0, '重試失敗後什麼都沒發生，這一次沒有測到')
+    await p.sleep(300); assert.equal(await p.count('.not-found__title'), 0, '變成「這頁找不到」了'); assert.equal(await mounted(p), false); same(assert, await seen(p, q), before)
     assert.deepEqual(await p.wide(), [], '頁面橫向捲動'); assert.deepEqual(p.logs.filter((e) => /hydration/i.test(e.text)), [])
     // 頁內連結是瀏覽器自己的，沒有程式也要能用
     if (path === NVM) { await p.eval(() => { document.querySelector('.prose h2').scrollIntoView(); location.hash = document.querySelectorAll('.prose h2')[1].id }); await p.wait(() => Math.abs(document.querySelectorAll('.prose h2')[1].getBoundingClientRect().top) < innerHeight / 2); await p.back(); await p.wait(() => !location.hash, { why: '按上一頁沒有回來' }); await p.sleep(300); same(assert, await seen(p, q), before) }
@@ -66,39 +66,34 @@ const stays = async (p, assert) => assert.deepEqual(await p.eval(() => window.__
 })), [])
 /** 多出來的空白與註解不是元素，比內容之前先拿掉 */
 const tidy = (p) => p.eval(() => { for (const x of window.__put) for (const n of x.all) if (n !== x.e) n.remove() })
-const JS = /\/assets\/.*\.js/, LATE = /\/assets\/chunks\/(SharedHeader|SharedFooter|HomeTools|[A-Za-z0-9]+Demo)\./      // LATE 是分批載入、比較晚接手的元件
+const JS = /\/assets\/.*\.js/, LATE = /\/assets\/chunks\/(SharedFooter|HomeTools|[A-Za-z0-9]+Demo)\./      // LATE 是分批載入、比較晚接手的元件（頁首 2026-12-25 起跟主題一起載）
 const ready = (p) => p.wait(() => !!document.getElementById('app')?.__vue_app__ && Object.getOwnPropertySymbols(document.querySelector('.theme-toggle') ?? {}).length > 0)
-/** when：before 接手前插好；between 主要的接手了、頁首和範例還沒，這時插；after 全部接手後才插 */
+/** when：before 接手前插好；between 主要的接手了、頁尾和範例還沒，這時插；after 全部接手後才插 */
 const early = (when, name, path, spots, on, then) => ({
   name: `${{ before: '接手前', between: '接手到一半', after: '接手後' }[when]}插進${name}：內容一個字都不少，插進來的也留在原地`, path: '/about/', on, live: false, messy: true, async run(p, assert) {
-    // 先看沒有人插東西時接手後的樣子，後面要跟它一字不差
-    await p.go(path); await ready(p); if (then) await then(p); await p.sleep(200); const want = await seen(p); assert.ok(want.length > 2000)
-    const logs = p.logs.length; let late
-    // 「接手到一半」要趕在頁首接手之前插。Safari 偶爾沒擋到那支程式（推測是直接用記憶體裡的），頁首就先接手了：沒趕上就重來
-    for (let i = 1; ; i += 1) {
-      const first = Promise.withResolvers(); late = Promise.withResolvers(); const hold = late
-      p.route(async (r) => { if (LATE.test(r.url)) await hold.promise; else if (JS.test(r.url)) await first.promise; return null })
-      await p.eval((u) => { document.documentElement.dataset.old = ''; location.replace(u) }, path); await p.wait((u) => location.pathname === u && !('old' in document.documentElement.dataset) && document.readyState !== 'loading' && !!document.querySelector('.site-footer, .cs-ftr, footer'), { args: [path] })
-      assert.equal(await mounted(p), false, '程式已經接手了，這一次沒有測到')
-      if (when === 'before') { await put(p, spots); await p.sleep(100) }
-      first.resolve(); await p.wait(() => !!document.getElementById('app')?.__vue_app__)
-      if (when !== 'between') break
-      if (await p.eval(() => Object.getOwnPropertySymbols(document.querySelector('.theme-toggle')).length) === 0) { await put(p, spots); await p.sleep(100); break }
-      assert.ok(i < 5, '試了 5 次，頁首都已經接手了，沒有測到'); late.resolve(); await ready(p); await p.go('/about/')
-    }
+    // 這一頁一定要是第一次開：開過的話，Safari 會直接用記憶體裡的程式，擋不到，就沒有「接手到一半」。對照用的那一次放到最後
+    const logs = p.logs.length, first = Promise.withResolvers(), late = Promise.withResolvers(); let held = 0
+    p.route(async (r) => { if (LATE.test(r.url)) { held += 1; await late.promise } else if (JS.test(r.url)) await first.promise; return null })
+    await p.eval((u) => { document.documentElement.dataset.old = ''; location.replace(u) }, path); await p.wait((u) => location.pathname === u && !('old' in document.documentElement.dataset) && document.readyState !== 'loading' && !!document.querySelector('.site-footer, .cs-ftr, footer'), { args: [path] })
+    assert.equal(await mounted(p), false, '程式已經接手了，這一次沒有測到')
+    if (when === 'before') { await put(p, spots); await p.sleep(100) }
+    first.resolve(); await p.wait(() => !!document.getElementById('app')?.__vue_app__)
+    if (when === 'between') { for (const end = Date.now() + 5000; !held; await p.sleep(20)) assert.ok(Date.now() < end, '沒有擋到晚載的檔，這一次沒有測到'); await put(p, spots); await p.sleep(100) }
     late.resolve(); await ready(p)
     if (when === 'after') await put(p, spots)
     if (then) await then(p)
-    await p.sleep(300); await stays(p, assert); await tidy(p); same(assert, await seen(p), want)
+    await p.sleep(300); await stays(p, assert); await tidy(p); const got = await seen(p); assert.ok(got.length > 2000)
     // 接手的東西真的能用：深淺色按得動。放在頁首裡的假節點會把按鈕擠出畫面，上面都驗過了，先拿掉
     await p.eval(() => { for (const x of window.__put) if (x.parent.closest('header')) x.e.remove() })
     const dark = () => p.eval(() => document.documentElement.outerHTML.split('>')[0]); const was = await dark(); await p.click('.theme-toggle'); await p.wait((w) => document.documentElement.outerHTML.split('>')[0] !== w, { args: [was] }); await p.click('.theme-toggle')
     assert.deepEqual(p.logs.slice(logs).filter((e) => e.level === 'error' && /TypeError|ReferenceError/.test(e.text)).map((e) => e.text), []); assert.deepEqual(await p.wide(), [], '頁面橫向捲動')
+    // 沒有人插東西時接手後的樣子，要跟上面一字不差
+    p.route(() => null); await p.eval(() => localStorage.clear()); await p.go('/about/'); await p.go(path); await ready(p); if (then) await then(p); await p.sleep(300); assert.equal(await p.count('[data-foreign-e2e]'), 0); same(assert, got, await seen(p))
   },
 })
 const B = '.prose > div > div > ', IN = B.slice(0, -3)
-/** 文章裡外都插：段落之間、最前面、最後面、本文外面、頁首下面；head 是頁首裡面也插 */
-const POST = (kind, loose, head) => [[kind, `${B}*`, 0, 'before', loose], [kind, `${B}h2`, 1, 'before', loose], [kind, `${B}h2`, 2, 'before', loose], [kind, IN, 0, 'end', loose], [kind, '.post-foot', 0, 'before', loose], [kind, '.post-tags', 0, 'before', loose], [kind, '.related', 0, 'before', loose], [kind, '.site-main', 0, 'before', loose], ...(head ? [[kind, 'header .theme-toggle', 0, 'before', loose], [kind, 'header.cs-hdr', 0, 'end', loose]] : [])]
+/** 文章裡外都插：段落之間、最前面、最後面、本文外面、頁首下面；head 是頁首、頁尾、互動範例裡面也插（頁尾和範例比較晚接手） */
+const POST = (kind, loose, head) => [[kind, `${B}*`, 0, 'before', loose], [kind, `${B}h2`, 1, 'before', loose], [kind, `${B}h2`, 2, 'before', loose], [kind, IN, 0, 'end', loose], [kind, '.post-foot', 0, 'before', loose], [kind, '.post-tags', 0, 'before', loose], [kind, '.related', 0, 'before', loose], [kind, '.site-main', 0, 'before', loose], ...(head ? [[kind, 'header .theme-toggle', 0, 'before', loose], [kind, 'header.cs-hdr', 0, 'end', loose], [kind, 'footer a', 0, 'before', loose], [kind, 'footer', 0, 'end', loose], [kind, '#demo .card-body', 0, 'before', loose]] : [])]
 const practice = async (p) => { await p.fill('#selectorPractice', 'textarea'); await p.key('End'); await p.wait(() => document.querySelectorAll('#demo .outline').length === 1) }
 export default [
   lost('斷線', NVM, '#app', ['phone', 'desktop', 'safari']), lost('檔案不見了', NVM, '#app', ['phone']), lost('斷線', '/', '#app', ['desktop']), lost('斷線', '/en/', '#app', ['phone']),
@@ -110,7 +105,7 @@ export default [
   early('before', '有互動範例的文章', DEMO, POST('廣告'), ['phone', 'safari'], practice),
   early('before', '有互動範例的文章、沒看過的東西', DEMO, POST('沒看過的東西', true), ['desktop'], practice),
   early('before', '首頁的文章卡之間', '/', [['廣告', '.post-list > *', 2], ['沒看過的東西', '.post-list > *', 5], ['包一層的廣告', '.home-section', 0], ['廣告', '.pager', 0]], ['desktop', 'phone']),
-  early('between', '文章的段落之間和頁首', DEMO, POST('廣告', false, true), ['phone', 'desktop'], practice),
-  early('between', '文章、沒看過的東西', DEMO, POST('沒看過的東西', true, true), ['desktop', 'safari'], practice),
+  early('between', '文章的段落之間、頁首、頁尾和範例裡', DEMO, POST('廣告', false, true), ['phone', 'desktop'], practice),
+  early('between', '文章、頁首、頁尾和範例裡、沒看過的東西', DEMO, POST('沒看過的東西', true, true), ['desktop', 'safari'], practice),
   early('after', '文章的段落之間', DEMO, POST('廣告'), ['phone'], practice),
 ]
