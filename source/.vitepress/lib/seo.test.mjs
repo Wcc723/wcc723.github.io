@@ -270,6 +270,9 @@ test('首頁的分享圖：只有 / 有 HOME_OG_IMAGE，寬高和 alt 都輸出�
   // 其他每一頁（文章、列表頁）都沒有這張圖，也沒有多出寬、高、alt
   const extra = (r) => r.pageData.frontmatter.head.some(([t, a]) => t === 'meta' && (/^og:image:/.test(a.property ?? '') || a.content === HOME_OG_IMAGE.url))
   assert.deepEqual(results.filter(extra).map((r) => r.b.url), ['/'])
+  // 大圖卡片也只有首頁有，其他頁照 siteHead 的 summary
+  const card = (r) => r.pageData.frontmatter.head.filter(([t, a]) => t === 'meta' && a.name === 'twitter:card').map(([, a]) => a.content)
+  assert.deepEqual(results.filter((r) => card(r).length).map((r) => [r.b.url, ...card(r)]), [['/', 'summary_large_image']])
   for (const image of [HOME_OG_IMAGE, ...realSiteConfig.home.locales.map(siteHomeOgImage)]) {
     const buf = fs.readFileSync(path.join(here, '../../public', new URL(image.url).pathname))
     let i = 2

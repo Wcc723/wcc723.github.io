@@ -55,6 +55,10 @@ export const HOME_OG_IMAGE = {
 }
 /** 外語首頁的分享圖，每個語系一張（圖上有當地文字）；跟繁中首頁同一種樣子，原始檔也在那裡。alt 在 i18n/home/<語系>.json 的 meta.ogImageAlt */
 export const siteHomeOgImage = (code) => ({ url: `${SITE_URL}/img/og/home-${code}-tech-1225.jpg`, width: 1200, height: 630 })
+/**
+ * 首頁和外語首頁的分享圖是寬的，用大圖卡片；VitePress 會拿它換掉 siteHead 的 summary（那個會把圖裁成方形）。文章頁照舊是 summary
+ */
+const HOME_TWITTER_CARD = 'summary_large_image'
 /** P3 在 / 加的 WebSite 的 @id；外語首頁的 WebPage 用 isPartOf 指它（D.4） */
 export const WEBSITE_ID = `${SITE_URL}/#website`
 /** 沒有傳 plan 時：沒有任何外語首頁（P1、P2 的狀態） */
@@ -482,6 +486,7 @@ export function pageHead(seo) {
     meta('property', 'og:image:width', String(HOME_OG_IMAGE.width))
     meta('property', 'og:image:height', String(HOME_OG_IMAGE.height))
     meta('property', 'og:image:alt', HOME_OG_IMAGE.alt)
+    meta('name', 'twitter:card', HOME_TWITTER_CARD)
   }
   if (seo.publishedTime) meta('property', 'article:published_time', seo.publishedTime)
   if (seo.modifiedTime) meta('property', 'article:modified_time', seo.modifiedTime)
@@ -547,6 +552,7 @@ export function siteHomeHead({ code, canonical, title, home, codes, preview = fa
   meta('property', 'og:image:width', String(image.width))
   meta('property', 'og:image:height', String(image.height))
   meta('property', 'og:image:alt', home.meta.ogImageAlt)
+  meta('name', 'twitter:card', HOME_TWITTER_CARD)
   const jsonLd = jsonLdFor({ type: 'site-home', fm: { site: { locale: code } }, canonical, displayTitle: title, description: home.meta.description })
   head.push(['script', { type: 'application/ld+json' }, jsonLdString(jsonLd)])
   return head
