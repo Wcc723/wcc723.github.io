@@ -3,13 +3,14 @@ layout: post
 title: 在 Ubuntu 上加入 Docker 環境並部署 Node.js 專案
 category: development
 tagline:
+description: "帶你為 Node.js 專案撰寫 Dockerfile 與 .dockerignore，釐清 RUN 與 CMD 差異，建立 Docker Image、對應 port 並啟動容器，最後補充容器化概念與 Docker 常見指令。"
 tags: [javascript, nodejs]
 cssdemo: 
 jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fdocker-image.jpg?alt=media&token=895a087f-2b85-469d-8670-2c9fe663016b
 published: true
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 <div class="ratio ratio-16x9">
@@ -18,10 +19,10 @@ updated: 2026-12-24
 
 這是鐵人賽相關文章，影片會在活動開始後發布
 
-本篇文章會介紹如何「如何在 Ubuntu 環境上加入 Docker 環境，並且部署 Node.js 專案」，建議對於指令操作有基本的經驗，以下是本文包含的流程：
-1. 在 Ubuntu 上安裝 Docker 環境
-2. 本地端上傳 Docker Image（使用 SCP 的指令）
-3. 伺服器 Docker Daemon 未啟動的解決方式
+本篇文章會介紹「如何用 Docker 打包 Node.js 專案，包含撰寫 Dockerfile、建立 Docker Image 並啟動容器」，建議對於指令操作有基本的經驗，以下是本文包含的流程：
+1. 建立 Dockerfile 以及產生 Docker Images
+2. 補充知識：容器化概念說明
+3. Docker 常見指令
 
 另外，本篇的相關程式碼可以參考：https://github.com/Wcc723/node-ironman-sample-2023/tree/feature/docker-sample
 

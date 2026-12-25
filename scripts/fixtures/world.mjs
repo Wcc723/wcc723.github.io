@@ -18,7 +18,8 @@ import { SITE_NAME, SITE_NAME_EN, SITE_NAME_LEGACY, ADSENSE_CLIENT, ADSENSE_LOAD
 import { pageTypeOf } from '../../source/.vitepress/lib/pagetype.mjs'
 import { NOT_FOUND_TITLE, NOT_FOUND_DESCRIPTION } from '../../source/.vitepress/theme/head.mjs'
 import { toolCardArt, toolFeatureArt } from '../../source/.vitepress/theme/ghost.mjs'
-import { expectedSitemap, expectedContentEntry, NEW_PAGES, CATEGORIES_FILE, ROBOTS_P3_LINE } from '../audit-build.mjs'
+import { DESCRIPTION_EXPECTED, expectedSitemap, expectedContentEntry, NEW_PAGES, CATEGORIES_FILE, ROBOTS_P3_LINE } from '../audit-build.mjs'
+import { cardExcerpt } from '../../source/.vitepress/lib/cards.mjs'
 import { siteHomeTitle, languageTargets, formatHomeCopy, readHomeMessages } from '../../source/.vitepress/lib/site-home.mjs'
 import { siteHomeView, notFoundIntl, textFor } from '../../source/.vitepress/lib/site-shell.mjs'
 import { HOME_DESCRIPTION, HOME_TITLE, PERSON_ID, WEBSITE_ID, clusterHead, siteHomeHead } from '../../source/.vitepress/lib/seo.mjs'
@@ -418,7 +419,8 @@ export function buildWorld(mutate, { stage = 'p1', toolsIndex } = {}) {
       main = `<h1>${esc(p.h1[0])}</h1>${postLinks(hexo).map((u) => `<a class="archive-row" href="${u}">文章</a>`).join('')}`
     } else {
       const h1 = p.type === 'home' ? SITE_NAME : p.type === 'home-page' ? '最新文章：第 2 頁' : lower(p.h1[0])
-      main = listMain(h1, hexoCards(hexo))
+      // 換過 description 的文章，卡片摘要跟著換
+      main = listMain(h1, hexoCards(hexo).map((card) => { const e = DESCRIPTION_EXPECTED.find((x) => x.url === card.url); return e ? { ...card, excerpt: cardExcerpt(e.description) } : card }))
       // 首頁與 /page/N/ 的 description 是 HOME_DESCRIPTION（站長 2026-11-17 換掉 Hexo 的「前端，沒有極限」）
       if (p.type === 'home' || p.type === 'home-page') common.description = HOME_DESCRIPTION
       // 首頁：有工具時多 #tools（P3 起，照 HomeTools.vue：標題加卡片，沒有介紹區塊）；有外語首頁時 head 多叢集的 hreflang 與 og:locale:alternate（I1 起，D.9），

@@ -250,8 +250,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2023/10/07/docker-container/',
-    min: 0.93,
-    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：Node.js 18 停止維護改 24，Dockerfile 檔名與 -f，映像檔名稱統一，背景執行保留 -p，加一則註記',
+    min: 0.928,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：Node.js 18 停止維護改 24，Dockerfile 檔名與 -f，映像檔名稱統一，背景執行保留 -p，加一則註記；站長 2026-12-25 同意（blog-old-articles），開頭的介紹與三個流程從隔天那一篇的改成這一篇的，相似度 0.9525 變 0.9287，所以 min 從 0.93 降到 0.928，只有這一篇',
   },
   {
     url: '/development/2023/10/11/portainer/',
@@ -307,6 +307,11 @@ export const DESCRIPTION_EXPECTED = [
     url: '/development/2021/04/11/vscode-eslint-prettier/',
     description: 'Prettier 可以透過一個按鍵將雜亂的程式碼排列整齊，但預設的格式不一定符合專案的 ESLint 規範。本篇介紹如何在 VSCode 安裝 Prettier ESLint 並載入專案的 ESLint 設定檔，讓一鍵排版也能符合團隊風格。',
     reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：凍結的描述截自舊的第一段，還寫 Prettier 是 VSCode 的預設工具，內文已改，描述跟著補寫一句',
+  },
+  {
+    url: '/development/2023/10/07/docker-container/',
+    description: '帶你為 Node.js 專案撰寫 Dockerfile 與 .dockerignore，釐清 RUN 與 CMD 差異，建立 Docker Image、對應 port 並啟動容器，最後補充容器化概念與 Docker 常見指令。',
+    reason: '站長 2026-12-25 同意（blog-old-articles）：凍結的描述截自開頭的介紹，那段寫的是隔天那一篇的內容，換成這一篇的（Neon 定稿）',
   },
 ]
 

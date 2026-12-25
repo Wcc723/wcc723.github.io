@@ -20,12 +20,12 @@ test('taipeiIso：檔名日期是台北 00:00', () => {
 
 test('atom.xml：跟基準逐行比對，只差 generator、<updated> 和合併成小寫的 Vue 標籤', () => {
   const ours = atomXml(srcDir).split('\n')
-  // docker-container 2026-12-24 內容更正，凍結的 Hexo 摘要（切到一半的 <iframe>）不再用，改成重算的純文字，少 3 行
+  // docker-container 2026-12-24 內容更正，凍結的 Hexo 摘要（切到一半的 <iframe>）不再用，改成純文字，少 3 行；2026-12-25 起是這一篇自己的 description
   const dockerSummary = /(<id>https:\/\/www\.casper\.tw\/development\/2023\/10\/07\/docker-container\/<\/id>[\s\S]*?)    <summary>\n[\s\S]*?<\/summary>/
   assert.match(readBaseline('atom.xml'), dockerSummary)
   const base = readBaseline('atom.xml').replace(dockerSummary, (_, head) => `${head}    <summary>docker-container</summary>`).split('\n')
   const at = base.indexOf('    <summary>docker-container</summary>')
-  assert.match(ours[at], /^    <summary>這是鐵人賽相關文章[^<]*…<\/summary>$/)
+  assert.match(ours[at], /^    <summary>帶你為 Node\.js 專案撰寫 Dockerfile[^<]*<\/summary>$/)
   base[at] = ours[at]
   assert.equal(ours.length, base.length)
   const diffs = []
