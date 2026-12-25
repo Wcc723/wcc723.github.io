@@ -27,7 +27,9 @@ const list = ref<HTMLElement | null>(null)
 let loading = false
 
 const postCount = computed(() => (index.value ? index.value.filter((e) => e.kind === 'post').length : 0))
-const results = computed<Entry[]>(() => (index.value ? searchIndex(index.value, query.value, LIMIT) : []))
+// 全部符合的都算，畫面上只列前 LIMIT 筆，寫出來的筆數才是真的
+const hits = computed<Entry[]>(() => (index.value ? searchIndex(index.value, query.value, Infinity) : []))
+const results = computed<Entry[]>(() => hits.value.slice(0, LIMIT))
 const placeholder = computed(() => (tools.value.length ? '搜尋文章或工具' : '搜尋文章標題、分類或標籤'))
 const status = computed(() => {
   if (failed.value) return '無法載入搜尋索引，請稍後再試。'
@@ -35,7 +37,7 @@ const status = computed(() => {
   const q = query.value.trim()
   if (!q) return `輸入關鍵字開始搜尋，比對標題、分類和標籤，共 ${postCount.value} 篇文章。`
   if (!results.value.length) return `找不到「${q}」相關的文章${tools.value.length ? '或工具' : ''}。`
-  return `「${q}」找到 ${results.value.length} 筆${results.value.length >= LIMIT ? `，只列出前 ${LIMIT} 筆` : ''}。`
+  return `「${q}」找到 ${hits.value.length} 筆${hits.value.length > LIMIT ? `，只列出前 ${LIMIT} 筆` : ''}。`
 })
 
 async function load() {

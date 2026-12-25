@@ -17,7 +17,7 @@ const animationStyle = reactive({
   animationDuration: {
     name: 'animation-duration',
     description: '*動畫持續時間',
-    properties: ['1s', '3s', '500ms', 'alternate-reverse']
+    properties: ['1s', '3s', '500ms', '5s']
   },
   animationIterationCount: {
     name: 'animation-iteration-count',
@@ -47,7 +47,7 @@ const animationStyle = reactive({
   animationDelay: {
     name: 'animation-delay',
     description: '第一次播放動畫延遲時間',
-    properties: ['0', '1s', '2s', 'initial']
+    properties: ['0s', '1s', '2s', 'initial']
   }
 })
 

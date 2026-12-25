@@ -22,12 +22,14 @@ export const headings = (p) => [...p.body.replace(/^```[\s\S]*?\n```[ \t]*$/gm, 
 const zh = (t) => t.locales['zh-tw'] ?? t.locales[t.xDefaultLocale]
 export const toolUrl = (t) => zh(t).url, toolName = (t) => zh(t).name
 
-/** 搜尋結果照順序應該是哪幾列，每列是 [標題, 網址]：工具在前、文章新到舊，合計最多 50 筆；每個詞都要出現在名稱、分類、標籤（工具是名稱、用途、關鍵字）裡 */
-export const hits = (q) => {
+/** 全部符合的，照順序，每列是 [標題, 網址]：工具在前、文章新到舊；每個詞都要出現在名稱、分類、標籤（工具是名稱、用途、關鍵字）裡 */
+export const allHits = (q) => {
   const has = (list) => q.toLowerCase().split(/\s+/).every((t) => list.join(' ').toLowerCase().includes(t))
   const tools = TOOLS.filter((t) => has([toolName(t), t.locales['zh-tw']?.summary, ...(t.keywords ?? [])])).sort((a, b) => !a.locales['zh-tw'] - !b.locales['zh-tw'])
-  return [...tools.map((t) => [toolName(t), toolUrl(t)]), ...POSTS.filter((x) => has([x.title, x.category, ...x.tags])).map((x) => [x.title.replace(/\s+/g, ' '), full(x)])].slice(0, 50)
+  return [...tools.map((t) => [toolName(t), toolUrl(t)]), ...POSTS.filter((x) => has([x.title, x.category, ...x.tags])).map((x) => [x.title.replace(/\s+/g, ' '), full(x)])]
 }
+/** 畫面上列得出來的，最多 50 筆 */
+export const hits = (q) => allHits(q).slice(0, 50)
 
 /** 看得見的那幾個元素的字 */
 export const texts = (p, q) => p.eval((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()), q)

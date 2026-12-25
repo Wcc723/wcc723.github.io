@@ -1,4 +1,4 @@
-import { TOOLS, blankEmbeds, hits, swipe, toolUrl } from './site.mjs'
+import { TOOLS, allHits, blankEmbeds, hits, swipe, toolUrl } from './site.mjs'
 const INPUT = '.search-modal__input', HIT = '.search-hit a'
 /** 每一列：[標題, 連到哪]，標題前面的「工具」標籤不算 */
 const shown = (p) => p.eval((q) => [...document.querySelectorAll(q)].map((a) => [[...a.querySelector('.search-hit__title').childNodes].filter((n) => !n.classList?.contains('search-hit__kind')).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim(), a.href]), HIT)
@@ -35,6 +35,19 @@ export default [
     assert.ok(await top() > 200, `滑了 3 次，結果只捲了 ${await top()}`); assert.equal(await p.eval(() => scrollY), 0, '滑到的是底下的頁面')
     const n = await p.eval((a, b) => [...document.querySelectorAll('.search-hit')].indexOf(document.elementFromPoint(a, b).closest('.search-hit')), x, y); assert.ok(n > 2)
     await p.nav(() => p.at(x, y)); assert.equal(await here(p), hits('javascript')[n][1])
+  } },
+  // 列出來的最多 50 筆，寫的筆數以前也停在 50（css 其實有 122 筆）
+  { name: '超過 50 筆時寫的是真正的筆數，沒超過就不寫「只列出前 50 筆」', path: '/categories/', async run(p, assert) {
+    await open(p); const status = () => p.text('.search-modal__status')
+    for (const q of ['css', 'javascript']) { const n = allHits(q).length; assert.ok(n > 50, `「${q}」不到 51 筆，換一個詞`); await search(p, q); assert.equal((await shown(p)).length, 50); assert.equal(await status(), `「${q}」找到 ${n} 筆，只列出前 50 筆。`) }
+    const n = allHits('css 選取器').length; assert.ok(n && n < 50); await search(p, 'css 選取器'); assert.equal(await status(), `「css 選取器」找到 ${n} 筆。`)
+  } },
+  // 剛好 50 筆就是全部列出來了，不能寫「只列出」
+  { name: '剛好 50 筆：全部列出來，不寫「只列出前 50 筆」', path: '/categories/', on: ['desktop'], live: false, async run(p, assert) {
+    const some = (n) => ({ status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify(Array.from({ length: n }, (_, i) => ({ title: `剛好找得到 ${i}`, date: '2026-01-01T00:00:00.000Z', path: `x/${i}/`, categories: [], tags: [] }))) })
+    for (const [n, want] of [[50, '「剛好找得到」找到 50 筆。'], [51, '「剛好找得到」找到 51 筆，只列出前 50 筆。']]) {
+      p.route((q) => (q.url.endsWith('/content.json') ? some(n) : null)); await p.go('/categories/'); await open(p); await search(p, '剛好找得到'); assert.equal((await shown(p)).length, 50); assert.equal(await p.text('.search-modal__status'), want)
+    }
   } },
   { name: '快捷鍵打開，方向鍵選，Enter 開選到的那一篇', path: '/categories/', on: ['desktop', 'safari-desktop'], async run(p, assert) {
     blankEmbeds(p); await p.key('/'); await focused(p); await p.key('Escape'); await closed(p)

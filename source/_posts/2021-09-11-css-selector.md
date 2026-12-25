@@ -252,15 +252,15 @@ Id 選取在應用上特性：
 <div class="demo demo-5">
   <a href="https://www.apple.com/"
   target="_blank">Apple 官網連結</a> <br>
-  <a href="http://www.google.com/"
-    target="_blank">Google</a> <br>
+  <a href="http://www.w3schools.com/"
+    target="_blank">W3Schools</a> <br>
 </div>
 
 ```
 <a href="https://www.apple.com/"
   target="_blank">Apple 官網連結</a>
-<a href="http://www.google.com/"
-  target="_blank">Google</a>
+<a href="http://www.w3schools.com/"
+  target="_blank">W3Schools</a>
 ```
 ```css
 [href^="https"] {
@@ -344,7 +344,7 @@ input[type="checkbox"]:checked {
 <div class="demo">
   <div class="mb-3">
     <label for="selectorPractice">輸入你認為正確的 Selector</label>
-    <input type="input" id="selectorPractice" class="form-control"
+    <input type="input" id="selectorPractice" class="form-control" spellcheck="false" autocapitalize="off" autocorrect="off"
     value=".list-group-item">
   </div>
   <pre id="preBlock">
@@ -374,13 +374,13 @@ input[type="checkbox"]:checked {
         <div class="form-check">
           <input class="form-check-input" type="radio" value="" id="flexCheckDefault">
           <label class="form-check-label" for="flexCheckDefault">
-            Checkbox
+            Radio
           </label>
         </div>
         <div class="form-check">
           <input class="form-check-input" type="checkbox" value="" id="flexCheckChecked">
           <label class="form-check-label" for="flexCheckChecked">
-            Radio
+            Checkbox
           </label>
         </div>
       </div>

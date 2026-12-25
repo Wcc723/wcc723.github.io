@@ -26,9 +26,24 @@ export default [
   { name: '選取器練習：打什麼選取器，就框出選到的東西', path: post('css-selector').url, async run(p, assert) {
     const framed = (want) => p.wait((w) => [...document.querySelectorAll('#demo .outline')].map((e) => e.id || e.innerText.trim()).join() === w, { args: [want] })
     await framed('W3Schools,Google,Apple')
-    // 放開按鍵才會算，所以打完再按一個鍵
-    for (const [css, want] of [['[href^="https"]', 'Google,Apple'], ['input, textarea', 'exampleFormControlInput1,exampleFormControlTextarea1,flexCheckDefault,flexCheckChecked'], ['[type=checkbox]', 'flexCheckChecked'], ['[href$="/tw/"]', 'Apple']]) {
-      await p.fill('#selectorPractice', css); await p.key('End'); await framed(want); assert.match(await p.text('#preBlock'), /^document\.querySelectorAll\(/)
+    const outside = () => p.eval(() => [...document.querySelectorAll('.outline')].filter((e) => !document.querySelector('#demo').contains(e) || e.id === 'demo').length), BOX = 'exampleFormControlInput1,exampleFormControlTextarea1,flexCheckDefault,flexCheckChecked'
+    // 用打的、用貼的都一樣，不必再按一個鍵。逗號前後怎麼排都只框卡片裡面的；彎引號是 iPhone 鍵盤自己換的
+    for (const [css, want] of [['[href^="https"]', 'Google,Apple'], ['input, textarea', BOX], ['textarea, input', BOX], ['label, a', 'W3Schools,Google,Apple,Email address,Example textarea,Radio,Checkbox'], ['[type=checkbox]', 'flexCheckChecked'], ['[href$="/tw/"]', 'Apple'], ['[href^=“https”]', 'Google,Apple'], ['[href$=“/tw/”]', 'Apple'], ['[for=‘exampleFormControlTextarea1’]', 'Example textarea']]) {
+      await p.fill('#selectorPractice', css); await framed(want); assert.equal(await outside(), 0, `${css} 框到卡片外面了`); assert.equal((await p.text('#preBlock')).trim(), `document.querySelectorAll(${css.replace(/[“”]/g, '"').replace(/[‘’]/g, "'")});`)
     }
+    // 直引號裡面的彎引號是要找的字，不能換掉（換了就不成立，會留著上一題的框）
+    await p.fill('#selectorPractice', 'textarea'); await framed('exampleFormControlTextarea1'); await p.fill('#selectorPractice', 'a:not([href*="“"])'); await framed('W3Schools,Google,Apple'); await p.fill('#selectorPractice', 'textarea'); await framed('exampleFormControlTextarea1')
+    // 打到一半還不成立：留著上一次的。清空：都不框
+    await p.fill('#selectorPractice', 'input['); await p.sleep(100); await framed('exampleFormControlTextarea1'); await p.fill('#selectorPractice', ''); await framed('')
+    // 第 4 題只選 checkbox，框到的那個旁邊要寫 Checkbox
+    await p.fill('#selectorPractice', 'input[type="checkbox"]'); await framed('flexCheckChecked'); assert.deepEqual(await p.eval(() => ['checkbox', 'radio'].map((t) => { const e = document.querySelector(`#demo [type=${t}]`); return e.labels[0].innerText.trim() })), ['Checkbox', 'Radio'])
+    // iPhone 只有關掉拼字檢查的欄位才不會自己換成彎引號
+    assert.deepEqual(await p.eval(() => { const e = document.querySelector('#selectorPractice'); return [e.spellcheck, e.getAttribute('autocapitalize'), e.getAttribute('autocorrect')] }), [false, 'off', 'off'])
+  } },
+  // 正式站也要測：Cloudflare 會把一部分網域的 http 改成 https，那樣兩個連結都會變紅（www.google.com 就是）
+  { name: '「開頭是 https」的範例：只有 https 的那個連結是紅的，下面的程式碼跟範例一樣', path: post('css-selector').url, async run(p, assert) {
+    const list = await p.eval(() => [...document.querySelectorAll('.demo-5 a')].map((a) => [a.getAttribute('href'), a.innerText.trim(), getComputedStyle(a).color]))
+    assert.deepEqual(list.map(([href, text]) => [href, text]), [['https://www.apple.com/', 'Apple 官網連結'], ['http://www.w3schools.com/', 'W3Schools']]); assert.equal(list[0][2], 'rgb(255, 0, 0)'); assert.notEqual(list[1][2], 'rgb(255, 0, 0)')
+    const code = await p.eval(() => document.querySelector('.demo-5').nextElementSibling.innerText); for (const [href, text] of list) { assert.ok(code.includes(`href="${href}"`), `程式碼沒有 ${href}`); assert.ok(code.includes(`>${text}</a>`)) }
   } },
 ]

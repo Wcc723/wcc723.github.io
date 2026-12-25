@@ -165,7 +165,7 @@ animation-timing-function: cubic-bezier(.4,.94,.56,1.59); /* 自訂義貝茲轉�
 animation-direction: normal;             /* 正向播放 */
 animation-direction: reverse;            /* 反向播放 */
 animation-direction: alternate;          /* 單數次為正向播放，雙數次為反向播放 */
-animation-direction: alternate-revers;   /* 與前者相反，雙數次為正向播放，單數次為反向播放 */
+animation-direction: alternate-reverse;  /* 與前者相反，雙數次為正向播放，單數次為反向播放 */
 ```
 
 <div class="demo my-3">
@@ -198,7 +198,7 @@ animation-fill-mode: both;       /* 依據開始或結束決定呈現的狀態 *
 第一次播放動畫時所延遲的時間
 
 ```css
-animation-delay: 0;
+animation-delay: 0s;
 animation-delay: 3s;
 ```
 

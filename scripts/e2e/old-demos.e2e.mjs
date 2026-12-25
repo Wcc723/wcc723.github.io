@@ -62,6 +62,18 @@ const LIST = [
     for (const [id, prop, v, want = v] of [['animationName', 'animation-name', 'move-object'], ['animationDuration', 'animation-duration', '500ms', '0.5s'], ['animationIterationCount', 'animation-iteration-count', '3'], ['animationTimingFunction', 'animation-timing-function', 'ease-in'], ['animationDirection', 'animation-direction', 'reverse'], ['animationFillMode', 'animation-fill-mode', 'both'], ['animationDelay', 'animation-delay', '2s'], ['animationPlayState', 'animation-play-state', 'paused']]) {
       await pick(p, `#${id}`, v); await p.wait((q, n, x) => getComputedStyle(document.querySelector(q)).getPropertyValue(n) === x, { args: [box, prop, want], why: `${prop} 沒有變成 ${want}` }); assert.ok((await code()).includes(`${prop}: ${v};`), `程式碼沒有 ${prop}: ${v}`)
     }
+    // 每一個選項都要是有效的值，選了方塊真的照做：給了無效的值，瀏覽器會留著上一個，畫面跟印出來的程式碼就對不上
+    for (const id of await p.eval(() => [...document.querySelectorAll('.css-animation-demo select')].map((e) => e.id))) {
+      const prop = `animation-${id.slice(9).replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`).slice(1)}`, values = await p.eval((q) => [...document.querySelectorAll(`#${q} option`)].map((o) => o.value).filter(Boolean), id); assert.ok(values.length > 1)
+      for (const v of values) {
+        // 乾淨的元素單獨套這個值，算出來是多少，方塊就要是多少
+        const want = await p.eval((n, x) => { if (!CSS.supports(n, x)) return null; const e = document.body.appendChild(document.createElement('i')); e.style.setProperty(n, x); const y = getComputedStyle(e).getPropertyValue(n); e.remove(); return y }, prop, v); assert.notEqual(want, null, `${prop}: ${v} 不是有效的值`)
+        await pick(p, `#${id}`, v); await p.wait((q, n, x) => getComputedStyle(document.querySelector(q)).getPropertyValue(n) === x, { args: [box, prop, want], why: `選了 ${v}，方塊的 ${prop} 不是 ${want}` }); assert.ok((await code()).includes(`${prop}: ${v};`))
+      }
+    }
+    // 文章裡教的每一行也都要是有效的值，讀者會照抄
+    const bad = await p.eval(() => [...document.querySelectorAll('.prose div[class*=language-] code')].flatMap((c) => [...c.innerText.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/^\s*(animation-[a-z-]+):\s*([^;{}]+);/gm)]).map(([, n, v]) => [n, v.trim()])); assert.ok(bad.length > 15, `只找到 ${bad.length} 行`)
+    assert.deepEqual(await p.eval((l) => l.filter(([n, v]) => !CSS.supports(n, v)), bad), [])
     await pick(p, '#animationName', ''); await p.wait((q) => getComputedStyle(document.querySelector(q)).animationName === 'none', { args: [box] }); assert.ok(!(await code()).includes('animation-name:'))
   }),
   demo('CSS 分欄的練習：每個選單都改得到範例', 'css-column', async (p, assert) => {
