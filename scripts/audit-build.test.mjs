@@ -14,7 +14,7 @@ import {
   checkImages,
   runAudit, formatReport, legacyUrlFix, expectedSitemap, expectedContentEntry, canonicalJson, atomEntries,
   rootHasVpRaw, caseCollisions, callsHexo, loadBaseline, latestBaselineDir, NEW_URLS, INDEXNOW_KEY_URL, FIXED_ANCHORS, TEXT_EXPECTED, DESCRIPTION_EXPECTED, TEMPLATE_ALLOW,
-  PROFILE_EXPECTED, PROFILE_LABEL, PROFILE_SEQUENCE_LABEL, THEME_CHUNK_MAX, SIDEBAR_RELATED_MAX, regionsOf, prefetchLinksOf, metaChunkOf,
+  DEMO_CSS_EXPECTED, PROFILE_EXPECTED, PROFILE_LABEL, PROFILE_SEQUENCE_LABEL, THEME_CHUNK_MAX, SIDEBAR_RELATED_MAX, regionsOf, prefetchLinksOf, metaChunkOf,
   CHECKS, CATEGORIES_FILE, siteHomeUrlRule, gaConfigsOf, unpublishedCopyProbes, mainTextWithoutForeign, expectedSiteHomeHead,
   toolsRegionProblems, previewLinkScriptsIn, PREVIEW_LINKS_TOKEN, ROBOTS_P3_LINE, expectedAtom, listFamilyOf,
 } from './audit-build.mjs'
@@ -166,6 +166,8 @@ test('本文結構：段落換行、粗體變成照字面的 **、inline code、
   assert.match(bold.checks.find((x) => x.id === 'content').failures.join('\n'), /照字面顯示的 \* 與 _（[^）]*）：基準 0，新版 4/)
   assertFails(await audit(edit('development/2022/01/10/install-nvm/index.html', (h) => h.replace('<code>nvm use &#123;&#123; 版本號 &#125;&#125;</code>', '<code>nvm use </code>'))), ['content'], /inline code 不同/)
   assertFails(await audit(edit('css/2013/09/29/css-target/index.html', (h) => h.replace(/<link rel="stylesheet" href="[^"]*demoFile[^"]*">/, ''))), ['content'], /cssdemo/)
+  // 換成 https 樣式檔只放行 DEMO_CSS_EXPECTED 寫的那兩篇，別篇跟著換要擋
+  assertFails(await audit(edit('css/2013/09/29/css-target/index.html', (h) => h.replace('/demoFile/css/2013-autumn.css', '/demoFile/css/2013-autumn-https.css'))), ['content'], /css-target\/ head 少了 cssdemo 樣式/)
   // 每篇都比 inline code：CommonMark 沒認出 code span、照字面顯示反引號（vscode-for-mac 的情形）
   assertFails(await audit(edit(POST, (h) => h.replace('其中一個 <code>a</code>', '其中一個 `a`'))), ['content'], /css-selector\/ inline code 不同：第 \d+ 個起/)
 })
@@ -579,7 +581,7 @@ test('atomEntries：真實基準 20 筆，id 與 link 是含尾斜線的完整�
 })
 
 test('白名單：每條都有理由，指到的網址在基準裡；NEW_URLS 只放行計畫列的新網址', () => {
-  for (const e of [...TEXT_EXPECTED, ...TEMPLATE_ALLOW, ...PROFILE_EXPECTED, ...DESCRIPTION_EXPECTED]) {
+  for (const e of [...TEXT_EXPECTED, ...TEMPLATE_ALLOW, ...PROFILE_EXPECTED, ...DESCRIPTION_EXPECTED, ...DEMO_CSS_EXPECTED]) {
     assert.ok(e.reason && e.reason.length > 10, JSON.stringify(e))
     assert.ok(REAL.byUrl.has(encodeURI(e.url)), e.url)
   }

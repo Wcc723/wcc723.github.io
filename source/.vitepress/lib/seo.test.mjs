@@ -511,7 +511,7 @@ test('cssdemo：86 篇有 demoFile link，陣列值攤平，網址跟 Hexo head.
   const vertical = results.find((r) => r.b.url === '/css/2013/10/20/Vertical-write/').got
   assert.deepEqual(vertical.cssLinks, ['https://img.casper.tw/demoFile/css/2013-winter.css'])
   const webFont = results.find((r) => r.b.url === '/css/2013/08/23/web-font/').got
-  assert.deepEqual(webFont.cssLinks, ['https://img.casper.tw/demoFile/css/2013-summer.css'])
+  assert.deepEqual(webFont.cssLinks, ['https://img.casper.tw/demoFile/css/2013-summer-https.css'])
   const head = pageSeo({ type: 'post', url: '/css/2013/01/01/x/', fm: { title: 'x', description: 'd', cssdemo: ['a', ['b', '']] } })
   assert.deepEqual(head.cssdemo, ['a', 'b'])
 })

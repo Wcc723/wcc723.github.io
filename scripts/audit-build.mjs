@@ -936,6 +936,13 @@ export function checkText(ctx) {
   return c
 }
 
+/** 換過示範樣式檔的舊文，要站長點頭：{ url, from, to, reason }。只認這裡寫的這一篇換成這一支，其他文章的樣式檔仍要跟基準相同 */
+const FONT_REASON = '站長 2026-12-25 同意（blog-old-articles）：舊的樣式檔用 http 載 Google 字型，瀏覽器會擋，示範字沒有套上字型。換成 https 的那一支，其他規則一樣'
+export const DEMO_CSS_EXPECTED = [
+  { url: '/css/2013/08/23/web-font/', from: 'https://img.casper.tw/demoFile/css/2013-summer.css', to: 'https://img.casper.tw/demoFile/css/2013-summer-https.css', reason: FONT_REASON },
+  { url: '/css/2013/09/17/css-change/', from: 'https://img.casper.tw/demoFile/css/2013-autumn.css', to: 'https://img.casper.tw/demoFile/css/2013-autumn-https.css', reason: FONT_REASON },
+]
+
 /** 本文結構：文章與 about 頁的 <pre>、<br>、<img> 數量，inline code 與清單結構逐個比，cssdemo 樣式，css-animation 不載入 unpkg */
 export function checkContent(ctx) {
   const c = newCheck('content', '本文結構（pre、段落換行、img、粗體斜體、inline code、清單、cssdemo）')
@@ -974,7 +981,12 @@ export function checkContent(ctx) {
     }
     const demoBefore = demoCssLinks(baseHtml)
     const demoNow = new Set(demoCssLinks(d.html))
-    for (const href of demoBefore) if (!demoNow.has(href)) fail(c, `${p.url} head 少了 cssdemo 樣式 ${href}`)
+    for (const href of demoBefore) {
+      if (demoNow.has(href)) continue
+      const moved = DEMO_CSS_EXPECTED.find((e) => e.url === p.url && e.from === href && demoNow.has(e.to))
+      if (moved) ctx.expect('content', `${p.url} cssdemo`, moved.reason)
+      else fail(c, `${p.url} head 少了 cssdemo 樣式 ${href}`)
+    }
   }
   if (ctx.posts) {
     for (const post of ctx.posts.filter((x) => x.published && x.cssdemo?.length)) {
