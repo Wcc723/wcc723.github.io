@@ -31,6 +31,7 @@ import {
   PERSON_ID,
   WEBSITE_ID,
   HOME_DESCRIPTION,
+  HOME_OG_IMAGE,
   HOME_TITLE,
   jsonLdFor,
 } from './seo.mjs'
@@ -259,6 +260,20 @@ const results = baseline.map((b) => {
 // ---------------------------------------------------------------------------
 
 const FIELDS = ['title', 'description', 'canonical', 'ogUrl', 'ogTitle', 'ogSiteName', 'ogDescription', 'ogType', 'ogImage', 'publishedTime', 'modifiedTime', 'robots']
+test('首頁的分享圖：只有 / 有 HOME_OG_IMAGE，寬高和 alt 都輸出，檔案是 1200 × 630 的 JPEG；/page/N/ 和其他列表頁照舊沒有', () => {
+  const metas = (url, name) => results.find((x) => x.b.url === url).pageData.frontmatter.head.filter(([t, a]) => t === 'meta' && a.property === name).map(([, a]) => a.content)
+  assert.deepEqual(metas('/', 'og:image'), [HOME_OG_IMAGE.url])
+  assert.deepEqual(['width', 'height', 'alt'].map((k) => metas('/', `og:image:${k}`)), [['1200'], ['630'], [HOME_OG_IMAGE.alt]])
+  for (const url of ['/page/2/', '/categories/CSS/', '/archives/', '/tags/']) assert.deepEqual(metas(url, 'og:image'), [], url)
+  // 其他每一頁（文章、列表頁）都沒有這張圖，也沒有多出寬、高、alt
+  const extra = (r) => r.pageData.frontmatter.head.some(([t, a]) => t === 'meta' && (/^og:image:/.test(a.property ?? '') || a.content === HOME_OG_IMAGE.url))
+  assert.deepEqual(results.filter(extra).map((r) => r.b.url), ['/'])
+  const buf = fs.readFileSync(path.join(here, '../../public', new URL(HOME_OG_IMAGE.url).pathname))
+  let i = 2
+  while (!(buf[i + 1] >= 0xc0 && buf[i + 1] <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(buf[i + 1]))) i += 2 + buf.readUInt16BE(i + 2)
+  assert.deepEqual([buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)], [HOME_OG_IMAGE.width, HOME_OG_IMAGE.height])
+})
+
 const MERGED_TAG_PAGES = new Set(['/tags/sass/', '/tags/bootstrap/', '/tags/vue/'])
 
 /** 差異是不是 README 列的預期差異；是就回傳原因 */
@@ -270,6 +285,7 @@ function expectedReason(field, r) {
   if ((field === 'title' || field === 'ogTitle') && b.url === '/' && base === SITE_TITLE_LEGACY && ours === HOME_TITLE) return 'P3 首頁 title 改名'
   if (field === 'ogSiteName' && base === SITE_TITLE_LEGACY && ours === SITE_NAME) return 'P3 og:site_name 改名'
   // 首頁與 /page/N/ 的 description 換掉 Hexo 的「前端，沒有極限」（站長 2026-11-17）；og:description 照舊不輸出
+  if (field === 'ogImage' && b.url === '/' && !base && ours === HOME_OG_IMAGE.url) return '首頁加分享圖（2026-12-25）'
   if (field === 'description' && (b.type === 'home' || b.type === 'home-page') && base === '前端，沒有極限' && ours === HOME_DESCRIPTION) return '首頁 description 改寫（2026-11-17）'
   // 改過 description 的舊文：新的那一句寫死在 DESCRIPTION_EXPECTED，其他文章仍要跟基準逐字相同
   if (field === 'description' || field === 'ogDescription') {

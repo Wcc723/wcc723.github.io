@@ -45,6 +45,14 @@ export const HOME_DESCRIPTION = '提供免費、不用登入的線上小工具�
 export const HOME_TITLE = `${SITE_NAME}｜卡斯伯的前端筆記與線上小工具`
 export const DEMO_CSS_BASE = 'https://img.casper.tw/demoFile/css/'
 
+/**
+ * 繁中首頁 / 的分享圖（2026-12-25 起，之前沒有）。圖上有中文字，不能拿給外語首頁用。換圖用新檔名、舊檔留著；
+ * 底圖和疊字程式在 workspace docs/design/2026-12-25-share-images/
+ */
+export const HOME_OG_IMAGE = {
+  url: `${SITE_URL}/img/og/home-zh-tw-1225.jpg`, width: 1200, height: 630,
+  alt: '灰藍色小幽靈揮手打招呼，另一手拿著黃色扳手，面前有筆電、書和馬克杯',
+}
 /** 外語首頁的分享圖：跟範本同一張（主站首頁規格 D.2）；換 1200 × 630 分享圖是範本已列的待辦 */
 export const SITE_HOME_OG_IMAGE = { url: 'https://img.casper.tw/brand/ghost/s-hero.webp', width: 960, height: 894 }
 /** P3 在 / 加的 WebSite 的 @id；外語首頁的 WebPage 用 isPartOf 指它（D.4） */
@@ -294,7 +302,7 @@ export function pageSeo({ type, url, fm = {}, inferredTitle = '', content = '' }
   const canonical = notFound ? '' : toAbsolute(url)
 
   // og:image
-  let ogImage = ''
+  let ogImage = type === 'home' ? HOME_OG_IMAGE.url : ''
   if (type === 'post' || type === 'about') {
     const photos = asArray(fm.photos ?? fm.photo).filter(Boolean).map(String)
     const thumbnail = fm.thumbnail ? String(fm.thumbnail) : ''
@@ -470,6 +478,11 @@ export function pageHead(seo) {
   if (seo.ogUrl) meta('property', 'og:url', seo.ogUrl)
   if (seo.ogDescription) meta('property', 'og:description', seo.ogDescription)
   if (seo.ogImage) meta('property', 'og:image', seo.ogImage)
+  if (seo.type === 'home') {
+    meta('property', 'og:image:width', String(HOME_OG_IMAGE.width))
+    meta('property', 'og:image:height', String(HOME_OG_IMAGE.height))
+    meta('property', 'og:image:alt', HOME_OG_IMAGE.alt)
+  }
   if (seo.publishedTime) meta('property', 'article:published_time', seo.publishedTime)
   if (seo.modifiedTime) meta('property', 'article:modified_time', seo.modifiedTime)
   // Hexo 的 article:tag 一律依名稱的字碼順序（基準 364 篇都是），跟 keywords 的順序不同
