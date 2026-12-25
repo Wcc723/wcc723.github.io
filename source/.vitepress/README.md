@@ -40,6 +40,19 @@ config.mts
 
 chunk 載入失敗（部署後還開著舊頁、離線）：瀏覽器端的 loader 包了一層，失敗時只在 console 留一行「[demo] … 載入失敗」的 warning，元件停在等待，那一段維持 SSR 的靜態 HTML，不會被清掉，也沒有未處理的 Promise rejection（Vue 的 hydration 不會 catch loader 的錯誤）。SSR 不包，建置時載入失敗會直接失敗。`Embed.vue` 的外部 script 載入失敗也只留 warning，同一則訊息一頁只印一次（`warnOnce`）。
 
+### 已經在畫面上的內容不准被清掉（`lib/keep-content.mjs`）
+
+每一頁都是預先產生的完整 HTML，程式只是來接手。建置時改兩個套件的原始碼（做法同 `lib/keep-scroll.mjs`：原文要剛好出現一次，找不到就讓建置失敗，換版一定會發現）：
+
+- VitePress 的 `router.js`：這一頁的程式檔載不到、重試也失敗時，原本會把整頁換成「這頁找不到」。改成不接手，畫面照原樣，console 留一行 `[blog]` 的 warning。
+- Vue 的 `runtime-core`（只動接手那一段）：自動廣告常常比程式早一步插進文章，原本每插一個，文章最後就少一個區塊。改成廣告直接跳過；認不得的東西（多包一層、多出來的空白或註解、擴充功能插的）往後找該接的那一個，跳過的留著不刪。節點本身就對得上時一律照 Vue 原本的走，所以沒有人插東西時跟原本一樣。只管接手那一刻，之後 Vue 自己搬動或拿掉一段內容時，裡面的廣告會跟著走（這個站都是整頁載入，沒有這樣用）。
+
+自己的內容不要用 `google-auto-placed`、`adsbygoogle` 這兩個類別，接手時會被當成廣告跳過（audit 的 ads 會擋）。
+
+不改廣告在哪些頁載、什麼時候載（workspace `docs/architecture/ads.md`）。要退回：`config.mts` 拿掉 `keepContent()`。測試：`lib/keep-content.test.mjs` 真的跑 Vue 的接手（含隨機頁面，`SEED=`、`ROUNDS=` 可以加量），`scripts/e2e/keep-content.e2e.mjs` 用真的瀏覽器跑。
+
+限制：兩個晚載的元件緊鄰、外框標籤和類別又一樣，前面剛好有認不得的東西，會接錯。現在沒有這種排法，之後要這樣排就給它們不同的類別。
+
 ## 共用
 
 - `theme/shared/`：從 workspace 的 `shared/tokens/`、`shared/shell/` 複製過來，不手改（`shell/site.mjs` 的 SITE_TITLE_LEGACY、ADS_MODE、shouldLoadAds、stripAdsLoader；`tokens/tokens.css` 的 v4 token）。`lib/` 也從這裡 import。

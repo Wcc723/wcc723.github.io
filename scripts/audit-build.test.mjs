@@ -364,6 +364,8 @@ test('廣告：不該載入的頁有 loader、loader 兩次、少了 meta、ins.
   assertFails(await audit(edit(POST, (h) => h.replace('</head>', `${loader}\n</head>`))), ['ads'], /loader 出現 2 次/)
   assertFails(await audit(edit(POST, (h) => h.replace(/<meta name="google-adsense-account"[^>]*>/, ''))), ['ads'], /少了 google-adsense-account meta/)
   assertFails(await audit(edit(POST, (h) => h.replace('<footer', '<ins class="adsbygoogle" data-ad-client="x"></ins><footer'))), ['ads'], /ins class="adsbygoogle"/)
+  assertFails(await audit(edit(POST, (h) => h.replace('<footer', '<div class="box google-auto-placed">正文</div><footer'))), ['ads'], /用了廣告的類別/)
+  assertFails(await audit(edit(POST, (h) => h.replace('<footer', "<div class='adsbygoogle'>正文</div><footer"))), ['ads'], /用了廣告的類別/)
   assertFails(await audit(edit('assets/chunks/theme.Dx9.js', (x) => x + 'h("ins",{class:"adsbygoogle"})')), ['ads'], /theme.Dx9.js 裡有 ins.adsbygoogle/)
   // hexschool-traning 一定要是 ads: false：front matter 被拿掉時，就算 loader 跟著出現也要擋下
   const noFlag = await audit(edit('about/hexschool-traning.html', (h) => h.replace('</head>', `${loader}\n</head>`)), { adsFalseUrls: new Set() })
@@ -424,9 +426,9 @@ test('文章側欄：少了側欄、放了廣告或「廣告版位」、相關�
   const OTHER = '/life/2015/01/08/2014-year-report/'
   const aside = (h) => regionsOf(h, 'aside', 'post-aside')[0].html
   assertFails(await audit(edit(POST, (h) => h.replace(aside(h), ''))), ['sidebar'], /css-selector\/ 沒有側欄/)
-  // <ins class="adsbygoogle"> 兩邊都擋（廣告檢查看全頁，側欄檢查看側欄）；不是 ins 的 adsbygoogle 與佔位框只有側欄檢查擋
+  // <ins class="adsbygoogle"> 兩邊都擋（廣告檢查看全頁，側欄檢查看側欄）；佔位框只有側欄檢查擋
   assertFails(await audit(edit(POST, (h) => h.replace('</aside>', '<ins class="adsbygoogle" data-ad-slot="1"></ins></aside>'))), ['sidebar', 'ads'], /adsbygoogle/)
-  assertFails(await audit(edit(POST, (h) => h.replace('</aside>', '<div class="adsbygoogle"></div></aside>'))), ['sidebar'], /側欄有 adsbygoogle/)
+  assertFails(await audit(edit(POST, (h) => h.replace('</aside>', '<div class="adsbygoogle"></div></aside>'))), ['sidebar', 'ads'], /adsbygoogle/)
   assertFails(await audit(edit(POST, (h) => h.replace('</aside>', '<section><h2>贊助</h2><div class="ad">廣告版位<br>Google AdSense</div></section></aside>'))), ['sidebar'], /「廣告版位」佔位框/)
   assertFails(await audit(edit(POST, (h) => h.replace(`href="${OTHER}"`, 'href="/life/2015/01/09/gone/"'))), ['sidebar'], /連到不存在的網址 \/life\/2015\/01\/09\/gone\//)
   const many = Array.from({ length: SIDEBAR_RELATED_MAX + 1 }, () => `<li><a href="${OTHER}">x</a></li>`).join('')

@@ -1355,6 +1355,8 @@ export function checkAds(ctx) {
     const meta = findTags(headOf(d.html), 'meta').some((m) => m.name === 'google-adsense-account' && m.content === ADSENSE_CLIENT)
     if (!meta) fail(c, `${d.url} 少了 google-adsense-account meta`)
     if (findTags(d.html, 'ins').some((t) => hasClass(t, 'adsbygoogle'))) fail(c, `${d.url} 有 <ins class="adsbygoogle">（只用 Auto ads，不放手動版位）`)
+    // 接手時看到這兩個類別就當成廣告跳過（lib/keep-content.mjs 的 AD），自己的內容不能用
+    if (findTags(d.html.replace(/<script\b[\s\S]*?<\/script>/gi, ''), '[a-z][\\w-]*').some((t) => hasClass(t, 'google-auto-placed') || hasClass(t, 'adsbygoogle'))) fail(c, `${d.url} 有元素用了廣告的類別 google-auto-placed 或 adsbygoogle，接手時會被跳過`)
   }
   for (const r of ADS_FALSE_REQUIRED) {
     const d = ctx.pages.get(encodeURI(r.url))
