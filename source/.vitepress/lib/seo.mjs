@@ -53,8 +53,8 @@ export const HOME_OG_IMAGE = {
   url: `${SITE_URL}/img/og/home-zh-tw-tech-1225.jpg`, width: 1200, height: 630,
   alt: '藍底白字「卡斯伯工具 前端開發筆記」，右邊是一段 CSS flex 程式碼和四篇文章標題',
 }
-/** 外語首頁的分享圖：跟範本同一張（主站首頁規格 D.2）；換 1200 × 630 分享圖是範本已列的待辦 */
-export const SITE_HOME_OG_IMAGE = { url: 'https://img.casper.tw/brand/ghost/s-hero.webp', width: 960, height: 894 }
+/** 外語首頁的分享圖，每個語系一張（圖上有當地文字）；跟繁中首頁同一種樣子，原始檔也在那裡。alt 在 i18n/home/<語系>.json 的 meta.ogImageAlt */
+export const siteHomeOgImage = (code) => ({ url: `${SITE_URL}/img/og/home-${code}-tech-1225.jpg`, width: 1200, height: 630 })
 /** P3 在 / 加的 WebSite 的 @id；外語首頁的 WebPage 用 isPartOf 指它（D.4） */
 export const WEBSITE_ID = `${SITE_URL}/#website`
 /** 沒有傳 plan 時：沒有任何外語首頁（P1、P2 的狀態） */
@@ -542,9 +542,10 @@ export function siteHomeHead({ code, canonical, title, home, codes, preview = fa
   meta('property', 'og:description', home.meta.description)
   meta('property', 'og:site_name', siteName(code))
   head.push(...ogLocale)
-  meta('property', 'og:image', SITE_HOME_OG_IMAGE.url)
-  meta('property', 'og:image:width', String(SITE_HOME_OG_IMAGE.width))
-  meta('property', 'og:image:height', String(SITE_HOME_OG_IMAGE.height))
+  const image = siteHomeOgImage(code)
+  meta('property', 'og:image', image.url)
+  meta('property', 'og:image:width', String(image.width))
+  meta('property', 'og:image:height', String(image.height))
   meta('property', 'og:image:alt', home.meta.ogImageAlt)
   const jsonLd = jsonLdFor({ type: 'site-home', fm: { site: { locale: code } }, canonical, displayTitle: title, description: home.meta.description })
   head.push(['script', { type: 'application/ld+json' }, jsonLdString(jsonLd)])

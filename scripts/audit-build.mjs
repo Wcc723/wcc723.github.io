@@ -39,7 +39,7 @@ import {
   HOLD_ROBOTS, SITE_HOME_CODES, SITE_INDEX, buildSiteHomePlan, formatHomeCopy, homesOutOfSitemap, languageTargets, readHomeMessages, siteHomeTitle,
 } from '../source/.vitepress/lib/site-home.mjs'
 import { UNLISTED_SITEMAPS } from '../source/.vitepress/lib/feeds.mjs'
-import { HOME_DESCRIPTION, HOME_OG_IMAGE, HOME_TITLE, PERSON_ID, SITE_HOME_OG_IMAGE, WEBSITE_ID } from '../source/.vitepress/lib/seo.mjs'
+import { HOME_DESCRIPTION, HOME_OG_IMAGE, HOME_TITLE, PERSON_ID, WEBSITE_ID, siteHomeOgImage } from '../source/.vitepress/lib/seo.mjs'
 import { LOCALES, getLocale, sortLocaleCodes } from '../source/.vitepress/theme/shared/shell/i18n/locales.mjs'
 import { ZH_CATCHALL, siteHomeAlternates, siteHomeUrl } from '../source/.vitepress/theme/shared/shell/i18n/urls.mjs'
 import { siteName } from '../source/.vitepress/theme/shared/shell/i18n/seo.mjs'
@@ -104,10 +104,10 @@ export const NEW_URLS = [
   { test: (u) => u === '/img/og/home-zh-tw-1225.jpg', reason: '2026-12-25 當天用過的首頁分享圖。站長說部落格不用小幽靈，換成 HOME_OG_IMAGE 那張；已經上線的檔不刪，現在沒有頁面指到它' },
 ]
 
-/** 外語首頁的網址規則：plan.published 的每個 /<code>/（主站首頁規格 J.1 的 checkUrls）；P1 是空陣列，什麼都不放行 */
+/** 外語首頁的網址規則：plan.published 的每個 /<code>/ 和它的分享圖（主站首頁規格 J.1 的 checkUrls）；P1 是空陣列，什麼都不放行 */
 export function siteHomeUrlRule(published = []) {
-  const urls = new Set(published.map((c) => `/${c}/`))
-  return { test: (u) => urls.has(u), reason: '外語首頁 /<code>/：site.config.mjs 的 home.locales（主站首頁規格 B.1）' }
+  const urls = new Set(published.flatMap((c) => [`/${c}/`, new URL(siteHomeOgImage(c).url).pathname]))
+  return { test: (u) => urls.has(u), reason: '外語首頁 /<code>/ 與它的分享圖：site.config.mjs 的 home.locales（主站首頁規格 B.1）' }
 }
 
 /** 列表每頁的卡片數（Hexo 的 per_page，VitePress 版照舊） */
@@ -1861,9 +1861,9 @@ export function expectedSiteHomeHead(code, { plan, readHome }) {
     `og:site_name=${siteName(code)}`,
     `og:locale=${getLocale(code).ogLocale}`,
     ...others.map((x) => `og:locale:alternate=${getLocale(x).ogLocale}`),
-    `og:image=${SITE_HOME_OG_IMAGE.url}`,
-    `og:image:width=${SITE_HOME_OG_IMAGE.width}`,
-    `og:image:height=${SITE_HOME_OG_IMAGE.height}`,
+    `og:image=${siteHomeOgImage(code).url}`,
+    `og:image:width=${siteHomeOgImage(code).width}`,
+    `og:image:height=${siteHomeOgImage(code).height}`,
     `og:image:alt=${copy.meta.ogImageAlt}`,
     'jsonld=WebPage',
   ]
