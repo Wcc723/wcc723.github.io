@@ -373,6 +373,16 @@ export const TEMPLATE_ALLOW = [
   { url: '/development/2022/01/10/install-nvm/', token: '{{', reason: '計畫「內文裡的 {{ version }}」：Hexo 把 4 行佔位字吃掉，遷移時包 <span v-pre> 讓它重新顯示（scripts/migrate-hexo.mjs 的 PATCHES）' },
 ]
 
+/**
+ * 舊文裡還用 http 的圖，只放過這幾張（整條網址要一樣）：{ url, src, reason }。瀏覽器會自己改用 https 去抓，抓不到就是破圖。
+ * 要換掉還是拿掉由站長決定，處理完就把那一行刪掉。2026-12-25 列的，不要再往這裡加新的
+ */
+export const EMBED_ALLOW = [
+  { url: '/d3/2014/06/24/d3-js-intro/', src: 'http://im1.book.com.tw/image/getImage?i=http://www.books.com.tw/img/001/062/12/0010621239.jpg&w=348&h=348', reason: '博客來的書封' },
+  { url: '/d3js/2014/10/06/Ironman-30-days-07/', src: 'http://fireapp.kkbox.com/images/logo.png?1377757375', reason: 'Fire.app 的標誌' },
+  { url: '/css/2016/06/08/css-margin-collapsing/', src: 'http://i.imgur.com/Q3cUg29.gif', reason: 'Imgur 的動圖' },
+]
+
 /** 計畫「標題錨點 id」的 23 個固定案例：16 個含 smartypants 字元（9 篇）、7 個含跳脫字元留下的片段（6 篇），從基準 pages.json 查出 */
 export const FIXED_ANCHORS = [
   ['/css/2016/01/24/css-3d/', '2016年的冬天…'],
@@ -1610,10 +1620,12 @@ export function checkCategories(ctx) {
   return c
 }
 
-/** 模板殘留與 iframe：<pre>、<code> 以外沒有 {% 和 {{，沒有 {% raw %}，--lts 沒被轉成破折號，iframe 沒有 http:// 與 // */
+/** 模板殘留與 iframe：<pre>、<code> 以外沒有 {% 和 {{，沒有 {% raw %}，--lts 沒被轉成破折號；
+ * 嵌進來的框、圖、影音沒有 http:// 的，也沒有指到 wcc723.github.io 的（它會轉到 http://www.casper.tw，瀏覽器不讓 https 的頁面載入，框就是空白；2026-12-25 有 7 個） */
 export function checkTemplates(ctx) {
-  const c = newCheck('templates', '模板殘留與 iframe 網址')
+  const c = newCheck('templates', '模板殘留與框、圖、影音的網址')
   const allow = TEMPLATE_ALLOW.map((a) => ({ ...a, url: encodeURI(a.url) }))
+  const embedAllow = EMBED_ALLOW.map((a) => ({ ...a, url: encodeURI(a.url) }))
   const used = new Set()
   let iframes = 0
   for (const d of ctx.pages.values()) {
@@ -1629,15 +1641,22 @@ export function checkTemplates(ctx) {
     const text = textOf(body)
     if (/\{%-?\s*(?:end)?raw\s*-?%\}/.test(text)) fail(c, `${d.url} 有沒處理掉的 {% raw %} 或 {% endraw %}`)
     if (/[\u2013\u2014]lts\b/.test(text)) fail(c, `${d.url} 的 --lts 被轉成破折號`)
-    for (const f of findTags(body, 'iframe')) {
-      iframes++
-      const src = (f.src ?? '').trim()
-      if (/^http:\/\//i.test(src) || src.startsWith('//')) fail(c, `${d.url} 的 iframe src 不是 https：${src}`)
+    for (const name of ['iframe', 'img', 'video', 'audio', 'source', 'track', 'embed', 'object']) {
+      for (const f of findTags(body, name)) {
+        if (name === 'iframe') iframes++
+        const srcs = [f.src, f.poster, f.data, ...(f.srcset ?? '').split(/,\s+/).map((x) => x.trim().split(/\s+/)[0])].map((x) => (x ?? '').trim()).filter(Boolean)
+        for (const src of srcs) {
+          const rule = embedAllow.find((a) => a.url === d.url && a.src === src)
+          if (rule) { used.add(rule); ctx.expect('templates', `${d.url} 的 http 圖 ${src}`, rule.reason); continue }
+          if (/^http:/i.test(src) || (name === 'iframe' && src.startsWith('//'))) fail(c, `${d.url} 的 ${name} src 不是 https：${src}`)
+          else if (/^(?:https:)?\/\/wcc723\.github\.io(?:[/:?#]|$)/i.test(src)) fail(c, `${d.url} 的 ${name} 指到 wcc723.github.io，會轉到 http 而變成空白，主機換成 www.casper.tw：${src}`)
+        }
+      }
     }
   }
   const nvm = ctx.pages.get('/development/2022/01/10/install-nvm/')
   if (nvm && !fingerprintText(builtArticleOf(nvm.html)).includes('nvminstall{{version}}')) fail(c, 'install-nvm 沒有出現「nvm install {{ version }}」（計畫：佔位字要重新顯示）')
-  for (const a of allow) if (!used.has(a)) c.notes.push(`白名單沒用到：${a.url} ${a.token}`)
+  for (const a of [...allow, ...embedAllow]) if (!used.has(a)) c.notes.push(`白名單沒用到：${a.url} ${a.token ?? a.src}`)
   c.summary = `${ctx.pages.size} 頁，iframe ${iframes} 個`
   return c
 }

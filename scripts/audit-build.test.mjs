@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 import {
   checkImages,
   runAudit, formatReport, legacyUrlFix, expectedSitemap, expectedContentEntry, canonicalJson, atomEntries,
-  rootHasVpRaw, caseCollisions, callsHexo, loadBaseline, latestBaselineDir, NEW_URLS, INDEXNOW_KEY_URL, FIXED_ANCHORS, TEXT_EXPECTED, DESCRIPTION_EXPECTED, TEMPLATE_ALLOW,
+  rootHasVpRaw, caseCollisions, callsHexo, loadBaseline, latestBaselineDir, NEW_URLS, INDEXNOW_KEY_URL, FIXED_ANCHORS, TEXT_EXPECTED, DESCRIPTION_EXPECTED, TEMPLATE_ALLOW, EMBED_ALLOW,
   DEMO_CSS_EXPECTED, PROFILE_EXPECTED, PROFILE_LABEL, PROFILE_SEQUENCE_LABEL, THEME_CHUNK_MAX, SIDEBAR_RELATED_MAX, regionsOf, prefetchLinksOf, metaChunkOf,
   CHECKS, CATEGORIES_FILE, siteHomeUrlRule, gaConfigsOf, unpublishedCopyProbes, mainTextWithoutForeign, expectedSiteHomeHead,
   toolsRegionProblems, previewLinkScriptsIn, PREVIEW_LINKS_TOKEN, ROBOTS_P3_LINE, expectedAtom, listFamilyOf,
@@ -470,6 +470,35 @@ test('模板殘留：{% raw %}、<code> 以外的 {{、http 的 iframe、--lts �
   assertFails(await audit(edit(POST, (h) => h.replace('</footer>', '<iframe src="//codepen.io/x"></iframe></footer>'))), ['templates'], /iframe src 不是 https：\/\/codepen.io\/x/)
   assertFails(await audit(edit('development/2022/01/10/install-nvm/index.html', (h) => h.replace('--lts', '–lts'))), ['templates'], /--lts 被轉成破折號/)
   assertFails(await audit(edit('development/2022/01/10/install-nvm/index.html', (h) => h.replaceAll('{{ version }}', ''))), ['templates'], /nvm install \{\{ version \}\}/)
+})
+
+test('框、圖、影音：http 的、指到 wcc723.github.io 的都擋；放過的舊圖換了頁或多一個字就不算', async () => {
+  const add = (html) => audit(edit(POST, (h) => h.replace('</footer>', `${html}</footer>`)))
+  for (const [html, why] of [
+    ['<iframe src="https://wcc723.github.io/ashareaday/"></iframe>', /的 iframe 指到 wcc723\.github\.io.*www\.casper\.tw：https:\/\/wcc723\.github\.io\/ashareaday\//],
+    ['<iframe loading="lazy" src="HTTPS://WCC723.GitHub.io"></iframe>', /的 iframe 指到/],
+    ['<iframe src="http://www.casper.tw/ashareaday/"></iframe>', /iframe src 不是 https/],
+    ['<img src="https://wcc723.github.io/a.png" alt="">', /的 img 指到/],
+    ['<img src="//wcc723.github.io/a.png" alt="">', /的 img 指到/],
+    ['<img src="http://i.imgur.com/x.gif" alt="">', /img src 不是 https/],
+    [`<img src="${EMBED_ALLOW[2].src}" alt="">`, /img src 不是 https/], // 這張只在 css-margin-collapsing 放過
+    ['<img src="/a.png" srcset="/a.png 1x, http://a.tw/b.png 2x" alt="">', /img src 不是 https：http:\/\/a\.tw\/b\.png/],
+    ['<video poster="http://a.tw/a.jpg"></video>', /video src 不是 https/],
+    ['<video><source src="https://wcc723.github.io/a.mp4"></video>', /的 source 指到/],
+    ['<object data="http://a.tw/a.svg"></object>', /object src 不是 https/],
+  ]) assertFails(await add(html), ['templates'], why)
+  // 這些都可以：改好的框、連結、程式碼裡的範例、名字像的別的主機
+  const fine = await add('<iframe src="https://www.casper.tw/ashareaday/"></iframe><a href="http://wcc723.github.io/ashareaday/">連結</a><pre><code>&lt;iframe src="https://wcc723.github.io/"&gt;</code></pre><img src="https://img.casper.tw/wcc723.github.io/a.png" alt="">')
+  assert.deepEqual(check(fine, 'templates').failures.filter((f) => /https|github/.test(f)), [])
+})
+
+test('文章原始檔：框和圖都不指到 wcc723.github.io，http 的只剩放過的那幾張', () => {
+  const dir = new URL('../source/_posts/', import.meta.url), bad = []
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.md'))) {
+    const body = fs.readFileSync(new URL(file, dir), 'utf8').replace(/^```[\s\S]*?\n```[ \t]*$/gm, '')
+    for (const [, a, b] of body.matchAll(/<(?:iframe|img|video|audio|source|embed|object)\b[^>]*?\s(?:src|data|poster)=["']([^"']+)|!\[[^\]]*\]\(([^)\s]+)/gi)) if (/^http:|^(?:https:)?\/\/wcc723\.github\.io/i.test(a ?? b)) bad.push((a ?? b).replaceAll('&amp;', '&'))
+  }
+  assert.deepEqual(bad.sort(), EMBED_ALLOW.map((x) => x.src).sort())
 })
 
 test('主題 chunk：超過上限、裡面有文章摘要（含 \\u 跳脫的寫法）', async () => {
