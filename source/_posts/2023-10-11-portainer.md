@@ -26,7 +26,7 @@ updated: 2026-12-24
 
 ## 在 Ubuntu 上安裝 Portainer 環境
 
-在安裝 Portainer 前，請確保已經有先安裝 Docker 環境，如果還沒安裝可以先參考 [本篇文章：在 Ubuntu 上加入 Docker 環境並部署 Node.js 專案](https://www.casper.tw/development/2023/10/07/docker-container/)，Portainer 是一個開源的容器管理工具，可以讓您輕鬆管理 Docker 或 Kubernetes，不過本系列文章只會聚焦在 Docker 上。
+在安裝 Portainer 前，請確保已經有先安裝 Docker 環境，如果還沒安裝可以先參考 [本篇文章：在 Ubuntu 上加入 Docker 環境並部署 Node.js 專案](https://www.casper.tw/development/2023/10/08/ubuntu-docker/)，Portainer 是一個開源的容器管理工具，可以讓您輕鬆管理 Docker 或 Kubernetes，不過本系列文章只會聚焦在 Docker 上。
 
 以下是在遠端 Ubuntu 伺服器上安裝 Portainer 的步驟：
 
