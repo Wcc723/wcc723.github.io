@@ -33,7 +33,7 @@ Google 的 Web Fundamentals 有完整一篇文章說明該如何實踐這個概�
 
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F201810%2F65E8C8C9-C4B6-446F-9AAF-2915F46C5E25.png?alt=media&token=411f818a-69e2-4194-b361-af4e588579d2)
 
-接下來透過開發者工具，點選該文字 -> 右鍵 -> 檢查 可以看到如下的介面，然後再點選色彩就能看到以下資訊。（如果不知道如何使用開發者工具，可以參考我們的免費課程：https://www.udemy.com/chrome-devtools/）
+接下來透過開發者工具，點選該文字 -> 右鍵 -> 檢查 可以看到如下的介面，然後再點選色彩就能看到以下資訊。（如果不知道如何使用開發者工具，可以參考我們的免費課程：<https://www.udemy.com/chrome-devtools/>）
 
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F201810%2F%E8%B2%BC%E4%B8%8A%E7%9A%84%E5%BD%B1%E5%83%8F_2018_10_8_%E4%B8%8B%E5%8D%883_04.png?alt=media&token=c50fa8b0-1a52-475f-8aeb-e965f51b6113)
 
