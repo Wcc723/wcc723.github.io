@@ -3,15 +3,15 @@
 //
 // 字型：中文用讀者電腦上的字（Noto Sans TC、蘋方、微軟正黑體），Nunito 和 JetBrains Mono 的拉丁子集自架在
 // theme/fonts/，由主題 CSS 的 @font-face 載入（font-display: swap），所以這裡沒有任何外部字型 CSS。
-import { SITE_ICONS, SITE_TITLE_LEGACY } from './shared/shell/site.mjs'
+import { SITE_ICONS, SITE_NAME } from './shared/shell/site.mjs'
 
 // 404 頁：VitePress 內建的 notFoundPageData 是 title「404」、description「Not Found」，換成頁面上的中文。
 // lib/seo.mjs 的 transformHtml 改 404.html 的 SSR 輸出；瀏覽器端 VitePress 會再用內建值改一次 head，
 // 由 pages/NotFound.vue 在掛載後改回來。H1 與說明文字也用這兩個常數，畫面和 head 一致。
 export const NOT_FOUND_HEADING = '這頁找不到'
 export const NOT_FOUND_DESCRIPTION = '網址可能打錯了，或是這頁搬家了。'
-/** 跟其他頁同一個格式：「頁名 | 站名」 */
-export const NOT_FOUND_TITLE = `${NOT_FOUND_HEADING} | ${SITE_TITLE_LEGACY}`
+/** 「頁名 | 站名」，用現在的站名。文章與列表頁的尾巴還是舊站名（SITE_TITLE_LEGACY），這頁不收錄，不用跟著等 */
+export const NOT_FOUND_TITLE = `${NOT_FOUND_HEADING} | ${SITE_NAME}`
 
 /** localStorage 的 key，跟 Hexo 版相同，讀者原本的設定不會掉；部落格和工具同源，設定共用 */
 export const THEME_STORAGE_KEY = 'casper-theme'

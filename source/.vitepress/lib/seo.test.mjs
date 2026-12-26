@@ -621,7 +621,8 @@ test('404：noindex、沒有 JSON-LD、拿掉 loader；沒有 404.md 時 transfo
   assert.equal(html.adsLoaders, 0)
   // title 與 description 換成中文，不留 VitePress 內建的「404 | 站名」「Not Found」
   assert.equal(html.title, NOT_FOUND_TITLE)
-  assert.equal(html.title, `這頁找不到 | ${SITE}`)
+  // 站名用現在的，不是文章標題尾巴的舊站名（SITE）
+  assert.equal(html.title, `這頁找不到 | ${SITE_NAME}`)
   assert.equal(html.description, NOT_FOUND_DESCRIPTION)
   assert.deepEqual(html.dupes, [])
 })
