@@ -149,7 +149,9 @@ test('基準：364 篇的卡片摘要、閱讀時間、封面跟 Hexo 列表頁�
   }
   // 內文改過的文章，閱讀時間跟著變；摘要與封面仍要相同
   // install-nvm 2026-12-23 改寫 Windows 步驟（nvm-windows 2.x）；其餘是 2026-12-24 內容更正（加更新註記，凍結值改成重算）
+  // grid-system-2 2026-12-27 把圖搬到自己的圖床：封面是同一張圖，只有網址不同
   assert.deepEqual(diffs.sort(), [
+    '/design/2018/10/19/grid-system-2/ cover：https://img.casper.tw/posts/2018-10-19-grid-system-2/20083608QETNQb7KdU.png ≠ https://ithelp.ithome.com.tw/upload/images/20181019/20083608QETNQb7KdU.png',
     '/development/2020/10/16/async-await/ readingTime：9 ≠ 10',
     '/development/2022/01/10/install-nvm/ readingTime：8 ≠ 5',
     '/development/2023/10/11/portainer/ readingTime：4 ≠ 3',
