@@ -177,8 +177,15 @@ export const FROZEN_EDITS = { 'robots.txt': (buf) => Buffer.concat([buf, Buffer.
 /**
  * 本文相似度低於 TEXT_MIN、但人工確認過的頁：{ url, min, reason }。min 是這一頁仍要達到的下限，避免整頁壞掉也被放過。
  * 新增一條前，先看 audit 報告裡那一頁的 firstDiff，確認差異是刻意的。
+ * 整頁換稿的頁沒有下限可以比，min 寫 0，改用 keep 列新稿裡一定要在的句子，少一句就失敗。
  */
 export const TEXT_EXPECTED = [
+  {
+    url: '/about/',
+    min: 0,
+    keep: ['嗨，我是卡斯伯，六角學院的共同創辦人。', '這些素材有用 AI 工具做，做法寫在各站的說明頁。', '我的程式碼和開源專案放在 GitHub。'],
+    reason: '站長 2026-12-26 看過新稿同意（計畫 d-usw5wj97qm）：2019 年的五行清單整頁換掉，改寫成現在做的事，字照站長看過的稿',
+  },
   {
     url: '/development/2019/12/01/vscode-chinese/',
     min: 0.96,
@@ -305,6 +312,11 @@ export const PROFILE_SEQUENCE_LABEL = {
  */
 export const DESCRIPTION_EXPECTED = [
   {
+    url: '/about/',
+    description: '嗨，我是卡斯伯，六角學院的共同創辦人。我從 2013 年開始在這裡寫前端筆記，一直寫到現在。這裡也放了我做的免費小工具：抽獎大師、花體字、工具箱、全螢幕純色畫面。',
+    reason: '站長 2026-12-26 看過新稿同意（計畫 d-usw5wj97qm）：凍結的描述截自舊的清單，還寫著已經拿掉的專長，換成新稿裡的三句原句',
+  },
+  {
     url: '/development/2021/04/11/vscode-eslint-prettier/',
     description: 'Prettier 可以透過一個按鍵將雜亂的程式碼排列整齊，但預設的格式不一定符合專案的 ESLint 規範。本篇介紹如何在 VSCode 安裝 Prettier ESLint 並載入專案的 ESLint 設定檔，讓一鍵排版也能符合團隊風格。',
     reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：凍結的描述截自舊的第一段，還寫 Prettier 是 VSCode 的預設工具，內文已改，描述跟著補寫一句',
@@ -330,6 +342,7 @@ export const expectedTitle = (url, old) => TITLE_EXPECTED.find((e) => e.url === 
 
 /** 內容輪廓的預期差異：{ url, field, reason }，field 是 PROFILE_LABEL 或 PROFILE_SEQUENCE_LABEL 的鍵。出現差異先查原因再加 */
 export const PROFILE_EXPECTED = [
+  { url: '/about/', field: 'lists', reason: '站長 2026-12-26 看過新稿同意（計畫 d-usw5wj97qm）：舊的五行清單改寫成段落' },
   { url: '/design/2018/10/18/grid-system/', field: 'emphasis', reason: 'Hexo 把公式裡的兩個乘號 * 當成斜體吃掉（「欄位寬度 * (欄數 - 1)」到「20 * 11」變成一段 <em>），新版照字面顯示乘號，公式才是對的' },
   { url: '/design/2018/10/18/grid-system/', field: 'marks', reason: '同上：新版多出來的 2 個 * 是公式的乘號' },
   { url: '/rails/2014/05/09/rails-go/', field: 'emphasis', reason: 'Hexo 把連結文字（一串網址）裡 back=開新_rails_應用程式 的 _rails_ 轉成斜體，網址顯示錯了；新版照字面顯示，跟 href 一致' },
@@ -899,6 +912,9 @@ export function checkAnchors(ctx) {
   return c
 }
 
+/** TEXT_EXPECTED 的 keep：這一頁一定要在、現在卻找不到的句子。now 是 comparableText 的結果 */
+export const lostSentences = (rule, now) => (rule?.keep ?? []).filter((x) => !now.includes(comparableText(x)))
+
 /** 本文指紋：文章與 about 頁的本文，正規化後相似度至少 TEXT_MIN */
 export function checkText(ctx) {
   const c = newCheck('text', '本文文字指紋')
@@ -914,13 +930,16 @@ export function checkText(ctx) {
     if (!d) continue
     if (!hasProse(d.html)) { fail(c, `${p.url} 找不到本文容器（class 含 prose 的元素）`); continue }
     const article = builtArticleOf(d.html)
-    if (sha256(fingerprintText(article)) === p.textSha256) { exact++; continue }
     const now = comparableText(article)
+    const rule = allow.get(p.url)
+    // 先看 keep：換過稿的頁整頁退回舊稿時，指紋會跟基準相同
+    const lost = lostSentences(rule, now)
+    if (lost.length) { fail(c, `${p.url} 少了一定要在的句子：${lost.map(show).join('、')}`); continue }
+    if (sha256(fingerprintText(article)) === p.textSha256) { exact++; continue }
     if (!now) { fail(c, `${p.url} 文章內文是空的`); continue }
     const baseHtml = ctx.baseHtml(p)
     if (!baseHtml) { fail(c, `${p.url} 指紋不同，但讀不到基準 HTML 算相似度：${ctx.git.error}`); continue }
     const before = comparableText(articleOf(baseHtml))
-    const rule = allow.get(p.url)
     const sim = similarity(before, now, { min: Math.min(TEXT_MIN, rule?.min ?? TEXT_MIN) })
     const ratio = sim.ratio
     results.push({ url: p.url, ratio, upper: sim.upper })

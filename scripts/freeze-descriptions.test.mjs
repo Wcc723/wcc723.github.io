@@ -39,5 +39,6 @@ test('legacy-descriptions.json 跟目前的 source/ 與基準一致（等同 --c
   assert.equal(fs.readFileSync(path.join(root, OUTPUT), 'utf8'), render(descriptions))
   // 文章與 about 頁：要嘛 front matter 有 description，要嘛在凍結清單裡
   for (const c of candidates) assert.ok(c.hasDescription || descriptions[c.url], c.url)
-  assert.ok(descriptions['/about/'] && descriptions['/about/hexschool-traning'])
+  // /about/ 2026-12-26 換新稿，自己寫了 description
+  assert.ok(!descriptions['/about/'] && descriptions['/about/hexschool-traning'])
 })

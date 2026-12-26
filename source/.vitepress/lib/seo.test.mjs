@@ -362,7 +362,7 @@ test('364 篇文章：title、description、canonical、og:url、og:title、og:t
   const fields = ['title', 'description', 'canonical', 'ogUrl', 'ogTitle', 'ogType', 'ogImage', 'ogDescription', 'publishedTime']
   for (const f of fields) {
     const same = postResults.filter((r) => r.got[f] === r.b[f]).length
-    const rewritten = f === 'description' || f === 'ogDescription' ? DESCRIPTION_EXPECTED.length : f === 'title' || f === 'ogTitle' ? TITLE_EXPECTED.length : 0
+    const rewritten = f === 'description' || f === 'ogDescription' ? DESCRIPTION_EXPECTED.filter((e) => e.url !== '/about/').length : f === 'title' || f === 'ogTitle' ? TITLE_EXPECTED.length : 0
     t.diagnostic(`文章 ${f}: ${same}/364${rewritten ? `，改寫 ${rewritten} 篇` : ''}`)
     assert.equal(same, 364 - rewritten, f)
   }
@@ -723,9 +723,9 @@ const homePage = (code) => ({ code, url: `https://www.casper.tw/${code}/`, previ
 const HOME_PLAN = { stage: 'live', published: ['en', 'ja'], pages: [homePage('en'), homePage('ja')], problems: [], warnings: [] }
 
 /** 外語首頁或 / 走一遍 pagedata、seo、renderPage */
-async function renderSiteHome(relativePath, plan = HOME_PLAN) {
+async function renderSiteHome(relativePath, plan = HOME_PLAN, frontmatter = {}) {
   const { pageDataFor } = await import('./pagedata.mjs')
-  const pageData = makePageData({ relativePath, frontmatter: {} })
+  const pageData = makePageData({ relativePath, frontmatter })
   pageDataFor(pageData, ctx, srcDir, { plan })
   seoPageData(pageData, ctx, { plan })
   return { pageData, html: renderPage(pageData, relativePath) }
@@ -805,7 +805,7 @@ test('繁中首頁 /：有外語首頁時才加叢集的 hreflang 與 og:locale:
   const p1 = await renderSiteHome('index.md', { stage: 'live', published: [], pages: [], problems: [], warnings: [] })
   assert.ok(!p1.html.includes('hreflang='))
   assert.ok(!p1.html.includes('og:locale:alternate'))
-  const about = await renderSiteHome('about/index.md')
+  const about = await renderSiteHome('about/index.md', HOME_PLAN, frontmatterOf('about/index.md'))
   assert.ok(!about.html.includes('hreflang='))
 })
 

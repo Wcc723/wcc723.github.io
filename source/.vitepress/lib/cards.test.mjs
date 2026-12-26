@@ -140,7 +140,7 @@ test('基準：364 篇的卡片摘要、閱讀時間、封面跟 Hexo 列表頁�
   const index = siteIndex(srcDir)
   assert.equal(base.size, 364)
   // 改過 description 的舊文，摘要跟著用新的那一句（寫死在 DESCRIPTION_EXPECTED）
-  for (const e of DESCRIPTION_EXPECTED) base.get(e.url).excerpt = cardExcerpt(e.description)
+  for (const e of DESCRIPTION_EXPECTED.filter((x) => x.url !== '/about/')) base.get(e.url).excerpt = cardExcerpt(e.description)
   const diffs = []
   for (const p of index.posts) {
     const b = base.get(p.url)

@@ -13,13 +13,13 @@ import { fileURLToPath } from 'node:url'
 import {
   checkImages,
   runAudit, formatReport, legacyUrlFix, expectedSitemap, expectedContentEntry, canonicalJson, atomEntries,
-  rootHasVpRaw, caseCollisions, callsHexo, loadBaseline, latestBaselineDir, NEW_URLS, INDEXNOW_KEY_URL, FIXED_ANCHORS, TEXT_EXPECTED, DESCRIPTION_EXPECTED, TEMPLATE_ALLOW, embedProblem, srcsetUrls,
+  rootHasVpRaw, caseCollisions, callsHexo, loadBaseline, latestBaselineDir, NEW_URLS, INDEXNOW_KEY_URL, FIXED_ANCHORS, TEXT_EXPECTED, lostSentences, DESCRIPTION_EXPECTED, TEMPLATE_ALLOW, embedProblem, srcsetUrls,
   DEMO_CSS_EXPECTED, PROFILE_EXPECTED, PROFILE_LABEL, PROFILE_SEQUENCE_LABEL, THEME_CHUNK_MAX, SIDEBAR_RELATED_MAX, regionsOf, prefetchLinksOf, metaChunkOf,
   CHECKS, CATEGORIES_FILE, siteHomeUrlRule, gaConfigsOf, unpublishedCopyProbes, mainTextWithoutForeign, expectedSiteHomeHead,
   toolsRegionProblems, previewLinkScriptsIn, PREVIEW_LINKS_TOKEN, ROBOTS_P3_LINE, expectedAtom, listFamilyOf,
 } from './audit-build.mjs'
 import { buildWorld, builtHtml, cardHtml, HOME_WEBSITE_LD, I1_INDEX, I1_PLAN, P1_PLAN, FEATURE_INDEX, WORLD_POSTS } from './fixtures/world.mjs'
-import { toolCardsIn, builtCards } from './lib/extract-page.mjs'
+import { toolCardsIn, builtCards, comparableText } from './lib/extract-page.mjs'
 import { readHomeMessages } from '../source/.vitepress/lib/site-home.mjs'
 import { previewLinkScript } from '../source/.vitepress/lib/preview-links.mjs'
 import { SITE_NAME, SITE_NAME_EN, SITE_NAME_LEGACY, SITE_TITLE_LEGACY, shouldLoadAds, countAdsLoaders } from '../source/.vitepress/theme/shared/shell/site.mjs'
@@ -616,6 +616,15 @@ test('atomEntries：真實基準 20 筆，id 與 link 是含尾斜線的完整�
   const e = atomEntries(REAL.atom)
   assert.equal(e.length, 20)
   assert.deepEqual(e[0], { id: 'https://www.casper.tw/development/2026/10/05/security-habits/', link: 'https://www.casper.tw/development/2026/10/05/security-habits/', published: '2026-10-04T16:00:00.000Z' })
+})
+
+test('整頁換稿的頁：keep 的句子少一句就找得出來，min 是 0 的一定要有 keep', () => {
+  const rule = TEXT_EXPECTED.find((e) => e.url === '/about/')
+  const html = rule.keep.map((x) => `<p>${x.replace('GitHub', '<a href="https://github.com/wcc723">GitHub</a>')}</p>`)
+  assert.deepEqual(lostSentences(rule, comparableText(html.join('\n'))), [])
+  assert.deepEqual(lostSentences(rule, comparableText(html.slice(1).join('\n'))), [rule.keep[0]])
+  assert.deepEqual(lostSentences(undefined, ''), [])
+  for (const e of TEXT_EXPECTED) assert.ok(e.min > 0 || e.keep?.length, e.url)
 })
 
 test('白名單：每條都有理由，指到的網址在基準裡；NEW_URLS 只放行計畫列的新網址', () => {
