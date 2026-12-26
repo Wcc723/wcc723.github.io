@@ -3,7 +3,7 @@
 //   npm run check:e2e -- 下載             只跑檔名或名稱有「下載」的
 //   npm run check:e2e -- --chrome        只跑 Chrome（--safari 只跑 Safari 核心）
 //   npm run check:e2e -- --repeat 10     每一項連跑 10 次，看穩不穩
-//   npm run check:e2e -- --live          直接測正式站（上線後的檢查），用到假檔的（live: false）略過
+//   npm run check:e2e -- --live          直接測正式站（上線後的檢查），用到假檔的（live: false）略過；live: ['phone'] 是只有這幾種裝置對正式站跑
 //   npm run check:e2e -- --pending       跑 scripts/e2e/pending/：還沒修好的問題，現在會失敗是正常的，修好就搬到上一層
 //   E2E_DIST=/別的/dist                   測另一份建好的檔，例如修正前的版本
 // 測試檔是 scripts/e2e/*.e2e.mjs，匯出一串 { name, path, on, run(p, assert) }：
@@ -34,7 +34,11 @@ for (const f of readdirSync(here).filter((x) => x.endsWith('.e2e.mjs')).sort()) 
     if (words.length && !words.some((w) => label.includes(w))) continue
     if (c.on && !c.on.length) throw new Error(`${label} 的 on 是空的，一次都不會跑`)
     if (live && c.live === false) { skipped.push(label); continue }
-    for (const device of c.on ?? ['phone', 'desktop']) for (let i = 0; i < repeat; i += 1) jobs[DEVICES[device].engine].push({ ...c, label, device })
+    // live 也可以寫裝置：這幾種才對正式站跑（要擋檔的，Safari 核心會拿快取，擋不住）
+    if (Array.isArray(c.live) ? !c.live.length || c.live.some((d) => !(c.on ?? ['phone', 'desktop']).includes(d)) : ![undefined, true, false].includes(c.live)) throw new Error(`${label} 的 live 要寫 false，或 on 裡有的裝置`)
+    const on = c.on ?? ['phone', 'desktop'], use = live && Array.isArray(c.live) ? on.filter((d) => c.live.includes(d)) : on
+    if (use.length < on.length) skipped.push(`${label}（${on.filter((d) => !use.includes(d)).join('、')}）`)
+    for (const device of use) for (let i = 0; i < repeat; i += 1) jobs[DEVICES[device].engine].push({ ...c, label, device })
   }
 }
 if (has('chrome')) jobs.safari = []
@@ -44,7 +48,7 @@ if (why && has('safari')) { console.error(`Safari 核心跑不了：${why}`); pr
 if (!jobs.chrome.length && !jobs.safari.length && !whole.length) { console.error('沒有符合的測試'); process.exit(1) }
 
 // fails 是失敗的項目，faults 是整輪的錯（不屬於哪一項）
-const t0 = Date.now(), faults = [], fails = [], passed = new Map(), slow = []
+const t0 = Date.now(), faults = [], fails = [], passed = new Map(), partly = new Set(), slow = []
 /** 跑一項。開頁面到做完合計 60 秒；換瀏覽器的時間不算在內 */
 async function one(job, take) {
   const t = Date.now(), busy = new Map(); let p = null, done = null, end = 0, timer, ok = false
@@ -65,7 +69,7 @@ async function one(job, take) {
       }
       if (Date.now() > end) throw tooLong()
     })()])
-    ok = true
+    ok = true; for (const x of p.partly) partly.add(`${job.label}：${x}`)
   } catch (e) {
     if (e.unrun) { unrun.push(name(job)); return }      // 瀏覽器重開不了，輪不到它
     if (!p) unopened += 1
@@ -146,7 +150,8 @@ function watched(p, busy) {
   } })
 }
 process.on('unhandledRejection', (e) => fault(`測試裡有沒 await 的動作出錯：${e?.stack ?? e}`))
-for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, () => { process.exit(130) })
+// 用 on 不用 once：npm run 會把同一個 Ctrl+C 再轉送一次，只接一次的話，第二次會把程式砍在收資料夾的中間
+for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => { process.exit(130) })
 
 console.log(live ? `測正式站 ${site.origin}` : `測 ${dist}（${Math.round((Date.now() - statSync(dist).mtimeMs) / 60000)} 分鐘前建的）`)
 await Promise.all([wholeFiles(), engine('chrome', jobs.chrome, 5)])
@@ -155,6 +160,7 @@ await new Promise((r) => { setTimeout(r, 200) })      // 等沒 await 的動作�
 for (const [label, k] of passed) console.log(`✓ ${label}（${[...k].map(([d, n]) => (repeat > 1 ? `${d} ${n}/${repeat}` : d)).join('、')}）`)
 if (unrun.length) console.error(`✗ 沒跑到 ${unrun.length} 次：${unrun.join('、')}`)
 if (skipped.length) console.log(`略過 ${skipped.length} 項（要用假檔，不能對正式站跑）：${skipped.join('、')}`)
+if (partly.size) console.log(`${partly.size} 段只在本機跑，這次沒有測到：${[...partly].join('、')}`)
 if (why) console.error(`✗ Safari 核心的 ${jobs.safari.length} 項沒跑：${why}\n  這台真的沒有的話，用 --chrome 明講只跑 Chrome`)
 if (has('slow')) for (const [ms, l] of slow.sort((a, b) => b[0] - a[0]).slice(0, 10)) console.log(`  ${(ms / 1000).toFixed(1)}s ${l}`)
 const bad = [fails.length && `${fails.length} 項失敗`, faults.length && `整輪的錯 ${faults.length} 個`, unrun.length && `沒跑到 ${unrun.length} 次`, why && '有沒跑到的'].filter(Boolean)
