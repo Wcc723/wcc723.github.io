@@ -172,7 +172,15 @@ export const ABOUT_PROFILE_TYPES = ['ProfilePage', 'BreadcrumbList', 'Person']
 /** robots.txt 在 P3 唯一的改動：基準最後多一行 Sitemap 指向 /sitemap-index.xml（計畫網站地圖的 /robots.txt 一列） */
 export const ROBOTS_P3_LINE = 'Sitemap: https://www.casper.tw/sitemap-index.xml\n'
 /** 凍結檔裡計畫內的改動：基準內容 → 預期內容 */
-export const FROZEN_EDITS = { 'robots.txt': (buf) => Buffer.concat([buf, Buffer.from(ROBOTS_P3_LINE)]) }
+export const FROZEN_EDITS = {
+  'robots.txt': (buf) => Buffer.concat([buf, Buffer.from(ROBOTS_P3_LINE)]),
+  // latin1 逐位元組對應，中文不會被動到；xxx.gmail.com 是文章原本的佔位字，不算真的信箱
+  'search.xml': (buf) => Buffer.from(buf.toString('latin1').replace(/(SOA +customdns\.casper\.tw\. )(?!xxx\.)[^\s.]+\.gmail\.com\./, '$1admin.example.com.'), 'latin1'),
+}
+const FROZEN_REASON = {
+  'robots.txt': `基準最後多一行 ${ROBOTS_P3_LINE.trim()}（P3，計畫網站地圖的 /robots.txt 一列）`,
+  'search.xml': '站長 2026-12-27 同意（blog-14-fixes）：〈自建 Name Server〉的範例寫了真的信箱，換成 admin.example.com.，舊的搜尋索引裡同一行跟著換',
+}
 
 /**
  * 本文相似度低於 TEXT_MIN、但人工確認過的頁：{ url, min, reason }。min 是這一頁仍要達到的下限，避免整頁壞掉也被放過。
@@ -693,7 +701,7 @@ export function checkFrozenFiles(ctx) {
     if (sha256(actual) !== sha256(want)) fail(c, `${f} 跟基準${edit ? '（加上計畫內的改動）' : ''}不同（sha256 ${sha256(actual).slice(0, 12)}，預期 ${sha256(want).slice(0, 12)}）`)
     else {
       same++
-      if (edit) ctx.expect('frozen-files', f, `基準最後多一行 ${ROBOTS_P3_LINE.trim()}（P3，計畫網站地圖的 /robots.txt 一列）`)
+      if (edit) ctx.expect('frozen-files', f, FROZEN_REASON[f])
     }
   }
   c.summary = `${same} / ${FROZEN_FILES.length} 個相同`
