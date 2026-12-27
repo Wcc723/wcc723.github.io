@@ -4,6 +4,7 @@ import vm from 'node:vm'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { themeHead, THEME_SCRIPT, THEME_STORAGE_KEY } from './head.mjs'
+import { SITE_ICONS } from './shared/shell/site.mjs'
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url))
 
@@ -48,6 +49,13 @@ test('跟 Hexo 版 head.ejs 開頭那段的邏輯相同（default_mode: light）
   const line = ejs.split('\n').find((l) => l.includes("localStorage.getItem('casper-theme')"))
   const hexo = line.replace(/^<script>/, '').replace(/<\/script>$/, '').replace(`<%= theme.default_mode || "light" %>`, 'light')
   assert.equal(THEME_SCRIPT, hexo)
+})
+
+test('分頁圖示與 iPhone 主畫面圖示：全站同一組，每個尺寸一條，沒有別的圖示', () => {
+  const icons = themeHead.filter(([tag, attrs]) => tag === 'link' && /icon/.test(attrs.rel)).map(([, attrs]) => attrs)
+  assert.deepEqual(icons, SITE_ICONS)
+  assert.deepEqual(icons.map((i) => [i.rel, i.sizes]), [['icon', '16x16'], ['icon', '32x32'], ['icon', '48x48'], ['icon', '192x192'], ['apple-touch-icon', '180x180']])
+  for (const i of icons) assert.equal(i.href, `https://img.casper.tw/brand/favicon/casper-face-${i.sizes.split('x')[0]}.png`)
 })
 
 test('themeHead 沒有外部字型 CSS，也沒有會擋渲染的外部 stylesheet', () => {

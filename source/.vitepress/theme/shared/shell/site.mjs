@@ -30,13 +30,28 @@ export const AUTHOR_NAME_EN = 'Casper'
 // 分頁圖示（SEO 掃描第 5 條）：整個 www 只能有一個，部落格、外語首頁 /<code>/ 與每支工具共用這一組常數，
 // 外語首頁在搜尋結果裡顯示的也是它。Google 的網站圖示要正方形（1:1）、至少 48x48：
 // https://developers.google.com/search/docs/appearance/favicon-in-search
-// 2026-11-06 起是小幽靈頭像（shared/brand/ghost 的 s-logo，轉成 144 × 144 PNG，另有 48 × 48 的 ghost-48.png 備用），主站首頁規格 M.3 的 I1 前置。
-// 之前是部落格的橫式字標 https://img.casper.tw/images/blog_logo.svg（檔案留著）。
-// 換檔是獨立的一版：用新的物件鍵上傳到 img.casper.tw（不覆蓋舊檔），只改這兩行，再跑 node scripts/shell-sync.mjs --write。
+// 2026-12-27 起是站長的卡通頭像（站長從四張選了 C「只有臉」）。原圖與做法在 workspace 的 docs/projects/wcc723.github.io/blog-icon-2026-12-27/。
+// 之前是小幽靈頭像 ghost-144.png，再之前是橫式字標 images/blog_logo.svg（檔案都留著）。
+// 每個尺寸一個檔，16 是另外畫的簡化版，瀏覽器照 sizes 挑，所以 head 一律輸出 SITE_ICONS 整組，不要只輸出 FAVICON_URL（其中最大的那張）。
+// 換檔是獨立的一版：整組用新的物件鍵上傳到 img.casper.tw（不覆蓋舊檔），只改 ICON_BASE，再跑 node scripts/shell-sync.mjs --write。
 // 例外只有背景音樂站 /free-music/：站長 2026-11-12 決定它用自己的分頁圖示（決策 0016「自己的站名與 logo」，正本在那個 repo 的
 // src/components/brand.mjs 的 TOOL_BRAND）。這裡照舊是部落格與其他工具的唯一正本，不因為它改。
-export const FAVICON_URL = 'https://img.casper.tw/brand/favicon/ghost-144.png'
+const ICON_BASE = 'https://img.casper.tw/brand/favicon/casper-face-'
+export const FAVICON_URL = `${ICON_BASE}192.png`
 export const FAVICON_IS_SQUARE = true
+/**
+ * 分頁圖示與 iPhone 主畫面圖示，照這個順序輸出。180 不透明、不切圓角（iOS 自己切）。
+ * 一條一條寫，不用 map 或展開產生：那樣打包工具會把它留在瀏覽器的程式檔裡，換圖示就連程式檔名一起換，上線時會有空窗。
+ */
+export const SITE_ICONS = [
+  { rel: 'icon', type: 'image/png', sizes: '16x16', href: `${ICON_BASE}16.png` },
+  { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${ICON_BASE}32.png` },
+  { rel: 'icon', type: 'image/png', sizes: '48x48', href: `${ICON_BASE}48.png` },
+  { rel: 'icon', type: 'image/png', sizes: '192x192', href: `${ICON_BASE}192.png` },
+  { rel: 'apple-touch-icon', sizes: '180x180', href: `${ICON_BASE}180.png` },
+]
+/** 同一組，給工具的 head 注入用 */
+export const siteIconsHtml = () => SITE_ICONS.map((a) => `<link ${Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(' ')}>`).join('\n')
 
 // AdSense 發布商 ID，跟口袋工具共用同一個帳戶（線上 /ads.txt 與每頁的 loader 都公開這個值）。
 export const ADSENSE_CLIENT = 'ca-pub-8296684122088055'

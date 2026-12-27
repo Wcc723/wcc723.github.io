@@ -2,7 +2,7 @@
 // 要比對的答案從 source/_posts/ 的原始檔與 tools.json 自己算，不拿產物裡的 content.json、frontmatter 來比，才抓得到兩邊一起錯。
 import { readFileSync, readdirSync } from 'node:fs'
 import matter from 'gray-matter'
-import { FAVICON_URL } from '../../source/.vitepress/theme/shared/shell/site.mjs'
+import { SITE_ICONS } from '../../source/.vitepress/theme/shared/shell/site.mjs'
 
 const src = (path) => new URL(`../../source/${path}`, import.meta.url)
 export const TOOLS = JSON.parse(readFileSync(src('.vitepress/theme/shared/data/tools.json'), 'utf8')).tools
@@ -84,5 +84,5 @@ export default {
   // cdn-cgi/trace 是 Cloudflare 給的，頁面拿它看讀者在哪一國
   serve: (q) => fake(q) ?? (q.url.endsWith('/cdn-cgi/trace') ? ok('text/plain', 'loc=TW\n') : null),
   images: /^https:\/\/img\.casper\.tw\/brand\/ghost\/s-(logo|deco|wave|hero|pose[1-4]|spot[1-4])\.webp$/,      // 版面用的小幽靈，真的有的那幾張；網址打錯就是 404、測試會失敗
-  external: (q) => fake(q) ?? photo(q) ?? embed(q) ?? (q.url === FAVICON_URL ? pic(1, 1) : null),
+  external: (q) => fake(q) ?? photo(q) ?? embed(q) ?? (SITE_ICONS.some((i) => i.href === q.url) ? pic(1, 1) : null),
 }
