@@ -33,6 +33,14 @@ export function frozenFor(post) {
   return hit
 }
 
+// 只改了中間幾句、開頭沒動的舊文：摘要照舊用凍結值，讀者看到的卡片不變，閱讀時間照常重算。
+// 重算的摘要跟 Hexo 的不完全一樣（連結前後多空格、引號不同）。開頭有改寫時，要從這裡拿掉
+export const OPENING_UNCHANGED = new Set([
+  '/css/2020/03/08/flex-size/',
+  '/dns/2019/04/25/custom_name_server/',
+  '/javascript/2017/12/20/javascript-es6-let-const/',
+])
+
 export function escapeHtml(s) {
   return String(s ?? '')
     .replace(/&/g, '&amp;')
@@ -102,7 +110,7 @@ export function postCover(post) {
 
 export function excerptOf(post, len = EXCERPT_LENGTH) {
   if (post.description) return cardExcerpt(post.description, len)
-  const frozen = frozenFor(post)
+  const frozen = OPENING_UNCHANGED.has(post.url) ? legacyCards().posts[post.url] : frozenFor(post)
   if (frozen?.excerpt != null && len === EXCERPT_LENGTH) return frozen.excerpt
   const parts = String(post.content ?? '').split(MORE_RE)
   return cardExcerpt(markdownText(parts[0]), len)

@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2FNVM.jpg?alt=media&token=a38ca452-71d3-4c5c-bcbd-6dc77e9d50e8
 published: true
-updated: 2026-12-23
+updated: 2026-12-27
 ---
 
 使用 NVM 已經是 Node.js 開發者必備的工具，它最大的用途在於可以輕鬆切換不同版本的 Node.js，尤其在後端的專案中，團隊需要統一的開發環境時可以精確切換到同一個 Node.js 子版本上，避免發生版本不同所發生的問題。
@@ -89,7 +89,9 @@ export NVM_DIR="$HOME/.nvm"
 ## 🚀 常用 NVM 指令
 直接輸入 `nvm` 即可看到所有的指令列表，在此僅列出最常見的幾個指令（基本上常用的只有兩三個，剩下幾個只要認識即可） 
 
-常見指令：
+下面先列的是 Mac 版的指令，Windows 版不太一樣，請直接看清單後面的對照表。想確認自己是哪一版，1.x 可以輸入 `nvm version`，2.x 輸入 `nvm env` 就會列出版本。
+
+常見指令（Mac 版）：
 - nvm ls-remote：列出目前可用的遠端 Node.js 版本
 - nvm install <span v-pre>{{ version }}</span>：安裝特定版本的 Node.js
 - nvm install --lts：安裝最新的 LTS（長期支援）版本
@@ -98,8 +100,6 @@ export NVM_DIR="$HOME/.nvm"
 - nvm alias default <span v-pre>{{ version }}</span>：設定命令列預設開啟的 Node.js 版本
 - nvm current：顯示目前使用中的 Node.js 版本
 - nvm uninstall <span v-pre>{{ version }}</span>：移除已安裝的特定版本
-
-上面是 Mac 版的指令，Windows 版不太一樣，想確認自己是哪一版，1.x 可以輸入 `nvm version`，2.x 輸入 `nvm env` 就會列出版本。
 
 | 要做的事 | Mac | Windows 2.x | Windows 1.x |
 | --- | --- | --- | --- |

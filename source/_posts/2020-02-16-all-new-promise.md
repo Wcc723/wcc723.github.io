@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F202002%2Fimg-promise-Saint-Seiya.png?alt=media&token=6efc3208-ad24-41f7-a20d-bc8ddabaeef9
 published: true
-updated: 2026-12-24
+updated: 2026-12-27
 ---
 
 最近直播介紹如何串接開源資料，也剛好許多朋友詢問到 Ajax、Promise 相關的問題，因此重新撰寫一篇文來介紹 Promise，這篇文章也與過去形勢不太一樣，試著先將常見的問題放在前頭，接下來才開始介紹 Promise。
@@ -385,7 +385,7 @@ Promise.race([promise(1), promise(2), promise(3, 3000)]).then(res => {
 });
 ```
 
-這個方法可以用在站點不穩定，同時發送多支同行為 API 確保可行性使用，但實作中使用率並不高。
+這個方法可以把請求和計時器放在一起，用來判斷逾時，但實作中使用率並不高。如果是站點不穩定，想同時發送多支同行為 API，有一支成功就好，則要改用 `Promise.any`；`race` 只看誰先有結果，先回來的是失敗就算失敗。
 
 ### Promise.reject, Promise.resolve 
 

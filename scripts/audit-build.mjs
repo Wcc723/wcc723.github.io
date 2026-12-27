@@ -188,8 +188,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2019/12/01/vscode-chinese/',
-    min: 0.96,
-    reason: '2026-12-24 體驗巡檢 blog-2：切換語系的提示，按鈕名稱從 Yes 改成 Change Language and Restart（VS Code 後來改名），並註明圖是舊版；第三張圖換回 2020-12-13 搬圖時寫錯的 vscode_03.png',
+    min: 0.92,
+    reason: '2026-12-24 體驗巡檢 blog-2：切換語系的提示，按鈕名稱從 Yes 改成 Change Language and Restart（VS Code 後來改名），並註明圖是舊版；第三張圖換回 2020-12-13 搬圖時寫錯的 vscode_03.png；站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：手動切換第 3 步補上會自動安裝、要按 Restart，內文短，相似度 0.96 變 0.92',
   },
   {
     url: '/development/2021/10/04/css-animation/',
@@ -280,6 +280,31 @@ export const TEXT_EXPECTED = [
     url: '/development/2026/07/07/anthropic-loop-engineering/',
     min: 0.96,
     reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：加兩則註記：routine 的新名稱、雲端排程的頻率與 Auto mode 的限制',
+  },
+  {
+    url: '/css/2013/08/24/css-transtion-speed/',
+    min: 0.96,
+    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：cubic-bezier 的四個參數改正：y1、y2 可以小於 0 或大於 1（內文短，加一句就低於門檻）',
+  },
+  {
+    url: '/css/2017/07/21/css-flex/',
+    min: 0.97,
+    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：align-content 補上排的是行跟行、為什麼寫了沒反應',
+  },
+  {
+    url: '/javascript/2017/12/20/javascript-es6-let-const/',
+    min: 0.96,
+    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：const 是不能重新賦值，範例換成重新賦值的錯誤；補上先用 const 的習慣',
+  },
+  {
+    url: '/development/2019/11/23/ten-mins-learn-markdown/',
+    min: 0.97,
+    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：數字子項目緊接上一行時要從 1. 開始',
+  },
+  {
+    url: '/development/2020/10/01/about-ajax-2/',
+    min: 0.96,
+    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：課程用的 API 回 500，加一則註記，改用公開的測試 API 練習',
   },
 ]
 
@@ -374,6 +399,11 @@ export const PROFILE_EXPECTED = [
   { url: '/development/2023/10/11/portainer/', field: 'pre', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：補一段查 setup token 的 docker logs 指令' },
   { url: '/development/2023/10/11/portainer/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：9443 的網址、setup_token=、逾時後的 docker restart' },
   { url: '/development/2026/07/07/anthropic-loop-engineering/', field: 'inlineCode', reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：更新註記裡的 /loop 5m' },
+  { url: '/css/2017/07/21/css-flex/', field: 'inlineCode', reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：align-content 那段多了 flex-wrap: wrap、align-items' },
+  { url: '/css/2020/03/08/flex-size/', field: 'inlineCode', reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：flex-shrink 的預設值是 1，不是 0' },
+  { url: '/development/2020/10/01/about-ajax-2/', field: 'inlineCode', reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：更新註記裡的 axios.post、測試 API 的網址與資料' },
+  { url: '/dns/2019/04/25/custom_name_server/', field: 'inlineCode', reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：SOA 的聯絡人換成 admin.example.com.，說明多一個 admin@example.com' },
+  { url: '/javascript/2017/12/20/javascript-es6-let-const/', field: 'inlineCode', reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：補上先用 const 的習慣，拿掉「無法再使用 let、const 做調整」' },
 ]
 
 /** 一定要是 ads: false 的頁（計畫「網站地圖」、docs/architecture/ads.md），front matter 的 ads: false 被拿掉時 audit 擋下 */

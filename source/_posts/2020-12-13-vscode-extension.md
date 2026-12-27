@@ -9,7 +9,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fvscode.jpg?alt=media&token=4454d966-0526-44e6-b043-f488c2f97af4
 published: true
-updated: 2026-12-24
+updated: 2026-12-27
 ---
 
 工欲善其事，缺乏好工具必定壞脾氣。
@@ -93,7 +93,7 @@ Your browser does not support the video tag.
 ## Import Cost
 身為一個專業的開發者，應該要能精確的掌握外部資源的大小。
 
-Import Cost 可以計算 `@import` 或 `require` 的外部資源尺寸，包含原始尺寸及 Gzip 均有提供。
+Import Cost 可以計算 `import` 或 `require` 的外部資源尺寸，包含原始尺寸及 Gzip 均有提供。
 
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F7929ACC2-E904-4A28-B3F3-3E54404FB605.png?alt=media&token=9e81f119-d977-453e-875f-24cc5d3227b1)
 > 別只注意到你的 JS 尺寸，結果頁面中隨便一張圖就比原始碼大

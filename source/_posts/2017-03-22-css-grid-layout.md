@@ -9,7 +9,7 @@ jsdemo:
 thumbnail: 
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fs_1E340AD7809EDC17E1CE05A890D5C5BC743073124AFCE711A7E632C8E15F1686_1489479687278_file.png?alt=media&token=b902a96f-d842-4148-9c7d-60a137e4c2e7
 published: true
-updated: 2026-12-24
+updated: 2026-12-27
 ---
 
 CSS gird 在最近 Chrome 更新已經慢慢開始支援 (就是還很久才會完全支援的意思)，開始之前還是來介紹一些語法。
@@ -78,7 +78,7 @@ Grid 和 flex 最大不同之處，透過 grid template 來定義版型的結構
 ```
 
 - track-size: 可使用彈性的長度、百分比或分數 (分數的部分需使用 fr 單位)
-- line-name: 可自行命名的名稱 
+- line-name: 可自行命名的名稱，要用中括號包起來，例如 `[first] 200px [line2] 50px` 
 
 
 ![]( https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fs_1E340AD7809EDC17E1CE05A890D5C5BC743073124AFCE711A7E632C8E15F1686_1489474448383_file.png?alt=media&token=9e749af7-2dfe-4e8a-8d2d-f8ed6b8dff65)
@@ -195,7 +195,7 @@ grid-gap: { grid-row-gap } { grid-column-gap };
 
 ### justify-items, justify-content, align-content
 
-與 flex 的使用方法一樣，先跳過之後再補充
+`justify-content`、`align-content` 與 flex 的使用方法很接近；`justify-items` 則是物件在自己那一格裡預設的對齊方式，以橫向書寫來說就是靠左、置中或靠右，在 flex 裡寫了不會有反應。
 
 ----------
 
@@ -253,7 +253,7 @@ grid-gap: { grid-row-gap } { grid-column-gap };
 
 ### justify-self, align-self
 
-內容器的定位模式，與 flex 使用方式一樣。
+內容器的定位模式，`align-self` 與 flex 使用方式很接近；`justify-self` 則是單獨調整其中一個物件，在 flex 裡寫了一樣不會有反應。
 
 ---
 

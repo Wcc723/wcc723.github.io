@@ -6,6 +6,7 @@ tagline:
 thumbnail: 
 cssdemo: 2013-summer
 tags: [sass, css]
+updated: 2026-12-27
 ---
 <div class="note">
 
@@ -72,7 +73,7 @@ linear：表示從開始到結束的速度一致。相當於cubic-bezier(0,0,1,1
 </div>
 <pre>
 +transition-timing-function(cubic-bezier(0.1, 0.7, 1.0, 0.1))
-cubic-bezier(n,n,n,n)：自由定義cubic-bezier函數，每個值為0到1之間的數字。
+cubic-bezier(x1,y1,x2,y2)：自由定義cubic-bezier函數，x1、x2 為0到1之間的數字，y1、y2 可以小於0或大於1，用來做出衝過頭再彈回來的效果，例如 cubic-bezier(0.34, 1.56, 0.64, 1)。
 <a href="http://devdocs.io/css/timing-function#The_cubic-bezier()_class_of_timing-functions">cubic-bezier</a>
 </pre>
 <div class="demo d0824" data-demo="cubic-bezier(0.1, 0.7, 1.0, 0.1)">

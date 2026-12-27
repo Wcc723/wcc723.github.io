@@ -6,6 +6,7 @@ tagline: 建立超有個性 Bolg
 tags: [jekyll]
 cssdemo: 
 thumbnail: https://img.casper.tw/images/2013-12-14-jekyll.png
+updated: 2026-12-27
 ---
 本篇開始會重頭介紹Jekyll，如果對jekyll有興趣的開發者，請先必備以下的技能。
 
@@ -75,7 +76,7 @@ Github Pages是Github提供的服務，可以建立自己的靜態頁面，而�
 - 快速 html靜態頁就是快速。
 - 穩定 大廠牌”github” 就是穩定。
 - 免費 free!
-- 容量無限 只要會git commit、git push。
+- 容量夠用 發布後的網站上限是 1 GB，每月流量的軟性上限是 100 GB，只要會git commit、git push。
 
 ### Markdown
 Markdown的目標是實現「易讀易寫」，他在編寫完後就像是一般的文字檔，而不會像是程式語言，並沒有許多的標籤及指令。

@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fawait.jpg?alt=media&token=a8539023-9aff-4118-b80f-7344f2d02548
 published: true
-updated: 2026-12-24
+updated: 2026-12-27
 ---
 
 非同步在前端的做法不斷的在進行優化調整，先前介紹過 [Promise](https://wcc723.github.io/development/2020/02/16/all-new-promise/) 可以解決非同步過度巢狀的問題，而本篇要介紹的 `async function`（非同步函式） 及 `await` 則可以將非同步的程式碼寫成類似同步的形式。 
@@ -96,7 +96,7 @@ async function asyncFn() {
 console.log(asyncFn());
 ```
 
-`非同步` 稱的就是 `async function` 所定義的函式本體，當使用 `console.log` 查看 `async function` 那麼將可以得到與 **Promise 結構相似的函式**，該函式是以非同步的方式運行，無法直接使用 `console.log` 取得其值。
+`非同步` 稱的就是 `async function` 所定義的函式本體，當使用 `console.log` 查看 `async function` 執行的結果，那麼將可以得到一個 **Promise 物件**，而不是 return 的值，所以無法直接使用 `console.log` 取得 `a`。
 
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2FDB02D90A-660C-4EF6-A65E-2E150CBACEE5.png?alt=media&token=b563a7f4-5a05-470d-82ea-6d69eff4279f)
 

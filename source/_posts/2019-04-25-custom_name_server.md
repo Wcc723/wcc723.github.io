@@ -9,6 +9,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F201904%2FArtboard%20Copy%206.png?alt=media&token=c5d8c7a1-b5d4-459a-b3b1-958a16d16359
 published: true
+updated: 2026-12-27
 ---
 
 本篇教學是延續「[大神來六角](https://www.hexschool.com/2019/03/07/2019-03-07-interview/)」的 "網址管理與 DNS 託管全攻略"，目的是讓參與的學員更了解 DNS 在轉址的過程觀念。
@@ -112,7 +113,7 @@ zone "customdns.casper.tw" {
     allow-transfer {
         allow-trans-ip; // 上方定義的變數
     };
-}
+};
  
 // --- 反解的區域 ---
 zone "229.68.138.in-addr.arpa" {
@@ -136,7 +137,7 @@ zone "229.68.138.in-addr.arpa" {
 ```
 $TTL    120
 ;
-@       IN      SOA     customdns.casper.tw. xxx.gmail.com. (
+@       IN      SOA     customdns.casper.tw. admin.example.com. (
                         2014062007;
                         600;
                         900;
@@ -154,7 +155,7 @@ www.customdns.casper.tw.     IN      A       138.68.229.69;
 - 定義 TTL 變數，單位是 "秒"，時間越短用戶就需要更頻繁的詢問
 - 定義 SOA，SOA 算是 Name Server 的申明檔案，其中也包含該伺服器的管理者聯絡方式：
 	- `customdns.casper.tw.` Master DNS 伺服器主機名稱，後方的 `.` 是不能省略的
-	- `xxx.gmail.com. ` 負責該網域的聯絡人，gmail 前方的 @ 被轉為 `.`
+	- `admin.example.com.` 負責該網域的聯絡人，`admin@example.com` 的 @ 被轉為 `.`
 	- `2014062007` 序號 (Serial)，在此可以思考為版本號，slave 用此來判斷 master 是否有更新
 	- `600` slave 的更新頻率
 	- `900` 當 Slave 連線失敗重新嘗試時間 (Retry)
@@ -173,7 +174,7 @@ www.customdns.casper.tw.     IN      A       138.68.229.69;
 ```
 $TTL    3600
 ;
-@       IN      SOA     customdns.casper.tw. agito723.gmail.com. (
+@       IN      SOA     customdns.casper.tw. admin.example.com. (
                         2014062007;
                         600;
                         900;

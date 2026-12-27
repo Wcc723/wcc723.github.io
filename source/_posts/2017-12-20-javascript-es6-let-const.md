@@ -9,6 +9,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F201712%2F18_ironman_cover_17.png?alt=media&token=c2f9dfdc-35cc-4657-9ba7-b45388e126ff 
 published: true
+updated: 2026-12-27
 ---
 
 接下來本篇開始會介紹 ES6 語法，在很久之前聽到 ES6 這個名詞時我都是保持觀望的態度，裡面有許多語法讓我感覺的不是很真實，像是 `...`、`=>`、`class` 等等，這些看起來與現有的 JavaScript 很不搭嘎 :(。
@@ -24,7 +25,7 @@ ES6 許多語法與現有的觀念有很大的關係，其中也很大一部分�
 ES6 出現以後，為了潮，我自己也是想先從最容易改變的`變數`開始，如果不了解看文件大致可以了解：
 
 - `let` 與 `var` 差不多
-- `const` 是宣告常數，不能再作修改
+- `const` 是宣告常數，不能重新賦值
 
 雖然還是有差異，但直接使用上確實感受不明顯，我們可以將先前的範例使用 `let` 來試試看：
 
@@ -49,7 +50,7 @@ let mom = '老媽';
 })();
 ```
 
-和先前沒什麼不同，這個 `console.log` 的結果是 `老媽`，如果不去探究原理，其實還真的沒什麼感覺，不過現在在實戰上已經推薦多用 `let` 少用 `var`，接下來我們來看看差在哪裡。
+和先前沒什麼不同，這個 `console.log` 的結果是 `老媽`，如果不去探究原理，其實還真的沒什麼感覺，不過現在在實戰上已經推薦少用 `var`，我會先用 `const`，確定之後需要重新賦值的才改用 `let`，接下來我們來看看差在哪裡。
 
 ### `let` 與 `var`
 
@@ -134,16 +135,15 @@ console.log(window.mom);
 
 ## const
 
-`const` 是宣告一個常數，簡單來說就是不可以再做修改的變數(常數)，以下面這個範例來說，小明如果使用 `const` 做宣告，那麼就無法再使用 `let`、`const` 做調整了。 
+`const` 是宣告一個常數，簡單來說就是不可以重新賦值的變數(常數)，以下面這個範例來說，小明如果使用 `const` 做宣告，那麼就無法再變成弱雞了。 
 
 ```js
 const ming = '鐵錚錚男子漢';
-let ming = '弱雞';
-// 錯誤：Identifier 'ming' has already been declared
-
-const ming = '弱雞';
-// 錯誤：Identifier 'ming' has already been declared
+ming = '弱雞';
+// 錯誤：Assignment to constant variable.
 ```
+
+另外，在同一個作用域內，同一個名稱不能重複宣告，這點 `let` 和 `const` 都一樣。
 
 ### const 必須一定要有值
 
