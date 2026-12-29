@@ -24,6 +24,7 @@ const PLAIN_SUMMARY = [
   ['/development/2023/10/08/ubuntu-docker/', '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「如何在 Ubuntu 環境上加入 Docker 環境，並且部署 Node.js 專案」，建議對於指令操作有基本的經驗，以下是本文包含的流程： 1. 在 Ubuntu 上安裝 Docker 環境 2. 本地端上傳 Dock…'],
   ['/development/2023/10/14/traefik/', '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「如何在 Ubuntu 環境上加入 Traefik 工具，並且搭配 Cloudflare 進行多應用配置」，建議對於 Docker、Ubuntu 指令有基本的經驗，以下是本文包含的流程： 1. 在 Ubuntu 上安裝 T…'],
   ['/development/2023/10/07/docker-container/', '帶你為 Node.js 專案撰寫 Dockerfile 與 .dockerignore，釐清 RUN 與 CMD 差異，建立 Docker Image、對應 port 並啟動容器，最後補充容器化概念與 Docker 常見指令。'],
+  ['/development/2021/09/17/resume-skills/', '履歷中的「技能」描述是個人專業技能的主述，徵才單位會透過其內容理解求職者的能力，更重要的是透過字詞中分析對於技能的掌握深度，如果沒有善加利用，可能會造成： 資深開發者：但沒有透過履歷展現出應有的深度 新手開發者：錯誤的內容呈現，導致連面試的機會都沒有 本篇僅針對履歷中的「技能」描…'],
 ]
 const srcDir = SOURCE_DIR
 const index = siteIndex(srcDir)

@@ -152,18 +152,23 @@ test('基準：364 篇的卡片摘要、閱讀時間、封面跟 Hexo 列表頁�
   // install-nvm 2026-12-23 改寫 Windows 步驟（nvm-windows 2.x）；其餘是 2026-12-24 內容更正（加更新註記，凍結值改成重算）
   // css-transtion-speed 2026-12-27 補一句 cubic-bezier 的說明（站長同意 blog-14-fixes）
   // css-flex、vscode-chinese、frosted-glass、css-selector、anthropic-loop-engineering 補了幾句（blog-16-fixes）
+  // d3-js-intro、js-for-loop-vs-for-each、js-console、replace-compass 的留言那句改成到聯絡頁，閱讀時間改用重算的值
   // grid-system-2 2026-12-27 把圖搬到自己的圖床：封面是同一張圖，只有網址不同
   assert.deepEqual(diffs.sort(), [
     '/css/2013/08/24/css-transtion-speed/ readingTime：2 ≠ 1',
     '/css/2017/07/21/css-flex/ readingTime：5 ≠ 4',
+    '/d3/2014/06/24/d3-js-intro/ readingTime：2 ≠ 3',
     '/design/2018/10/19/grid-system-2/ cover：https://img.casper.tw/posts/2018-10-19-grid-system-2/20083608QETNQb7KdU.png ≠ https://ithelp.ithome.com.tw/upload/images/20181019/20083608QETNQb7KdU.png',
     '/development/2019/12/01/vscode-chinese/ readingTime：2 ≠ 1',
+    '/development/2020/10/05/js-for-loop-vs-for-each/ readingTime：1 ≠ 3',
     '/development/2020/10/12/frosted-glass/ readingTime：5 ≠ 4',
     '/development/2020/10/16/async-await/ readingTime：9 ≠ 10',
     '/development/2021/09/11/css-selector/ readingTime：7 ≠ 8',
+    '/development/2021/09/14/js-console/ readingTime：4 ≠ 6',
     '/development/2022/01/10/install-nvm/ readingTime：8 ≠ 5',
     '/development/2023/10/11/portainer/ readingTime：4 ≠ 3',
     '/development/2026/07/07/anthropic-loop-engineering/ readingTime：9 ≠ 8',
     '/javascript/2017/06/29/es6-native-array/ readingTime：5 ≠ 6',
+    '/sass/2015/12/20/replace-compass-with-node-sass/ readingTime：3 ≠ 4',
   ])
 })

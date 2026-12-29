@@ -5,6 +5,7 @@ category: css
 tagline: 本站上方banner製作方式已修改
 tags: [css, sass]
 thumbnail: https://img.casper.tw/images/banner-01.png
+updated: 2026-12-31
 ---
 在座這網站的時候，上方有保留一塊區域打算放banner，一般來說banner都會用jquery跑馬燈的方式去做，但是對我來說那要做好幾張圖...好麻煩，所以我就做一張連續圖片(左右可以相連的圖片)，讓他不斷的向右移動。
 <!-- more -->
@@ -102,4 +103,4 @@ CSS3是很麻煩的語法，要依瀏覽器寫入對應的前輟詞，如果有�
 	  }
 	}
 
-如果本篇有任何疑問，也歡迎在下方留言。
+如果本篇有任何疑問，也歡迎到[聯絡頁](/contact/)告訴我。

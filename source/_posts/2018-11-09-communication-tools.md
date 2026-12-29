@@ -9,6 +9,7 @@ jsdemo:
 thumbnail:
 photo:  https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F201811%2Fholy%2025.png?alt=media&token=9db583fd-1792-4a5f-8ebc-ec4548808117
 published: true
+updated: 2026-12-31
 ---
 
 溝通非常重要，不好的溝通不只沒有效率，也會造成不同領域間的嫌隙。如同設計師跟業者索取素材資源時，業者提供的是低解析度的 word 檔案，也很難解釋什麼叫做更高解析度的圖片！設計師對上工程師也是相同道理，如果給予的是 .ai、.psd 檔案，工程師會難以從中獲得執行所需要的資訊（需要另外學習如何操作）。
@@ -74,4 +75,4 @@ https://slack.com/apps/A7P35MCT0-adobe-creative-cloud
 詳細說明：https://blogs.dropbox.com/dropbox/2018/10/adobe-xd-dropbox-paper-integration/
 
 ## 結語
-好的工具不僅可事半功倍，用在溝通上也可以增進感情，身為設計師不喜歡收到解析度不足的檔案，工程師也希望能夠收到標示明確的文件，本篇介紹的工具都不需要花費太多精力就可以使用（但可能需要花點＄），如果有更好用的工具也歡迎在下留言讓我知道。
+好的工具不僅可事半功倍，用在溝通上也可以增進感情，身為設計師不喜歡收到解析度不足的檔案，工程師也希望能夠收到標示明確的文件，本篇介紹的工具都不需要花費太多精力就可以使用（但可能需要花點＄），如果有更好用的工具也歡迎到[聯絡頁](/contact/)讓我知道。

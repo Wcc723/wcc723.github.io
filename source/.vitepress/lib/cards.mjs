@@ -37,6 +37,11 @@ export function frozenFor(post) {
 // 重算的摘要跟 Hexo 的不完全一樣（連結前後多空格、引號不同）。開頭有改寫時，要從這裡拿掉
 export const OPENING_UNCHANGED = new Set([
   '/css/2020/03/08/flex-size/',
+  '/css/2013/12/16/banner-slider/',
+  '/d3/2014/06/24/d3-js-intro/',
+  '/design/2018/10/15/frontend-design-holy-road/',
+  '/development/2020/10/05/js-for-loop-vs-for-each/',
+  '/sass/2015/12/20/replace-compass-with-node-sass/',
   '/dns/2019/04/25/custom_name_server/',
   '/javascript/2017/12/20/javascript-es6-let-const/',
 ])

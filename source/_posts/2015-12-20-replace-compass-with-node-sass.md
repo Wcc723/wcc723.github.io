@@ -8,6 +8,7 @@ cssdemo:
 jsdemo:
 thumbnail: https://img.casper.tw/images/2015/12/screen_shot_2015-12-20-01.png
 published: true
+updated: 2026-12-31
 ---
 
 [Compass](https://github.com/Compass/compass/) 是一套非常優秀的 Sass 擴充套件，從剛開始學 Sass 就一直用到現在，許多優點是一般 CSS 或 Sass 較難達到的，如：
@@ -99,6 +100,6 @@ gulp.task('default', ['sass']);
 
 持續更新的範例：[https://github.com/Wcc723/gulp-node-sass](https://github.com/Wcc723/gulp-node-sass)
 
-接下來還會介紹 `sass-lint`、`gulp-svg-sprites`、`gulp-postcss`，對於以上有其他建議也歡迎一起在下方留言。
+接下來還會介紹 `sass-lint`、`gulp-svg-sprites`、`gulp-postcss`，對於以上有其他建議也歡迎到[聯絡頁](/contact/)告訴我。
 
 另外...`Webm`真是好物，中間的那個短片就是`webm`，不到1mb的影片甚至比`gif`還小。
