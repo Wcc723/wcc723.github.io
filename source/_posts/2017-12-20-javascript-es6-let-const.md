@@ -9,7 +9,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F201712%2F18_ironman_cover_17.png?alt=media&token=c2f9dfdc-35cc-4657-9ba7-b45388e126ff 
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 接下來本篇開始會介紹 ES6 語法，在很久之前聽到 ES6 這個名詞時我都是保持觀望的態度，裡面有許多語法讓我感覺的不是很真實，像是 `...`、`=>`、`class` 等等，這些看起來與現有的 JavaScript 很不搭嘎 :(。

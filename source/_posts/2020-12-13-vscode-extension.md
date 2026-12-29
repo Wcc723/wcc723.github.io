@@ -9,7 +9,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fvscode.jpg?alt=media&token=4454d966-0526-44e6-b043-f488c2f97af4
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 工欲善其事，缺乏好工具必定壞脾氣。

@@ -10,7 +10,7 @@ jsdemo:
 thumbnail: https://img.casper.tw/posts/2026-12-06-weiya-lottery-ideas/cover.webp
 photo:
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 籌備尾牙或春酒，最傷腦筋的就是怎麼抽獎才有趣、不拖時間，事後還不會吵起來。這篇整理 6 種實用的尾牙抽獎方式與 4 款上台抽獎遊戲，搭配獎項排法、必講規則和中獎扣稅規定，看完就能照著辦。文中會用到我（卡斯伯）做的免費線上工具 [抽獎大師](https://www.casper.tw/lottery-tool/)，不用登入就能直接跑完整場。

@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fubuntu-docker.jpg?alt=media&token=3112bf6d-7951-458e-9def-b158a6c72609
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 <div class="ratio ratio-16x9">

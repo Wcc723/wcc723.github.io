@@ -9,7 +9,7 @@ jsdemo:
 thumbnail:
 photo:  https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F201811%2Fholy%2025.png?alt=media&token=9db583fd-1792-4a5f-8ebc-ec4548808117
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 溝通非常重要，不好的溝通不只沒有效率，也會造成不同領域間的嫌隙。如同設計師跟業者索取素材資源時，業者提供的是低解析度的 word 檔案，也很難解釋什麼叫做更高解析度的圖片！設計師對上工程師也是相同道理，如果給予的是 .ai、.psd 檔案，工程師會難以從中獲得執行所需要的資訊（需要另外學習如何操作）。

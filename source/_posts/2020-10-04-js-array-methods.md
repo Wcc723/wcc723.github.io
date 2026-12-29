@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Firon2020_19.jpg?alt=media&token=8d6a40c4-0b89-4e5c-b7cd-d512cc400264
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 本篇陣列方法是延伸過去寫的 [JavaScript 陣列處理方法](https://wcc723.github.io/javascript/2017/06/29/es6-native-array/)，目前的框架主流觀念都是「關注點分離」，框架主要都是負責畫面上的渲染；資料面完全交由給原生的 JS 處理，因此，對於資料處理的語法就需要有更高的掌握度。

@@ -9,7 +9,7 @@ jsdemo:
 thumbnail:
 photo:  https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F201810%2Fholy.png?alt=media&token=9db81a25-c8b3-4396-bd78-a2f4257861a0
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 我是卡斯伯，本身是設計出身，從高職 -> 大學 -> 研究所都是設計相關領域，出社會後從事網頁設計後來轉職為前端工程師。雖然主要工作是前端，但還是會有不少時間接觸網頁設計，所以相信我的經驗也是能夠帶給大家許多參考，並且完整的前端經驗也會有助於這些概念的實作。

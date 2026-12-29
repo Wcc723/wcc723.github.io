@@ -8,7 +8,7 @@ cssdemo:
 jsdemo: 
 thumbnail: https://img.casper.tw/images/zeplin/2015_04_09_zeplin_00.png
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 從去年開始，做網頁設計時都開始使用Sketch，一方面是對於Web來說，Sketch相當的合適，另一方面則是Sketch有相當多的擴增工具，讓在執行上可以方便不少。

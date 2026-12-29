@@ -9,7 +9,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Firon2020_20.jpg?alt=media&token=fac330e3-b516-421d-b072-1ed4f70cab8a
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 過去，當有一個陣列的內容需要依序取值時，都會使用 `for...` 迴圈(for loop)的形式將值一一取出，原始碼的結構如下：

@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fdocker-image.jpg?alt=media&token=895a087f-2b85-469d-8670-2c9fe663016b
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 <div class="ratio ratio-16x9">

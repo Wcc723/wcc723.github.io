@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fvscode_eslint_prettier.jpg?alt=media&token=fb98775e-0bfe-4d52-8dfe-96caf43641f5
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 VSCode 中有一個非常不錯的格式化工具，可以透過一個按鍵將雜亂的程式碼排列的整整齊齊，無論是 HTML、CSS、JavaScript 均可以套用。而此工具稱為 “Prettier”，在 VSCode 中需要另外安裝延伸模組（VSCode 內建的是另一套格式化工具），除了預設選項外也能有許多的客製化調整。

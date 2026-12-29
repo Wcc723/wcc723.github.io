@@ -10,7 +10,7 @@ jsdemo:
 thumbnail: https://img.casper.tw/posts/2026-07-07-anthropic-loop-engineering/cover.png
 photo: 
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 最近 Loop Engineering 這個詞非常的火紅，那 Anthropic 也推出一篇文章，專門在介紹 Claude Code 如何做到 Loop Engineering。

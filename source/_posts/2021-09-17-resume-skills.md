@@ -9,7 +9,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fresume.jpg?alt=media&token=798e04b9-144b-4134-b591-ed051c183c14
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 履歷中的「技能」描述是個人專業技能的主述，徵才單位會透過其內容理解求職者的能力，更重要的是透過字詞中分析對於技能的**掌握深度**，如果沒有善加利用，可能會造成：

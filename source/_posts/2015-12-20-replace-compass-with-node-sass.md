@@ -8,7 +8,7 @@ cssdemo:
 jsdemo:
 thumbnail: https://img.casper.tw/images/2015/12/screen_shot_2015-12-20-01.png
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 [Compass](https://github.com/Compass/compass/) 是一套非常優秀的 Sass 擴充套件，從剛開始學 Sass 就一直用到現在，許多優點是一般 CSS 或 Sass 較難達到的，如：

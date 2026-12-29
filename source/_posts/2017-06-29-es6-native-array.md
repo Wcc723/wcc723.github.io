@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo:    https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F20170629.png?alt=media&token=2db01bf7-e82a-4d54-bd43-7cb17a53592d
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 陣列處理技巧是 JavaScript 中非常重要的一塊，現在框架大亂鬥的時代，框架基本上對於 DOM 的處理都有屬於自己一套良好的方法。只要能夠對於陣列資料操作熟悉，配合框架就能夠將開發效率更上層樓。

@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F201911%2Fmarkdown.png?alt=media&token=845799e3-46dd-47ce-8a49-aab12e5c4160
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 Markdown 是目前非常普遍用來撰寫文檔的語言，一開始的目標就是使用「易讀易寫的純文字格式編寫文件」，此初衷讓使用者可以專注在文字的本身，而不需要透過其它工具來切換格式。以 Word 撰寫文檔來說，就必須透過上方的工具列來切換**標題、列表、粗體、斜體**等等；而 Markdown 並沒有這樣的工具列，完全都是**使用標示符號來完成這些需求**。

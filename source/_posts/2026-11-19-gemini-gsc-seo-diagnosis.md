@@ -10,7 +10,7 @@ jsdemo:
 thumbnail: https://img.casper.tw/posts/2026-11-19-gemini-gsc-seo-diagnosis/cover-gsc.webp
 photo:
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 我最近很想搞懂 GSC（Google Search Console）怎麼運作。前陣子上線的音效網站長得蠻快，但手邊**另一個網站卻被降權**，11 月 10 日前後，點擊和曝光一起掉到幾乎是 0。

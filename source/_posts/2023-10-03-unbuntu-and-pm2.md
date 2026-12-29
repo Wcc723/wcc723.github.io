@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fnode-pm2.jpg?alt=media&token=05910b04-58c9-4cd0-a09b-648e9d6605aa
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 <div class="ratio ratio-16x9">

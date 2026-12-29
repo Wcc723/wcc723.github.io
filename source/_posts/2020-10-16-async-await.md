@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fawait.jpg?alt=media&token=a8539023-9aff-4118-b80f-7344f2d02548
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 非同步在前端的做法不斷的在進行優化調整，先前介紹過 [Promise](https://wcc723.github.io/development/2020/02/16/all-new-promise/) 可以解決非同步過度巢狀的問題，而本篇要介紹的 `async function`（非同步函式） 及 `await` 則可以將非同步的程式碼寫成類似同步的形式。 

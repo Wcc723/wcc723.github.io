@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fjs-console.jpg?alt=media&token=b1bcec59-79cd-4483-be9b-b29fde8f8add
 published: true
-updated: 2026-12-31
+updated: 2026-12-30
 ---
 
 寫 JavaScript 需要檢視運作是否正確時候，都會使用 `console.log`  來檢視輸出或運算的值，而 `console` 的運用技巧不僅僅只有將值呈現在開發的 Console 介面中。本篇就來介紹許多 `console` 語法的實戰運用方法吧！
