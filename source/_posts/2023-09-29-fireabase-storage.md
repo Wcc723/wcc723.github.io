@@ -3,6 +3,7 @@ layout: post
 title: Firebase Storage 申請設定以及 Node.js 串接方式
 category: development
 tagline:
+description: "相對於 AWS S3，Firebase Storage 的設定、管理更加容易，相當適合小型專案使用。本篇介紹建立專案、取得私密金鑰以及調整規則的流程，並附上 Node.js 上傳圖片的完整範例連結。"
 tags: [javascript, nodejs]
 cssdemo: 
 jsdemo:

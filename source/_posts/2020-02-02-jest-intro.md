@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F202002%2Fimg-jest.png?alt=media&token=1809e129-03de-4f61-9a13-f8753ddf1786
 published: true
-updated: 2026-12-24
+updated: 2026-12-31
 ---
 
 隨著應用程式越來越大，人工流程的測試也會耗去許多的時間，許多功能再開發後都必須重新進行點擊特定目標、撰寫複雜表單、送出來檢驗功能的正確性，當功能越來越複雜時，人工測試所花的時間也會越來越常，因此改用測試工具相對會節省去許多時間。尤其到了上線時才發現錯誤，那時候心中真的會吶喊 No、No、No～。
@@ -31,6 +31,8 @@ updated: 2026-12-24
 
 ## Jest
 本篇會以 Jest 作為起手式介紹，後續也會另外介紹一篇 E2E 的測試框架。Jest 在 React 界有許多開發者推薦使用，Vue 的 Cli 中也是可做為預設的單元測試選項。
+
+> 2026/12 更新：如果專案是使用 Vite 建立的，Jest 官方說明目前並不支援，可以改用 API 與 Jest 相容的 [Vitest](https://vitest.dev/)，本篇的觀念一樣適用。
 
 單元測試的基本觀念是對 `function` 進行測試，但許多同學可能聽到 "測試" 就會覺得些許的麻煩。接下來我們透過一個小故事來介紹單元測試中的各種行為。
 
@@ -60,7 +62,7 @@ updated: 2026-12-24
 |- employee.test.js     點餐員的測試腳本
 ```
 
-點餐員目前只有一個行為就是找零錢，他會接收兩個數值（顧客的現鈔、餐點的價格），並且回傳一個結果（找的零錢）。注意：**這個檔案必需 export 才能被測試檔案接收並測試**。
+點餐員目前只有一個行為就是找零錢，他會接收兩個數值（顧客的現鈔、餐點的價格），並且回傳一個結果（找的零錢）。注意：**這個檔案必需 export 才能被測試檔案接收並測試**。本篇使用的是 `module.exports` 和 `require`，如果沿用本篇的設定，直接換成 `import`、`export` 會出現錯誤，可以依照 [官方文件](https://jestjs.io/docs/getting-started) 加上 Babel 的設定。
 ```js
 const employee = {
   makeChange: function(bill, price) {
@@ -340,6 +342,7 @@ test('測試數值 是否小於 2000', () => {
 test('測試數值 是否小於 2000', () => {
   const num1 = 1000;
   const num2 = 1000;
+  // failed：相加剛好是 2000，沒有小於 2000
   expect(num1 + num2).toBeLessThan(2000);
 });
 
@@ -362,6 +365,7 @@ test('測試 email 格式是否正確', () => {
   );
 });
 
+// test (failed)：網域少了 .com 這類的結尾
 test('測試 email 格式是否正確 2', () => {
   expect('gres@gmail').toMatch(
     /^\w+((-\w+)|(\.\w+))*\@[A-Za-z0-9]+((\.|-)[A-Za-z0-9]+)*\.[A-Za-z]+$/

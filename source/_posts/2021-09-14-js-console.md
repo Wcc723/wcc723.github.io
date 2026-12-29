@@ -3,7 +3,7 @@ layout: post
 title: JavaScript Console 運用技巧 - 8 招讓你除錯更高效
 category: development
 tagline:
-description: "JavaScript console 運用技巧，精選 8 招讓你除錯更高效，除了 console.log 之外還有 console.table、group、time、assert 等實用語法，提升前端除錯效率。"
+description: "JavaScript console 運用技巧，精選 8 招讓你除錯更高效，除了 console.log 之外還有 console.table、group、time、dir 等實用語法，提升前端除錯效率。"
 tags: [javascript, js]
 cssdemo: 
 jsdemo:
@@ -61,6 +61,8 @@ console.log(people);
 ```
 
 當然，這樣的用法絕對沒有問題，透過此方法可以將值一一陳列出來，不過當這些數值是 “具有關聯性” 時，一般的 log 就無法比較兩者之間的關係。
+
+> 使用 `console.log` 查看物件時要注意，在 Chrome 點開箭頭看到的是 “點開當下” 的值。如果物件在後面有被修改過，可以改用 `console.log({ ...Ming })` 來保留當時的內容。
 
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2FE2E0CFC5-492E-4ADD-AEFB-3269B58D445A.png?alt=media&token=ce87d1a9-6c38-4ee0-9753-66e749d71672)
 
@@ -120,7 +122,7 @@ for (let index = 0; index < people.length; index++) {
 console.timeEnd('迴圈處理時間');
 ```
 
-在起訖中分別加入 `time()` 以及 `timeEnd()`，執行程式碼後就可以獲得處理的結果。
+在起訖中分別加入 `time()` 以及 `timeEnd()`，執行程式碼後就可以獲得處理的結果。測試效能時記得先將迴圈內的 `console.log` 移除，不然印出訊息的時間也會算進去。
 
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2FD653C44C-A9D8-4C39-AF75-CE065F407C69.png?alt=media&token=f09c1870-465c-497f-af8f-c8f5f70aebeb)
 
@@ -161,7 +163,7 @@ console.error(`${Ming.name} 你完蛋了`);
 
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2FD738C899-B567-4F8C-9A12-18CFA6E59056.png?alt=media&token=5b465333-ffbe-442d-9759-9fc3d12fedef)
 
-在 AJAX 的未確認狀態中，也會使用 `console.error` 來呈現錯誤的回饋訊息，以下範例刻意將 API 路徑調整成錯誤的，並透過 `console.error()` 來將錯誤的資訊呈現在 Console 介面中
+在 AJAX 的未確認狀態中，也會使用 `console.error` 來呈現錯誤的回饋訊息，以下範例刻意將 API 路徑調整成錯誤的，並透過 `console.error()` 來將錯誤的資訊呈現在 Console 介面中（需要先在頁面中載入 axios）
 
 ```js
 '🤩 Error';

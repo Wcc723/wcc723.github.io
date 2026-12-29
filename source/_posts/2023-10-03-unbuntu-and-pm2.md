@@ -3,6 +3,7 @@ layout: post
 title: Ubuntu 虛擬主機部署 Node.js 服務，使用 PM2 服務管理
 category: development
 tagline:
+description: "從零開始介紹如何在 Ubuntu 虛擬主機上部署 Node.js 服務，包含 Node.js 及 PM2 環境建置、從 GitHub 上 clone 專案並執行，以及如何使用 PM2 管理 Node.js 專案。"
 tags: [javascript, nodejs]
 cssdemo: 
 jsdemo:

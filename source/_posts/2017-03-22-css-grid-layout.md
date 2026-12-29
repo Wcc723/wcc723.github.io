@@ -9,10 +9,10 @@ jsdemo:
 thumbnail: 
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fs_1E340AD7809EDC17E1CE05A890D5C5BC743073124AFCE711A7E632C8E15F1686_1489479687278_file.png?alt=media&token=b902a96f-d842-4148-9c7d-60a137e4c2e7
 published: true
-updated: 2026-12-27
+updated: 2026-12-31
 ---
 
-CSS gird 在最近 Chrome 更新已經慢慢開始支援 (就是還很久才會完全支援的意思)，開始之前還是來介紹一些語法。
+CSS grid 在最近 Chrome 更新已經慢慢開始支援 (就是還很久才會完全支援的意思)，開始之前還是來介紹一些語法。
 
 與 CSS Flex 一樣，CSS Grid 用兩個部分來看比較快，一個是屬於外部容器的屬性，另一個是屬於內部容器的屬性；從外開始向內看可以加快理解的速度。
 
@@ -32,7 +32,7 @@ CSS Grid 可以做什麼呢？這邊提供一個簡單範例給大家看看，�
 
 ## 外部容器
 
-### dispaly
+### display {#dispaly}
 
 和 Flex 一樣，需要定義容器的顯示類型。
 
@@ -107,7 +107,7 @@ Grid 和 flex 最大不同之處，透過 grid template 來定義版型的結構
 ```
 
 這個地方在介紹兩個新東西，一個是 fr 這個單位，這個單位能夠將可用的 剩餘空間 做比例分割，以上面的 1fr 2fr 為例，空間將被分割成 1/3、2/3 兩個大小。
-另一個是 repeat，可以重複隔線。
+另一個是 repeat，可以重複隔線。想排卡片的話，三欄等寬可以寫 `grid-template-columns: repeat(3, 1fr)`，如果內容太寬把欄位撐開，再將 `1fr` 換成 `minmax(0, 1fr)`；想讓欄數隨著容器的寬度增減，則可以寫 `grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))`，放不下時會自動減少欄數。
 
 ### grid-template-areas
 
@@ -159,7 +159,7 @@ Grid 和 flex 最大不同之處，透過 grid template 來定義版型的結構
 
 ### grid-auto-columns, grid-auto-rows
 
-簡單版的 Grid，如果版型較為簡單，可以直接使用 grid-auto-{ cols or rows}。如果是簡易的 960 12欄 grid 設定如下即可。
+簡單版的 Grid，如果版型較為簡單，可以直接使用 grid-auto-{ cols or rows}。如果是簡易的 960 12欄 grid 設定如下即可。不過這個寫法只會有一列，超過 12 欄時會往右邊長出去，需要換行的話，可以將 `grid-auto-columns` 和 `grid-auto-flow` 這兩行換成 `grid-template-columns: repeat(12, 1fr)`。
 
 ```css
 .row {
@@ -175,7 +175,7 @@ Grid 和 flex 最大不同之處，透過 grid template 來定義版型的結構
 
 ### grid-auto-flow
 
-Grid 的排列方式，以上面 12 欄排列 grid 來說，如果沒有設定 column，就會變成垂直排列。
+Grid 的排列方式，以上面 12 欄排列 grid 來說（使用 `grid-auto-columns`，沒有指定欄數），如果沒有設定 column，就會變成垂直排列。
 
 ```css
 .row {
@@ -185,7 +185,7 @@ Grid 的排列方式，以上面 12 欄排列 grid 來說，如果沒有設定 c
 
 ### grid-gap, grid-column-gap, grid-row-gap
 
-格線的間隔包含垂直及水平，可參考如下。
+格線的間隔包含垂直及水平，可參考如下。現在的名稱是 `gap`、`row-gap`、`column-gap`，舊的 `grid-gap` 還是可以使用。
 
 ```css
 grid-column-gap: { grid-column-gap };
@@ -216,7 +216,7 @@ grid-gap: { grid-row-gap } { grid-column-gap };
 
 - `<line>` - 用數字表示 物件 所在的線，可參考上一段的 template
 - span `<number>` - 物件所佔用的欄位數
-- span `<name>` - 物件所在的 grid 名稱
+- span `<name>` - 從另一端延伸到叫這個名稱的格線，寫在 end 是往後找，寫在 start 則是往前找
 - auto - 自動的啦
 
 ```css

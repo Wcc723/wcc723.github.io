@@ -6,7 +6,7 @@ tagline:
 thumbnail: 
 cssdemo: 2013-summer
 tags: [sass, css]
-updated: 2026-12-27
+updated: 2026-12-31
 ---
 <div class="note">
 
@@ -22,6 +22,8 @@ updated: 2026-12-27
 	<div></div>
 </div>
 <p>Demo中的共通sass</p>
+
+<p>2026/12 更新：以下 <code>+transition-property(margin-left)</code> 這類的寫法是當年搭配 Compass 的 Sass，現在直接使用 CSS 就可以了，例如 <code>transition: margin-left 5s ease;</code>。</p>
 
 <pre>
 div
@@ -66,7 +68,7 @@ div
 </div>
 <pre>
 +transition-timing-function(linear)
-linear：表示從開始到結束的速度一致。相當於cubic-bezier(0,0,1,1)。
+//linear：表示從開始到結束的速度一致。相當於cubic-bezier(0,0,1,1)。
 </pre>
 <div class="demo d0824" data-demo="linear">
 	<div class="timing5"></div>
@@ -87,7 +89,9 @@ cubic-bezier(0.34, 1.56, 0.64, 1)。
 <pre>
 +transition-timing-function(step-start)	
 +transition-timing-function(step-end)
-//這兩個....是來鬧得?
+//這兩個....是來鬧的?
+//step-start 一開始就直接跳到終點，
+//step-end 等時間到了才跳過去。
 </pre>
 <div class="demo d0824" data-demo="step-start">
 	<div class="timing7"></div>
@@ -103,7 +107,7 @@ cubic-bezier(0.34, 1.56, 0.64, 1)。
 	<div class="timing9"></div>
 </div>
 
-<h3>Togather!</h3>
+<h3>Together!</h3>
 <div class="demo d0824" data-demo="安安，你們會卡嗎?我好卡">
 <div class="timing1">ease</div>
 <div class="timing2">ease-in</div>

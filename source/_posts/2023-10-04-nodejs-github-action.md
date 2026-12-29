@@ -3,6 +3,7 @@ layout: post
 title: 使用 GitHub Action 部署 Node.js 專案至虛擬主機上
 category: development
 tagline:
+description: "介紹如何使用 GitHub Action 部署 Node.js 專案至虛擬主機上，包含建立 SSH 公私鑰，將公鑰加入主機、私鑰加入儲存庫的 secrets，以及撰寫 deploy.yml，虛擬主機則使用 PM2 進行管理。"
 tags: [javascript, nodejs]
 cssdemo: 
 jsdemo:

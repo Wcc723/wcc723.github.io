@@ -112,7 +112,7 @@ asyncFn().then(r => {
 
 #### Await 運算子
 
-`await` 是屬於一元運算子，它會回傳後方表達式的值，即使不是 Promise，函式也會先暫停一下，等目前這段同步程式碼跑完才繼續；但如果是 **Promise 時則會 “等待” resovle 的結果並回傳**。
+`await` 是屬於一元運算子，它會回傳後方表達式的值，即使不是 Promise，函式也會先暫停一下，等目前這段同步程式碼跑完才繼續；但如果是 **Promise 時則會 “等待” resolve 的結果並回傳**。
 
 雖然是運算子，但是在一般的 `<script>` 中直接運行 `await` 則會出現錯誤，它需要在 `async function` 中運行，所以  `async/await` 基本上是一體的。
 ```js
@@ -125,7 +125,7 @@ await 1;
 
 > 2026/12 更新：現在 ES Module 的最外層也可以直接使用 `await`，如 `<script type="module">` 或是 Node.js 的 `.mjs` 檔案，不需要再另外包一層 `async function`。
 
-`await` 可以取得後方表達式的值，如果是 Promise 則會等待它完成，如以下範例的 `await promiseFn(2)` 會 **“等待”** `resolve` 結果回傳後，在賦予至 `data2` 才會回傳。 
+`await` 可以取得後方表達式的值，如果是 Promise 則會等待它完成，如以下範例的 `await promiseFn(2)` 會 **“等待”** `resolve` 結果回傳後，再賦值給 `data2`。 
 ```js
 async function getData() {
   const data1 = await 1;
@@ -288,7 +288,7 @@ parallelFn();
 
 ## async/await 搭配 fetch
 
-`fetch` 也是基於 Promise 的 Web API，因此它也同樣能夠使用 `async/await` 來進行改寫，`fetch` 與一般 AJAX 套件比較不同之處是在 JSON 回傳後，必須在使用 `json()` 的方法將資料輸出成 JSON 格式（相關介紹可以參考：[MDN Fetch](https://developer.mozilla.org/zh-TW/docs/Web/API/Fetch_API/Using_Fetch)）。
+`fetch` 也是基於 Promise 的 Web API，因此它也同樣能夠使用 `async/await` 來進行改寫，`fetch` 與一般 AJAX 套件比較不同之處是在 JSON 回傳後，必須再使用 `json()` 的方法，將取得的 JSON 轉成 JavaScript 可以使用的資料（例如物件、陣列）（相關介紹可以參考：[MDN Fetch](https://developer.mozilla.org/zh-TW/docs/Web/API/Fetch_API/Using_Fetch)）。
 
 當使用 Promise `then` 時，則會使用 return 來呼叫 json() 方法（箭頭函式縮寫，所以省略了 `return`），
 
@@ -305,7 +305,7 @@ fetch('https://jsonplaceholder.typicode.com/todos/1')
 (async ()=> {
   // 取得遠端資源
   const res = await fetch('https://jsonplaceholder.typicode.com/todos/1');
-  // 使用 response.json() 將資源轉為 JSON 格式
+  // 使用 response.json() 將 JSON 格式的資源轉為物件
   const json = await res.json();
   console.log(json);
 })();

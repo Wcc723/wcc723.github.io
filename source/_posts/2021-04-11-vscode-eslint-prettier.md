@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fvscode_eslint_prettier.jpg?alt=media&token=fb98775e-0bfe-4d52-8dfe-96caf43641f5
 published: true
-updated: 2026-12-24
+updated: 2026-12-31
 ---
 
 VSCode 中有一個非常不錯的格式化工具，可以透過一個按鍵將雜亂的程式碼排列的整整齊齊，無論是 HTML、CSS、JavaScript 均可以套用。而此工具稱為 “Prettier”，在 VSCode 中需要另外安裝延伸模組（VSCode 內建的是另一套格式化工具），除了預設選項外也能有許多的客製化調整。
@@ -45,7 +45,7 @@ VSCode 中有一個非常不錯的格式化工具，可以透過一個按鍵將�
 npm i prettier@^3.1.0 eslint@^8.52.0 prettier-eslint@^16.1.2 --save-dev
 ```
 
-> 2026/12 更新：此延伸模組的說明文件目前是搭配 ESLint 8，如果沒有指定版本會裝到搭配 ESLint 10 的 `prettier-eslint`（已不支援 `.eslintrc` 設定檔），所以上方指令加上了版本號，Vue、TypeScript 專案則要再依說明文件加裝對應的套件。如果專案已經使用 ESLint 9 以上的版本，說明文件並沒有提到是否支援，建議先另外測試。
+> 2026/12 更新：此延伸模組的說明文件目前是搭配 ESLint 8，如果沒有指定版本會裝到搭配 ESLint 10 的 `prettier-eslint`（已不支援 `.eslintrc` 設定檔），所以上方指令加上了版本號，Vue、TypeScript 專案則要再依說明文件加裝對應的套件。如果專案的設定檔是 `eslint.config.js`（ESLint 9 起預設的格式，也可能是 `.mjs`），照上方指令安裝會將 ESLint 換回第 8 版，而且 `eslint.config.js` 內的規則可能不會套用，格式化時也可能沒有錯誤訊息，建議先另外測試。
 
 ## 使用 Prettier 一鍵符合 ESLint 格式吧
 
@@ -55,14 +55,14 @@ npm i prettier@^3.1.0 eslint@^8.52.0 prettier-eslint@^16.1.2 --save-dev
 按下 `ctrl + shift + p`，如果是 Mac 使用者則是 `cmd + shift + p`，可以看到以下的介面後輸入「format」，可選擇**文件格式化方式（format Document...）**。
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F04682B9B-EFE8-4E2F-B7F3-CF0FCA4FDA98.png?alt=media&token=26779f93-af79-4d36-8d46-625d8bc87066)
 
-選擇 Prettier ESLint，或者你也可以選則「設定預設格式」，將預設指向 Prettier ESLint。
+選擇 Prettier ESLint，或者你也可以選擇「設定預設格式」，將預設指向 Prettier ESLint。
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2FB33C98A6-E4D0-4284-AF78-3BC1DA6E7489.png?alt=media&token=b97c072d-1dc7-46e6-8ffd-696758209ab3)
 
-最後，按下 `alt + shfit + f`，Mac 使用者則是 `option + shift + f`，就能看到剛剛那份程式碼轉為符合 ESLint 的格式囉～
+最後，按下 `alt + shift + f`，Mac 使用者則是 `option + shift + f`，就能看到剛剛那份程式碼轉為符合 ESLint 的格式囉～
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F549408D9-123C-41D3-AD62-8132F5297D75.png?alt=media&token=72841154-56c7-42ee-a988-563588e9e64d)
 
 以這段程式碼說就調整了以下格式：
-- 移除首行多餘的程式碼
+- 移除首行多餘的空白行
 - 將 var 改為使用 const
 - 宣告物件的後方補上了分號
 - 雙引號改為了單引號

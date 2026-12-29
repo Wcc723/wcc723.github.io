@@ -16,13 +16,13 @@ const atomBase = () => readBaseline('atom.xml').replace(/<entry>[\s\S]*?<\/entry
 })
 // 內容更正過的文章，凍結的 Hexo 摘要（多半是切到一半的 <iframe>）不再用，改成純文字，各少 3 行。整段寫死，差一個字就失敗
 const PLAIN_SUMMARY = [
-  ['/development/2023/09/26/newebay/', '這是鐵人賽相關文章，可以搭配影片一起看 藍新金流官方正式網站： https://www.newebpay.com/ 藍新金流測試站： https://cwww.newebpay.com/ 完整範例程式碼： GitHub Wcc723/nodeironmansample2023 a…'],
-  ['/development/2023/09/28/aws-s3/', '這是鐵人賽相關文章，可以搭配影片一起看 AWS S3 是雲端靜態檔案的儲存服務，簡單來說就是能夠把圖片、影片等上傳後不太會更動的檔案進行上傳，接下來用戶在觀看時，就能夠直接存取這些檔案。 而這個服務僅會作為靜態檔案儲存使用，因此在價格上會相對直接將檔案存到虛擬主機來得低上許多，本…'],
-  ['/development/2023/09/29/fireabase-storage/', '這是鐵人賽相關文章，可以搭配影片一起看 我很喜歡使用 Firebase Storage，相對於 AWS S3 來說，Firebase Storage 的設定、管理更加容易，而且還有提供每日免費額度，相當適合小型專案使用，而我的 Blog 圖片來說，絕大部分也都是上傳到 Fireb…'],
-  ['/development/2023/10/03/unbuntu-and-pm2/', '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「租賃虛擬主機，並且部署 Node.js 服務」，因為會從零開始建置，因此本篇文章會包含以下文章： 1. Ubuntu 環境建置：主要是準備 Node.js 及 PM2 環境 2. 專案建置：在此會部署 Node.js 服…'],
-  ['/development/2023/10/04/nodejs-github-action/', '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「使用 GitHub Action 部署專案至虛擬主機上」，虛擬主機會使用 PM2 來進行管理，整個流程與業界實戰會略有落差，主要是作為 “基礎知識” 理解所使用，實戰中還是多利用 Docker 容器化來進行管理： 1. …'],
-  ['/development/2023/10/08/ubuntu-docker/', '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「如何在 Ubuntu 環境上加入 Docker 環境，並且部署 Node.js 專案」，建議對於指令操作有基本的經驗，以下是本文包含的流程： 1. 在 Ubuntu 上安裝 Docker 環境 2. 本地端上傳 Dock…'],
-  ['/development/2023/10/14/traefik/', '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「如何在 Ubuntu 環境上加入 Traefik 工具，並且搭配 Cloudflare 進行多應用配置」，建議對於 Docker、Ubuntu 指令有基本的經驗，以下是本文包含的流程： 1. 在 Ubuntu 上安裝 T…'],
+  ['/development/2023/09/26/newebay/', '介紹藍新金流測試站的申請流程，取得商店 ID、HashKey、HashIV 等串接金鑰，並搭配 Node.js 範例程式碼填寫 .env 設定，部署到雲端伺服器後進行測試。'],
+  ['/development/2023/09/28/aws-s3/', 'AWS S3 是雲端靜態檔案的儲存服務，本篇介紹建立 IAM 帳號、S3 Bucket 以及權限設置，並附上 Node.js 上傳圖片的完整範例連結。開始前請先準備 AWS 帳號，並綁定信用卡。'],
+  ['/development/2023/09/29/fireabase-storage/', '相對於 AWS S3，Firebase Storage 的設定、管理更加容易，相當適合小型專案使用。本篇介紹建立專案、取得私密金鑰以及調整規則的流程，並附上 Node.js 上傳圖片的完整範例連結。'],
+  ['/development/2023/10/03/unbuntu-and-pm2/', '從零開始介紹如何在 Ubuntu 虛擬主機上部署 Node.js 服務，包含 Node.js 及 PM2 環境建置、從 GitHub 上 clone 專案並執行，以及如何使用 PM2 管理 Node.js 專案。'],
+  ['/development/2023/10/04/nodejs-github-action/', '介紹如何使用 GitHub Action 部署 Node.js 專案至虛擬主機上，包含建立 SSH 公私鑰，將公鑰加入主機、私鑰加入儲存庫的 secrets，以及撰寫 deploy.yml，虛擬主機則使用 PM2 進行管理。'],
+  ['/development/2023/10/08/ubuntu-docker/', '介紹如何在 Ubuntu 上安裝 Docker 環境並部署 Node.js 專案，包含使用 SCP 指令從本地端上傳 Docker Image，以及伺服器 Docker Daemon 未啟動的解決方式。'],
+  ['/development/2023/10/14/traefik/', '介紹如何在 Ubuntu 上使用 Docker 運行 Traefik，並搭配 Cloudflare 設定 Traefik Dashboard，說明 SSL 憑證的設定，再部署 Node.js 專案，在同一台主機上進行多應用配置。'],
   ['/development/2023/10/07/docker-container/', '帶你為 Node.js 專案撰寫 Dockerfile 與 .dockerignore，釐清 RUN 與 CMD 差異，建立 Docker Image、對應 port 並啟動容器，最後補充容器化概念與 Docker 常見指令。'],
   ['/development/2021/09/17/resume-skills/', '履歷中的「技能」描述是個人專業技能的主述，徵才單位會透過其內容理解求職者的能力，更重要的是透過字詞中分析對於技能的掌握深度，如果沒有善加利用，可能會造成： 資深開發者：但沒有透過履歷展現出應有的深度 新手開發者：錯誤的內容呈現，導致連面試的機會都沒有 本篇僅針對履歷中的「技能」描…'],
 ]
@@ -44,6 +44,7 @@ test('atom.xml：跟基準逐行比對，只差 generator、<updated> 和合併�
     assert.match(xml, old, url)
     xml = xml.replace(old, (_, head) => `${head}    <summary>${text}</summary>`)
   }
+  xml = xml.replace('group、time、assert 等實用語法', 'group、time、dir 等實用語法') // js-console 的 description（blog-15-fixes）
   const base = xml.split('\n')
   assert.equal(ours.length, base.length)
   const diffs = []

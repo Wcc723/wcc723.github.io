@@ -3,6 +3,7 @@ layout: post
 title: 在 Ubuntu 上加入 Docker 環境並部署 Node.js 專案
 category: development
 tagline:
+description: "介紹如何在 Ubuntu 上安裝 Docker 環境並部署 Node.js 專案，包含使用 SCP 指令從本地端上傳 Docker Image，以及伺服器 Docker Daemon 未啟動的解決方式。"
 tags: [javascript, nodejs]
 cssdemo: 
 jsdemo:

@@ -221,8 +221,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/css/2017/03/22/css-grid-layout/',
-    min: 0.92,
-    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：加一段註記說現在各瀏覽器都支援 Grid；subgrid 從 display 的值拿掉，加註並補一段寫在 grid-template-columns 的範例',
+    min: 0.88,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：加一段註記說現在各瀏覽器都支援 Grid；subgrid 從 display 的值拿掉，加註並補一段寫在 grid-template-columns 的範例；等站長按（blog-15-fixes，字照對照頁）：12 欄的寫法不會換行、三欄等寬與 auto-fit、gap 的新名稱、span 的方向，錯字改正',
   },
   {
     url: '/d3js/2014/10/11/Ironman-30-days-12/',
@@ -231,8 +231,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2020/02/02/jest-intro/',
-    min: 0.97,
-    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：Jest 22 換成 30，package.json 範例裡的註解移到內文，監控範例保留 test 指令，加一則註記',
+    min: 0.965,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：Jest 22 換成 30，package.json 範例裡的註解移到內文，監控範例保留 test 指令，加一則註記；等站長按（blog-15-fixes，字照對照頁）：Vite 專案改用 Vitest、換成 import 時要設定 Babel、兩個會失敗的測試標出來',
   },
   {
     url: '/development/2020/02/16/all-new-promise/',
@@ -281,8 +281,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2020/10/16/async-await/',
-    min: 0.955,
-    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：一般 <script> 才需要包 async function、新的錯誤訊息，加兩則註記；等站長按（blog-12-fixes，字照對照頁）：await 暫停的是目前這個函式，不是 Promise，相關的幾句與註解一起改',
+    min: 0.95,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：一般 <script> 才需要包 async function、新的錯誤訊息，加兩則註記；等站長按（blog-12-fixes，字照對照頁）：await 暫停的是目前這個函式，不是 Promise，相關的幾句與註解一起改；等站長按（blog-15-fixes，字照對照頁）：resolve 拼字、賦值的說法，json() 是把 JSON 轉成物件',
   },
   {
     url: '/development/2026/07/07/anthropic-loop-engineering/',
@@ -291,8 +291,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/css/2013/08/24/css-transtion-speed/',
-    min: 0.96,
-    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：cubic-bezier 的四個參數改正：y1、y2 可以小於 0 或大於 1（內文短，加一句就低於門檻）',
+    min: 0.905,
+    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：cubic-bezier 的四個參數改正：y1、y2 可以小於 0 或大於 1（內文短，加一句就低於門檻）；等站長按（blog-15-fixes，字照對照頁）：補上現在的 CSS 寫法、step-start 與 step-end 的說明，註解與錯字改正（內文短，加幾句就低於門檻）',
   },
   {
     url: '/css/2017/07/21/css-flex/',
@@ -333,6 +333,16 @@ export const TEXT_EXPECTED = [
     url: '/javascript/2017/06/29/es6-native-array/',
     min: 0.96,
     reason: '等站長按（blog-16-fixes，字照對照頁）：reduce 沒給初始值時的結果、嚴格模式與箭頭函式的 this',
+  },
+  {
+    url: '/development/2021/09/14/js-console/',
+    min: 0.97,
+    reason: '等站長按（blog-15-fixes，字照對照頁）：點開物件看到的是當下的值、迴圈裡的 log 會算進時間、範例要先載入 axios',
+  },
+  {
+    url: '/tools/2015/04/09/zeplin-intro/',
+    min: 0.905,
+    reason: '等站長按（blog-15-fixes，字照對照頁）：專案不再固定平台、匯出的快速鍵與桌面版，錯字改正（內文短，加幾句就低於門檻）',
   },
 ]
 
@@ -379,20 +389,53 @@ export const DESCRIPTION_EXPECTED = [
     description: '帶你為 Node.js 專案撰寫 Dockerfile 與 .dockerignore，釐清 RUN 與 CMD 差異，建立 Docker Image、對應 port 並啟動容器，最後補充容器化概念與 Docker 常見指令。',
     reason: '站長 2026-12-25 同意（blog-old-articles）：凍結的描述截自開頭的介紹，那段寫的是隔天那一篇的內容，換成這一篇的（Neon 定稿）',
   },
+  {
+    url: '/development/2023/09/26/newebay/',
+    description: '介紹藍新金流測試站的申請流程，取得商店 ID、HashKey、HashIV 等串接金鑰，並搭配 Node.js 範例程式碼填寫 .env 設定，部署到雲端伺服器後進行測試。',
+    reason: '等站長按（blog-15-fixes，字照對照頁）：搬站時存下來的說明以過期的「影片會在活動開始後發布」開頭，換成這一篇自己的',
+  },
+  {
+    url: '/development/2023/09/28/aws-s3/',
+    description: 'AWS S3 是雲端靜態檔案的儲存服務，本篇介紹建立 IAM 帳號、S3 Bucket 以及權限設置，並附上 Node.js 上傳圖片的完整範例連結。開始前請先準備 AWS 帳號，並綁定信用卡。',
+    reason: '等站長按（blog-15-fixes，字照對照頁）：搬站時存下來的說明以過期的「影片會在活動開始後發布」開頭，換成這一篇自己的',
+  },
+  {
+    url: '/development/2023/09/29/fireabase-storage/',
+    description: '相對於 AWS S3，Firebase Storage 的設定、管理更加容易，相當適合小型專案使用。本篇介紹建立專案、取得私密金鑰以及調整規則的流程，並附上 Node.js 上傳圖片的完整範例連結。',
+    reason: '等站長按（blog-15-fixes，字照對照頁）：搬站時存下來的說明以過期的「影片會在活動開始後發布」開頭，換成這一篇自己的',
+  },
+  {
+    url: '/development/2023/10/03/unbuntu-and-pm2/',
+    description: '從零開始介紹如何在 Ubuntu 虛擬主機上部署 Node.js 服務，包含 Node.js 及 PM2 環境建置、從 GitHub 上 clone 專案並執行，以及如何使用 PM2 管理 Node.js 專案。',
+    reason: '等站長按（blog-15-fixes，字照對照頁）：搬站時存下來的說明以過期的「影片會在活動開始後發布」開頭，換成這一篇自己的',
+  },
+  {
+    url: '/development/2023/10/04/nodejs-github-action/',
+    description: '介紹如何使用 GitHub Action 部署 Node.js 專案至虛擬主機上，包含建立 SSH 公私鑰，將公鑰加入主機、私鑰加入儲存庫的 secrets，以及撰寫 deploy.yml，虛擬主機則使用 PM2 進行管理。',
+    reason: '等站長按（blog-15-fixes，字照對照頁）：搬站時存下來的說明以過期的「影片會在活動開始後發布」開頭，換成這一篇自己的',
+  },
+  {
+    url: '/development/2023/10/08/ubuntu-docker/',
+    description: '介紹如何在 Ubuntu 上安裝 Docker 環境並部署 Node.js 專案，包含使用 SCP 指令從本地端上傳 Docker Image，以及伺服器 Docker Daemon 未啟動的解決方式。',
+    reason: '等站長按（blog-15-fixes，字照對照頁）：搬站時存下來的說明以過期的「影片會在活動開始後發布」開頭，換成這一篇自己的',
+  },
+  {
+    url: '/development/2023/10/14/traefik/',
+    description: '介紹如何在 Ubuntu 上使用 Docker 運行 Traefik，並搭配 Cloudflare 設定 Traefik Dashboard，說明 SSL 憑證的設定，再部署 Node.js 專案，在同一台主機上進行多應用配置。',
+    reason: '等站長按（blog-15-fixes，字照對照頁）：搬站時存下來的說明以過期的「影片會在活動開始後發布」開頭，換成這一篇自己的',
+  },
+  {
+    url: '/development/2021/09/14/js-console/',
+    description: 'JavaScript console 運用技巧，精選 8 招讓你除錯更高效，除了 console.log 之外還有 console.table、group、time、dir 等實用語法，提升前端除錯效率。',
+    reason: '等站長按（blog-15-fixes，字照對照頁）：說明寫了 assert，文章裡沒有，換成有寫的 dir',
+  },
 ]
 
 /**
  * 開頭第一句換掉、沒有 description 的舊文：{ url, excerpt, reason }。excerpt 寫死核對過的整段卡片摘要。這裡跟其他篇一樣不計空白與標點寫法，逐字的比對在 cards.test.mjs。
  */
-const VIDEO_READY = '等站長按（blog-12-fixes，字照對照頁）：2023 年鐵人賽文章的開頭寫「影片會在活動開始後發布」，影片早就發布了，換成「可以搭配影片一起看」；其他字不動，只是長度上限往後多帶一兩個字'
 export const EXCERPT_EXPECTED = [
-  { url: '/development/2023/09/26/newebay/', excerpt: '這是鐵人賽相關文章，可以搭配影片一起看 藍新金流官方正式網站： https://www.newebpay.com/ 藍新金流測試站： https://cwww.…', reason: VIDEO_READY },
-  { url: '/development/2023/09/28/aws-s3/', excerpt: '這是鐵人賽相關文章，可以搭配影片一起看 AWS S3 是雲端靜態檔案的儲存服務，簡單來說就是能夠把圖片、影片等上傳後不太會更動的檔案進行上傳，接下來用戶在觀看時…', reason: VIDEO_READY },
-  { url: '/development/2023/09/29/fireabase-storage/', excerpt: '這是鐵人賽相關文章，可以搭配影片一起看 我很喜歡使用 Firebase Storage，相對於 AWS S3 來說，Firebase Storage 的設定、管…', reason: VIDEO_READY },
-  { url: '/development/2023/10/03/unbuntu-and-pm2/', excerpt: '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「租賃虛擬主機，並且部署 Node.js 服務」，因為會從零開始建置，因此本篇文章會包含以下文章： 1…', reason: VIDEO_READY },
-  { url: '/development/2023/10/04/nodejs-github-action/', excerpt: '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「使用 GitHub Action 部署專案至虛擬主機上」，虛擬主機會使用 PM2 來進行管理，整個流…', reason: VIDEO_READY },
-  { url: '/development/2023/10/08/ubuntu-docker/', excerpt: '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「如何在 Ubuntu 環境上加入 Docker 環境，並且部署 Node.js 專案」，建議對於指令…', reason: VIDEO_READY },
-  { url: '/development/2023/10/14/traefik/', excerpt: '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「如何在 Ubuntu 環境上加入 Traefik 工具，並且搭配 Cloudflare 進行多應用配…', reason: VIDEO_READY },
+  { url: '/css/2017/03/22/css-grid-layout/', excerpt: 'CSS grid 在最近 Chrome 更新已經慢慢開始支援 (就是還很久才會完全支援的意思)，開始之前還是來介紹一些語法。 與 CSS Flex 一樣，CSS…', reason: '等站長按（blog-15-fixes，字照對照頁）：第一句的錯字 gird 改成 grid' },
 ]
 
 /** 改標題的舊文，要站長點頭：{ url, from, title, reason }。from 是基準的標題；網址、標題 id 照舊不能動，其他文章的標題仍要跟基準逐字相同 */
@@ -452,6 +495,10 @@ export const PROFILE_EXPECTED = [
   { url: '/development/2019/11/23/ten-mins-learn-markdown/', field: 'lists', reason: '等站長按（blog-16-fixes，字照對照頁）：示範結果從 3 開始，跟上面的範例對不起來，改成從 1 開始' },
   { url: '/development/2019/12/01/vscode-chinese/', field: 'inlineCode', reason: '等站長按（blog-16-fixes，字照對照頁）：指令寫完整名稱 configure display language' },
   { url: '/development/2020/10/12/frosted-glass/', field: 'pre', reason: '等站長按（blog-16-fixes，字照對照頁）：多一段把 backdrop-filter 移到 ::before 的範例' },
+  { url: '/css/2013/08/24/css-transtion-speed/', field: 'inlineCode', reason: '等站長按（blog-15-fixes，字照對照頁）：更新註記裡的 Compass 寫法與現在的 CSS 寫法' },
+  { url: '/development/2020/09/27/why-this/', field: 'inlineCode', reason: '等站長按（blog-15-fixes，字照對照頁）：更新註記裡的 setup()、this、data、methods' },
+  { url: '/development/2021/09/14/js-console/', field: 'inlineCode', reason: '等站長按（blog-15-fixes，字照對照頁）：補充說明裡的 console.log' },
+  { url: '/tools/2015/04/09/zeplin-intro/', field: 'inlineCode', reason: '等站長按（blog-15-fixes，字照對照頁）：更新註記裡的快速鍵' },
 ]
 
 /** 一定要是 ads: false 的頁（計畫「網站地圖」、docs/architecture/ads.md），front matter 的 ads: false 被拿掉時 audit 擋下 */
