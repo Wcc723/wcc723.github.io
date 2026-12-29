@@ -499,6 +499,7 @@ export const PROFILE_EXPECTED = [
   { url: '/development/2020/09/27/why-this/', field: 'inlineCode', reason: '等站長按（blog-15-fixes，字照對照頁）：更新註記裡的 setup()、this、data、methods' },
   { url: '/development/2021/09/14/js-console/', field: 'inlineCode', reason: '等站長按（blog-15-fixes，字照對照頁）：補充說明裡的 console.log' },
   { url: '/tools/2015/04/09/zeplin-intro/', field: 'inlineCode', reason: '等站長按（blog-15-fixes，字照對照頁）：更新註記裡的快速鍵' },
+  { url: '/css/2017/07/21/css-flex/', field: 'img', reason: '等站長按（blog-flex-image，圖與字照對照頁）：justify-content 的圖重畫，space-around 兩端的空白改對、多一條 space-evenly，換新檔名' },
 ]
 
 /** 一定要是 ads: false 的頁（計畫「網站地圖」、docs/architecture/ads.md），front matter 的 ads: false 被拿掉時 audit 擋下 */
