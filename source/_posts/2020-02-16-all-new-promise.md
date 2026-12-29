@@ -62,7 +62,7 @@ console.log('程式碼結束');
 
 雖然在上段的原始碼中，setTimeout 所定義的時間為 0，但因為是屬於非同步事件，因此還是會在其他原始碼運行完以後才執行。
 
-在 Ajax 的行為中也是一樣，當需要**確保擷取到遠端資料才繼續往下執行時**，如果程式碼是依序撰寫的方式，就會無法正確呈現資料，以下範例我們使用 Promise base 的 Ajax 函式庫 axios 進行一下錯誤的示範：
+在 Ajax 的行為中也是一樣，當需要**確保擷取到遠端資料才繼續往下執行時**，如果程式碼是依序撰寫的方式，就會無法正確呈現資料，以下範例我們使用 Promise base 的 Ajax 函式庫 axios 進行一下錯誤的示範（想自己試的話，要先在 HTML 載入 axios：`<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>`）：
 
 與上述的概念是相同的，Ajax 本身也是屬於非同步的行為。在一開始先定義了一個 data 物件，中間段落使用 axios 嘗試取得遠端資料，後面的緊接的 `console.log(data);` 呈現的依然是一開始定義的物件，並不會是 Ajax 取得的資料。
 
@@ -201,7 +201,7 @@ promise()
   })
 ```
 
-在大部分情況下，開發者習慣僅使用 `.then()` 來取得成功的結果，失敗的部分交由 `catch(onRejected)` 來處理，這兩種寫法差異很小。
+在大部分情況下，開發者習慣僅使用 `.then()` 來取得成功的結果，失敗的部分交由 `catch(onRejected)` 來處理。這兩種寫法有一個差別：`then` 裡面的程式碼自己出錯時，寫在後面的 `catch` 接得到，寫成 `then` 的第二個參數則接不到。
 
 ```js
 // promise.then(onFulfilled);
@@ -259,7 +259,7 @@ promise(1)
 
 `then`、`catch` 都可以透過進行鏈接，上述也有提到 `then` 同時也能接收失敗的結果，在此用圖示表示兩者在執行上不同的結果。
 
-不使用 `then` 接收失敗：無論在哪一個階段遇到 reject 時，接下來會直接跳到 `catch`，在其後的 `then` 都不會執行。另外提一下：`catch` 依然可以使用 `return` 繼續串接（實戰中很少這樣寫）。
+不使用 `then` 接收失敗：無論在哪一個階段遇到 reject 時，接下來會直接跳到 `catch`，中間的 `then` 都不會執行。另外提一下：`catch` 依然可以使用 `return` 繼續串接（實戰中很少這樣寫）。
 
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F202002%2F3484D2DC-3CF9-4292-B019-C7D76C448F13.png?alt=media&token=3e68ed68-cbc0-4be2-88ca-c24d31c5e07e)
 
@@ -344,10 +344,10 @@ get('https://jsonplaceholder.typicode.com/todos/1')
 
 
 ## Promise 方法
-最後，介紹 Promise 中其它的方法，就 Promise 的物件下，展開後可以看到以下方法：
+最後，介紹 Promise 中其它的方法，就 Promise 的物件下，展開後可以看到以下方法（現在還多了 `allSettled`、`any`、`try`、`withResolvers`）：
 
 - Promise API
-	- all -> 多個 Promise 行為同時執行，全部完成後統一回傳。
+	- all -> 傳入多個 Promise，全部成功後統一回傳，有一個失敗就算失敗。
 	- race -> 多個 Promise 同時執行，但僅回傳第一個完成的。
 	- Promise.reject, Promise.resolve -> 定義 Fulfilled 或 Rejected 的 Promise 物件。
 
@@ -366,7 +366,7 @@ function promise(num, time = 500) {
 
 ### Promise.all
 
-透過陣列的形式傳入多個 promise 函式，在全部執行完成後回傳**陣列結果**，陣列的結果順序與一開始傳入的一致。
+透過陣列的形式傳入多個 Promise 物件，在全部成功後回傳**陣列結果**，陣列的結果順序與一開始傳入的一致。
 
 ```js
 Promise.all([promise(1), promise(2), promise(3, 3000)])
@@ -375,11 +375,11 @@ Promise.all([promise(1), promise(2), promise(3, 3000)])
   });
 ```
 
-這個方法很適合用在多支 API 要一起執行，並確保全部完成後才進行其他工作時。
+這個方法很適合用在多支 API 要一起執行，並確保全部成功後才進行其他工作時。只要其中一個失敗，整個 `Promise.all` 就算失敗，上面 `then` 裡的函式不會執行，要在後面接 `catch` 處理失敗；如果不管成功失敗都想拿到結果，可以改用 `Promise.allSettled`。
 
 ### Promise.race
 
-透過陣列的形式傳入多個 promise 函式，只要其中一個先有結果（無論成功或失敗）就會回傳**單一結果**，不會等待其它的執行完成，以下範例來說就會回傳 `promise(1)` 的結果。
+透過陣列的形式傳入多個 Promise 物件，只要其中一個先有結果（無論成功或失敗）就會回傳**單一結果**，不會等待其它的執行完成，以下範例來說就會回傳 `promise(1)` 的結果。
 
 ```js
 Promise.race([promise(1), promise(2), promise(3, 3000)]).then(res => {
@@ -414,7 +414,7 @@ result.then(res => {
 }, res => {
   console.log(res); // 只有此段會出現結果
 });
-// rejected result
+// result
 ```
 
 注意：`Promise.reject` 是直接定義結果，無論傳入的是否為 Promise 物件；而 `Promise.resolve` 如果傳入的是 Promise 物件，則會沿用該 Promise 的結果，並不一定是成功。

@@ -196,8 +196,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2019/12/01/vscode-chinese/',
-    min: 0.92,
-    reason: '2026-12-24 體驗巡檢 blog-2：切換語系的提示，按鈕名稱從 Yes 改成 Change Language and Restart（VS Code 後來改名），並註明圖是舊版；第三張圖換回 2020-12-13 搬圖時寫錯的 vscode_03.png；站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：手動切換第 3 步補上會自動安裝、要按 Restart，內文短，相似度 0.96 變 0.92',
+    min: 0.8,
+    reason: '2026-12-24 體驗巡檢 blog-2：切換語系的提示，按鈕名稱從 Yes 改成 Change Language and Restart（VS Code 後來改名），並註明圖是舊版；第三張圖換回 2020-12-13 搬圖時寫錯的 vscode_03.png；站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：手動切換第 3 步補上會自動安裝、要按 Restart，內文短，相似度 0.96 變 0.92；等站長按（blog-16-fixes，字照對照頁）：補上第一次開啟的登入視窗、指令的完整名稱、怎麼換回英文版（內文短，加幾句就低於門檻）',
   },
   {
     url: '/development/2021/10/04/css-animation/',
@@ -236,13 +236,13 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2020/02/16/all-new-promise/',
-    min: 0.965,
-    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：new Promise() 補上要傳入的函式，race、resolve 的說明改正，開發者工具的欄位名稱換新，加兩則註記；等站長按（blog-12-fixes，字照對照頁）：範例的 reject 帶狀態碼，補上連不到主機的 onerror',
+    min: 0.945,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：new Promise() 補上要傳入的函式，race、resolve 的說明改正，開發者工具的欄位名稱換新，加兩則註記；等站長按（blog-12-fixes，字照對照頁）：範例的 reject 帶狀態碼，補上連不到主機的 onerror；等站長按（blog-16-fixes，字照對照頁）：先載入 axios、catch 與 then 第二個參數的差別、Promise.all 有一個失敗就算失敗',
   },
   {
     url: '/development/2020/10/04/js-array-methods/',
-    min: 0.96,
-    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：內文與目錄文字的 include() 改 includes()（標題與 id 不動），pop()、splice() 的說明改正，提醒範例前重貼初始資料',
+    min: 0.94,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：內文與目錄文字的 include() 改 includes()（標題與 id 不動），pop()、splice() 的說明改正，提醒範例前重貼初始資料；等站長按（blog-16-fixes，字照對照頁）：splice 可以插入值，補上 toReversed()、toSpliced()',
   },
   {
     url: '/development/2020/03/01/puppeteer/',
@@ -256,8 +256,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2020/12/13/vscode-extension/',
-    min: 0.97,
-    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：已下架的套件拿掉失效網址，加一則註記',
+    min: 0.935,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：已下架的套件拿掉失效網址，加一則註記；等站長按（blog-16-fixes，字照對照頁）：第一次安裝會問是否信任發行者、內建瀏覽器、Excel Viewer 改名，補上 Polacode 的網址',
   },
   {
     url: '/development/2021/04/11/vscode-eslint-prettier/',
@@ -271,8 +271,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2023/10/11/portainer/',
-    min: 0.88,
-    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：改用 :lts 映像檔與 9443，補 setup token、密碼長度、逾時處理（內文短，加幾句就低於門檻）',
+    min: 0.84,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：改用 :lts 映像檔與 9443，補 setup token、密碼長度、逾時處理（內文短，加幾句就低於門檻）；等站長按（blog-16-fixes，字照對照頁）：範例映像檔換成還在的那一個，補上 port 怎麼填、完成後開哪個網址、重啟策略的說明',
   },
   {
     url: '/development/2020/03/25/import-export/',
@@ -286,8 +286,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2026/07/07/anthropic-loop-engineering/',
-    min: 0.96,
-    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：加兩則註記：routine 的新名稱、雲端排程的頻率與 Auto mode 的限制',
+    min: 0.95,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：加兩則註記：routine 的新名稱、雲端排程的頻率與 Auto mode 的限制；等站長按（blog-16-fixes，字照對照頁）：評估模型只看得到對話裡的內容、/loop 會停的情況、動態工作流的方案',
   },
   {
     url: '/css/2013/08/24/css-transtion-speed/',
@@ -296,18 +296,18 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/css/2017/07/21/css-flex/',
-    min: 0.95,
-    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：align-content 補上排的是行跟行、為什麼寫了沒反應；等站長按（blog-12-fixes，字照對照頁）：flex 只寫一個數字時 flex-basis 會變成 0%；兩處「縮放」改成伸展、收縮',
+    min: 0.92,
+    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：align-content 補上排的是行跟行、為什麼寫了沒反應；等站長按（blog-12-fixes，字照對照頁）：flex 只寫一個數字時 flex-basis 會變成 0%；兩處「縮放」改成伸展、收縮；等站長按（blog-16-fixes，字照對照頁）：外元件屬性補上 align-content 與 gap，margin-left: auto 推到右邊、order 由小到大排',
   },
   {
     url: '/javascript/2017/12/20/javascript-es6-let-const/',
-    min: 0.96,
-    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：const 是不能重新賦值，範例換成重新賦值的錯誤；補上先用 const 的習慣',
+    min: 0.915,
+    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：const 是不能重新賦值，範例換成重新賦值的錯誤；補上先用 const 的習慣；等站長按（blog-16-fixes，字照對照頁）：支援度改成現在的情況、在 Console 練習前先重新整理、宣告前取用的錯誤',
   },
   {
     url: '/development/2019/11/23/ten-mins-learn-markdown/',
-    min: 0.945,
-    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：數字子項目緊接上一行時要從 1. 開始；等站長按（blog-12-fixes，字照對照頁）：只按一次 Enter 不會換行、數字清單子項目要對齊、圖片中括號是替代文字',
+    min: 0.925,
+    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：數字子項目緊接上一行時要從 1. 開始；等站長按（blog-12-fixes，字照對照頁）：只按一次 Enter 不會換行、數字清單子項目要對齊、圖片中括號是替代文字；等站長按（blog-16-fixes，字照對照頁）：# 後面要空一格、分隔線上方要空行、表格與強調符號的提醒，示範的標號與錯字改正',
   },
   {
     url: '/development/2020/10/01/about-ajax-2/',
@@ -316,18 +316,23 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2020/10/12/frosted-glass/',
-    min: 0.955,
-    reason: '等站長按（blog-12-fixes，字照對照頁）：背景要透明或半透明才看得到，加一則支援度註記（內文短，加幾句就低於門檻）',
+    min: 0.865,
+    reason: '等站長按（blog-12-fixes，字照對照頁）：背景要透明或半透明才看得到，加一則支援度註記（內文短，加幾句就低於門檻）；等站長按（blog-16-fixes，字照對照頁）：外層已經有 backdrop-filter 時的限制與解法，多一段 CSS 範例（內文短，加幾句就低於門檻）',
   },
   {
     url: '/development/2023/09/26/newebay/',
-    min: 0.945,
-    reason: '等站長按（blog-12-fixes，字照對照頁）：開頭那句換掉，補上通知網址要用公開網址（內文短，加幾句就低於門檻）',
+    min: 0.87,
+    reason: '等站長按（blog-12-fixes，字照對照頁）：開頭那句換掉，補上通知網址要用公開網址（內文短，加幾句就低於門檻）；等站長按（blog-16-fixes，字照對照頁）：環境變數的說明：手冊版本、回傳與通知網址的例子、正式機網址',
   },
   {
     url: '/javascript/2017/12/24/javascript-spread-operator/',
-    min: 0.955,
-    reason: '等站長按（blog-12-fixes，字照對照頁）：加一則註記：... 現在也可以用在物件上',
+    min: 0.94,
+    reason: '等站長按（blog-12-fixes，字照對照頁）：加一則註記：... 現在也可以用在物件上；等站長按（blog-16-fixes，字照對照頁）：console.log 的實際輸出、淺拷貝的限制，for...in 改成 for',
+  },
+  {
+    url: '/javascript/2017/06/29/es6-native-array/',
+    min: 0.96,
+    reason: '等站長按（blog-16-fixes，字照對照頁）：reduce 沒給初始值時的結果、嚴格模式與箭頭函式的 this',
   },
 ]
 
@@ -443,6 +448,10 @@ export const PROFILE_EXPECTED = [
   { url: '/javascript/2017/12/20/javascript-es6-let-const/', field: 'inlineCode', reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：補上先用 const 的習慣，拿掉「無法再使用 let、const 做調整」' },
   { url: '/development/2020/10/12/frosted-glass/', field: 'inlineCode', reason: '等站長按（blog-12-fixes，字照對照頁）：半透明背景的寫法與註記裡的 backdrop-filter' },
   { url: '/development/2023/09/26/newebay/', field: 'inlineCode', reason: '等站長按（blog-12-fixes，字照對照頁）：補上通知網址不能指定 :3000 的提醒' },
+  { url: '/css/2017/07/21/css-flex/', field: 'lists', reason: '等站長按（blog-16-fixes，字照對照頁）：外元件屬性多了 align-content、gap 兩項' },
+  { url: '/development/2019/11/23/ten-mins-learn-markdown/', field: 'lists', reason: '等站長按（blog-16-fixes，字照對照頁）：示範結果從 3 開始，跟上面的範例對不起來，改成從 1 開始' },
+  { url: '/development/2019/12/01/vscode-chinese/', field: 'inlineCode', reason: '等站長按（blog-16-fixes，字照對照頁）：指令寫完整名稱 configure display language' },
+  { url: '/development/2020/10/12/frosted-glass/', field: 'pre', reason: '等站長按（blog-16-fixes，字照對照頁）：多一段把 backdrop-filter 移到 ::before 的範例' },
 ]
 
 /** 一定要是 ads: false 的頁（計畫「網站地圖」、docs/architecture/ads.md），front matter 的 ads: false 被拿掉時 audit 擋下 */

@@ -26,7 +26,7 @@ updated: 2026-12-31
 
 ## 在 Ubuntu 上安裝 Portainer 環境
 
-在安裝 Portainer 前，請確保已經有先安裝 Docker 環境，如果還沒安裝可以先參考 [本篇文章：在 Ubuntu 上加入 Docker 環境並部署 Node.js 專案](https://www.casper.tw/development/2023/10/08/ubuntu-docker/)，Portainer 是一個開源的容器管理工具，可以讓您輕鬆管理 Docker 或 Kubernetes，不過本系列文章只會聚焦在 Docker 上。
+在安裝 Portainer 前，請確保已經有先安裝 Docker 環境（Ubuntu 上不要用 snap 安裝，官方提醒可能會有相容問題），如果還沒安裝可以先參考 [本篇文章：在 Ubuntu 上加入 Docker 環境並部署 Node.js 專案](https://www.casper.tw/development/2023/10/08/ubuntu-docker/)，Portainer 是一個開源的容器管理工具，可以讓您輕鬆管理 Docker 或 Kubernetes，不過本系列文章只會聚焦在 Docker 上。
 
 以下是在遠端 Ubuntu 伺服器上安裝 Portainer 的步驟：
 
@@ -75,10 +75,10 @@ sudo docker logs portainer
 
 2. 在 Image 中輸入 Docker Hub 上的映像檔名稱
 ![Portainer 介面中，可直接輸入 Docker hub 上的映像檔名稱](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F%E6%88%AA%E5%9C%96%202023-10-08%2009.49.59.png?alt=media&token=21061eea-440f-45a1-b397-f08b82906b10)
-> 注意：路徑中請不要帶入空白鍵，例如：`casper723/nodejs-docker`，而不是 `casper723 / nodejs-docker`
+> 注意：路徑中請不要帶入空白鍵，例如：`casper723/ironman-app-2023-amd64`，而不是 `casper723 / ironman-app-2023-amd64`。還沒有自己的映像檔，也可以先用這個來練習
 
 
-3. 輸入 network、port、volume 等設定，最後按下 Deploy the container 就可以完成部署了
+3. 輸入 network、port、volume 等設定（以上面的映像檔來說，先按下 Map additional port，host 填 `8080`、container 填 `3000`），最後按下 Deploy the container 就可以完成部署了，完成後開啟 `http://伺服器IP:8080` 就能看到畫面
 ![Portainer：輸入 port 對應](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F%E6%88%AA%E5%9C%96_2023-10-08_09_51_31.png?alt=media&token=fd282b0b-79a5-4f49-a04a-a9d7809c4518)
 
 
@@ -98,7 +98,7 @@ sudo docker logs portainer
 
 ![Portainer Logs 操作](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F%E6%88%AA%E5%9C%96_2023-10-08_09_54_14.png?alt=media&token=d5505bff-3161-4097-971a-1d2a59a35c6f)
 
-然後再重啟策略上，先前必須在建置 container 時，就要設定重啟策略，但是透過 Portainer 就可以直接在介面上設定，回到 Container 的頁面，在下方就能看到 Restart policies 的設定。接下來直接下拉選擇後，按下 Update 就可以完成設定了。
+然後在重啟策略上，用指令的話，建好的 container 要再執行 `docker update --restart=always 容器名稱` 才能調整，但是透過 Portainer 就可以直接在介面上設定，回到 Container 的頁面，在下方就能看到 Restart policies 的設定。接下來直接下拉選擇後，按下 Update 就可以完成設定了。
 
 ![Portainer 重啟策略調整（Restart policies）](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F%E6%88%AA%E5%9C%96%202023-10-08%2010.04.39.png?alt=media&token=5510ff98-65f4-4a44-9c10-dde485e14480)
 

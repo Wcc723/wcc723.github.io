@@ -10,7 +10,7 @@ jsdemo:
 thumbnail: https://img.casper.tw/posts/2026-07-07-anthropic-loop-engineering/cover.png
 photo: 
 published: true
-updated: 2026-12-24
+updated: 2026-12-31
 ---
 
 最近 Loop Engineering 這個詞非常的火紅，那 Anthropic 也推出一篇文章，專門在介紹 Claude Code 如何做到 Loop Engineering。
@@ -92,6 +92,8 @@ updated: 2026-12-24
 
 當你定義了成功標準，Claude 就不必自行判斷什麼叫「夠好」而提早結束 loop。每當 Claude 想停下來，一個評估模型（evaluator model）會檢查你的條件，若未達成就把它送回去繼續做，直到達成目標或用完你設定的回合數。
 
+> 2026/12 更新：評估模型只看得到對話裡出現過的內容，不會自己去跑測試，所以條件要寫成 Claude 做完會顯示出來的結果，例如「執行 `npm test` 並列出結果，直到全部通過」。
+
 這也是為什麼**確定性的標準**特別有效，例如「通過幾個測試」或「達到某個分數門檻」。
 
 範例：
@@ -116,6 +118,8 @@ updated: 2026-12-24
 ```
 
 `/loop` 跑在你自己的電腦上，所以你關機它就停了。你可以用 `/schedule` 建立一個 routine（現在稱為雲端排程任務），把 loop 搬到雲端。
+
+> 2026/12 更新：不只關機，關掉終端機或結束對話，`/loop` 也會停（把對話移到背景執行則會繼續）；就算一直開著，像 `/loop 5m` 這種固定間隔的任務，30 天後也會到期。
 
 ## 4. 主動式 Loop（Proactive）
 
@@ -142,7 +146,7 @@ updated: 2026-12-24
 /schedule every hour: check the project-feedback channel for bug reports. /goal: don't stop until every report found this run is triaged, actioned, and responded to. When fixing a bug, use a workflow to explore three solutions in parallel worktrees and have a judge adversarially review them.
 ```
 
-> 2026/12 更新：以目前官方文件來看，雲端排程任務最快每小時執行一次（前面 `/loop 5m` 這樣的間隔無法直接搬過去），另外使用 Auto mode 時，部分操作還是會停下來等確認。
+> 2026/12 更新：以目前官方文件來看，雲端排程任務最快每小時執行一次（前面 `/loop 5m` 這樣的間隔無法直接搬過去），另外使用 Auto mode 時，部分操作還是會停下來等確認。動態工作流則是所有付費方案都能用了，Pro 方案要先到 `/config` 開啟。
 
 ## 維持程式碼品質
 

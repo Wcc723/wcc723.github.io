@@ -9,7 +9,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F201712%2F18_ironman_cover_17.png?alt=media&token=c2f9dfdc-35cc-4657-9ba7-b45388e126ff 
 published: true
-updated: 2026-12-27
+updated: 2026-12-31
 ---
 
 接下來本篇開始會介紹 ES6 語法，在很久之前聽到 ES6 這個名詞時我都是保持觀望的態度，裡面有許多語法讓我感覺的不是很真實，像是 `...`、`=>`、`class` 等等，這些看起來與現有的 JavaScript 很不搭嘎 :(。
@@ -18,7 +18,7 @@ ES6 許多語法與現有的觀念有很大的關係，其中也很大一部分�
 
 至於該不該了解(或學習) ES6？當然要，這已經是可以用在伺服器端(Node.js)及瀏覽器(Chrome)，就如同 CSS 中的 Flex 是非常好用的語法，在各大主流網站都可以看到他的蹤影，與其不斷的觀望，不如實際體驗一次才能了解。
 
-> 注意：目前還不是所有語法支援，詳細可參考 MDN 或 [Can I use](https://caniuse.com/#feat=promises)
+> 2026/12 更新：這篇寫於 2017 年，現在主流的瀏覽器都已經支援 `let`、`const`，可以放心使用。
 
 ## ES6 的變數：let
 
@@ -39,7 +39,7 @@ var mom = '老媽';
 })();
 ```
 
-將以上的 `var` 修改成 `let`。
+將以上的 `var` 修改成 `let`（如果是貼在 Console 練習，要先重新整理頁面，不然會出現 `Identifier 'mom' has already been declared`）。
 
 ```js
 // 將 var 改成 let
@@ -123,7 +123,7 @@ for (let i = 0; i < 10; i++) {
 除此之外，在先前有介紹過，var 在全域下的變數會直接再 `window` 上，可以在這裡使用 `console.log()` 看看兩者之間的差異：
 
 ```js
-// 這段宣告擇一執行
+// 這段宣告擇一執行，換另一個之前要先重新整理頁面
 var mom = "老媽";
 let mom = "老媽";
 console.log(window.mom);
@@ -132,6 +132,8 @@ console.log(window.mom);
 ```
 
 這也是 let 的一大特性，他並不會讓整個 `window` 物件掛上在全域環境所宣告的變數，對於愛乾淨不喜歡污染全域的開發者會是一大福音。
+
+另一個差異是取用的時機：在同一個 function 或 `{}` 裡，`var` 在宣告前取用會是 undefined，`let` 與 `const` 則會出現 `Cannot access 'ming' before initialization` 的錯誤。
 
 ## const
 

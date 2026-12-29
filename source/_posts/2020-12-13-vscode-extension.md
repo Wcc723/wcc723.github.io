@@ -9,7 +9,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fvscode.jpg?alt=media&token=4454d966-0526-44e6-b043-f488c2f97af4
 published: true
-updated: 2026-12-27
+updated: 2026-12-31
 ---
 
 工欲善其事，缺乏好工具必定壞脾氣。
@@ -24,6 +24,7 @@ updated: 2026-12-27
 錯誤：「你的 VSCode 怎麼有彩虹線條？」
 正確：「天啊，你的程式碼怎麼沒有彩虹線條？」
 
+> 2026/12 更新：現在第一次安裝某個第三方發行者的套件時，VSCode 會先詢問是否信任對方，確認來源可靠再按下 "Trust Publisher & Install"。
 
 ## Better Comment
 註解都灰灰的看不清楚嗎？
@@ -143,6 +144,8 @@ Your browser does not support the video tag.
 
 私心推薦：⭐⭐⭐⭐⭐
 
+> 2026/12 更新：如果只是要看單一 HTML 檔的畫面，現在在檔案上按右鍵，選擇 "Open in Integrated Browser" 就能直接看；需要用 localhost 開網頁時，再使用 Live Server。
+
 ## dash
 什麼方式搜尋文件最潮呢？
 
@@ -169,7 +172,7 @@ Your browser does not support the video tag.
 > 看起來簡單，但真的很實用的系列
 
 套件網址：
-- Excel Viewer: https://marketplace.visualstudio.com/items?itemName=GrapeCity.gc-excelviewer
+- Excel Viewer（現在改名為 Spreadsheet Viewer，已不再積極維護）: https://marketplace.visualstudio.com/items?itemName=GrapeCity.gc-excelviewer
 - PDF Viewer: https://marketplace.visualstudio.com/items?itemName=analytic-signal.preview-pdf
 - SVG Viewer(已下架): https://marketplace.visualstudio.com/items?itemName=cssho.vscode-svgviewer
 
@@ -203,3 +206,5 @@ Your browser does not support the video tag.
 ![](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F909E3086-A7C5-49D0-885F-63D4510BC6AC.png?alt=media&token=c51b9de4-5860-474e-a084-c7a63b6d15b3)
 
 > 在 Instagram 上，有露臉的照片比不露臉的照片更能獲得更多關注；有外框的程式碼也能受到更多人的閱讀（毫無證據的推論）。
+
+套件網址：https://marketplace.visualstudio.com/items?itemName=pnp.polacode

@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo:    https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F20170629.png?alt=media&token=2db01bf7-e82a-4d54-bd43-7cb17a53592d
 published: true
-updated: 2026-12-24
+updated: 2026-12-31
 ---
 
 陣列處理技巧是 JavaScript 中非常重要的一塊，現在框架大亂鬥的時代，框架基本上對於 DOM 的處理都有屬於自己一套良好的方法。只要能夠對於陣列資料操作熟悉，配合框架就能夠將開發效率更上層樓。
@@ -225,7 +225,7 @@ console.log(ans2); // false: 全部都不符合則為 false
 
 reduce() 和其他幾個差異就很大了，他可以與前一個回傳的值再次作運算，參數包含以下：
 
-- accumulator: 前一個參數，如果是第一個陣列的話，值是以另外傳入或初始化的值
+- accumulator: 前一次回傳的值，第一次執行時會拿後方傳入的初始值。如果沒有傳入，就會拿陣列的第一筆來當，並從第二筆開始算，像本篇這種物件陣列要加總時記得補上 `0`，不然會得到 `[object Object]2413` 這樣的結果
 - currentValue: 當前變數
 - currentIndex: 當前索引
 - array: 全部陣列
@@ -253,7 +253,7 @@ reduce() 的使用方法更為豐富，想認識更詳細可參考 [MDN](https:/
 
 ### 其它
 
-預設的陣列行為內的 this 是指向 window *(本篇中除了 reduce() 是傳入初始資料)*，如果要改，可以在 function 後傳入。
+預設的陣列行為內的 this 是指向 window，在嚴格模式或 ES Module（例如用 Vite 建立的專案）裡則是 undefined。如果要改，可以在 function 後傳入 *(reduce() 除外，它後方傳入的是初始資料，不能用來指定 this)*；箭頭函式沒有自己的 this，傳入也不會有作用。
 
 ```js
 // arr.forEach(function callback(currentValue, index, array) {
@@ -263,5 +263,5 @@ reduce() 的使用方法更為豐富，想認識更詳細可參考 [MDN](https:/
 var ans3 = people.forEach(function(item, index, array){
   console.log(this) // 這邊的 this 就會使用後方傳入的
   return item.age < 25
-}, people);         // 傳入的物件，替代 this，如果無則是 window
+}, people);         // 傳入的物件，替代 this，如果無則是 window（嚴格模式是 undefined）
 ```

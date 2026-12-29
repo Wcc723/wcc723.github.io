@@ -111,6 +111,24 @@ updated: 2026-12-31
   </div>
 </div>
 
+有一個例外要注意：如果外層已經有 `backdrop-filter`，裡面的區塊再加，就只能模糊外層裡的內容，碰不到外層後面的背景，例如毛玻璃導覽列裡的下拉選單，看起來就像沒有效果；`position: fixed` 的全螢幕選單也會被限制在導覽列的大小裡。遇到這種情況，把外層的特效改寫在 `::before` 就可以了：
+
+```css
+.navbar {
+  /* 已經是 sticky 或 fixed 的話，這行就不用加 */
+  position: relative;
+  z-index: 1;
+}
+.navbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* 沒有這行，導覽列的文字也會一起變模糊 */
+  z-index: -1;
+  backdrop-filter: blur(5px);
+}
+```
+
 ## 更多 backdrop-filter
 
 `backdrop-filter` 除了毛玻璃以外，亦有包含非常多的特效（就如同 Photoshop 一樣），語法列表如下：
@@ -125,6 +143,8 @@ updated: 2026-12-31
 - opacity: 透明度
 - sepia: 棕褐色
 - saturate: 飽和度
+
+其中陰影和透明度在下面這張背景圖上幾乎看不出變化，選了沒有反應是正常的。
 
 這裡也提供簡單的工具，便於大家瀏覽所有的特效效果。
 

@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Firon2020_19.jpg?alt=media&token=8d6a40c4-0b89-4e5c-b7cd-d512cc400264
 published: true
-updated: 2026-12-24
+updated: 2026-12-31
 ---
 
 本篇陣列方法是延伸過去寫的 [JavaScript 陣列處理方法](https://wcc723.github.io/javascript/2017/06/29/es6-native-array/)，目前的框架主流觀念都是「關注點分離」，框架主要都是負責畫面上的渲染；資料面完全交由給原生的 JS 處理，因此，對於資料處理的語法就需要有更高的掌握度。
@@ -84,9 +84,9 @@ console.log(array.pop()); // 小美
 
 
 ## Array.prototype.splice()
-`splice()` 可以移除指定位置、指定數量的陣列值，語法參考如下：
+`splice()` 可以移除指定位置、指定數量的陣列值，也可以在後方接著傳入要插入的值，例如 `array.splice(1, 0, '老媽')` 就是在索引 1 的位置插入老媽、不刪除任何值，語法參考如下：
 ```js
-splice(索引位置, 數量)
+splice(索引位置, 刪除數量, 要插入的值) // 要插入的值可以不寫
 ```
 
 以下範例來說就刪除了索引位置為 `1`（`'杰倫'`），並且刪除數量 1 的陣列值，因此結果就只有刪除 `'杰倫'`。
@@ -111,7 +111,7 @@ array.reverse();
 console.log(array); // ["小美", "漂亮阿姨", "杰倫", "小明"]
 ```
 
-> 額外說明：回傳結果為陣列的本身。
+> 額外說明：回傳結果為陣列的本身。如果不想動到原本的陣列，現在可以改用 `toReversed()`，`splice()` 也有對應的 `toSpliced()`。
 
 ## Array.prototype.concat()
 `concat` 與上述的不同，呼叫此語法時並不會直接操作原有的陣列。
