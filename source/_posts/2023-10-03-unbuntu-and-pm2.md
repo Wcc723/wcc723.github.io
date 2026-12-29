@@ -9,13 +9,14 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fnode-pm2.jpg?alt=media&token=05910b04-58c9-4cd0-a09b-648e9d6605aa
 published: true
+updated: 2026-12-31
 ---
 
 <div class="ratio ratio-16x9">
 <iframe width="100%" src="https://www.youtube.com/embed/e9Y4sWcwsn8" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
 </div>
 
-這是鐵人賽相關文章，影片會在活動開始後發布
+這是鐵人賽相關文章，可以搭配影片一起看
 
 本篇文章會介紹如何「租賃虛擬主機，並且部署 Node.js 服務」，因為會從零開始建置，因此本篇文章會包含以下文章：
 1. Ubuntu 環境建置：主要是準備 Node.js 及 PM2 環境

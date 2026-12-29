@@ -10,6 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Firon2020_27.jpg?alt=media&token=1249e1f4-1fb9-48e7-a4b5-c450022a46dc
 published: true
+updated: 2026-12-31
 ---
 
 
@@ -68,7 +69,9 @@ published: true
 
 ## backdrop-filter，一行就能搞定
 
-在 Chrome 76 版加入的新屬性 `backdrop-filter`，此屬性能夠將區塊內的背景統一加入特效，此語法就不需要用到偽元素，僅需要短短的一行即可搞定。
+在 Chrome 76 版加入的新屬性 `backdrop-filter`，此屬性能夠將區塊內的背景統一加入特效，此語法就不需要用到偽元素，僅需要短短的一行即可搞定。要注意這個區塊的背景必須是透明或半透明，例如 `background-color: rgba(255, 255, 255, .3)`，如果背景是實心的顏色，毛玻璃就會被蓋住。
+
+> 2026/12 更新：現在 Chrome、Edge、Firefox、Safari 都支援 `backdrop-filter` 了，2024 年 9 月之後的版本可以直接用。
 
 範例程式碼（就這樣而已）：
 ```css
@@ -89,7 +92,6 @@ published: true
 `backdrop-filter` 具有許多特點，除了能夠將圖片加上特效外，更嚴格來說它是將**整個區塊的下層**加上特效，只要在套用的區塊下都能運作。以下範例來說，於底部加上了一段文字，在 `hover` 後的視覺效果也能套用 `backdrop-filter` 的特效（在此使用 `invert`）。
 
 ```css
-<style>
 .backdrop-invert {
   transition: 1s all;
 }

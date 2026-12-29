@@ -9,13 +9,14 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2FArtboard%20Copy%2012.jpg?alt=media&token=ef9c6b6e-c510-4dce-a1c0-f1d08ccc6549
 published: true
+updated: 2026-12-31
 ---
 
 <div class="ratio ratio-16x9">
 <iframe width="100%" src="https://www.youtube.com/embed/H4GmskFhSJQ" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
 </div>
 
-這是鐵人賽相關文章，影片會在活動開始後發布
+這是鐵人賽相關文章，可以搭配影片一起看
 
 我很喜歡使用 Firebase Storage，相對於 AWS S3 來說，Firebase Storage 的設定、管理更加容易，而且還有提供每日免費額度，相當適合小型專案使用，而我的 Blog 圖片來說，絕大部分也都是上傳到 Firebase Storage。
 

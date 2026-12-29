@@ -10,14 +10,14 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fdocker-image.jpg?alt=media&token=895a087f-2b85-469d-8670-2c9fe663016b
 published: true
-updated: 2026-12-25
+updated: 2026-12-31
 ---
 
 <div class="ratio ratio-16x9">
 <iframe width="100%" src="https://www.youtube.com/embed/RsY5cCc9RGM" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
 </div>
 
-這是鐵人賽相關文章，影片會在活動開始後發布
+這是鐵人賽相關文章，可以搭配影片一起看
 
 本篇文章會介紹「如何用 Docker 打包 Node.js 專案，包含撰寫 Dockerfile、建立 Docker Image 並啟動容器」，建議對於指令操作有基本的經驗，以下是本文包含的流程：
 1. 建立 Dockerfile 以及產生 Docker Images

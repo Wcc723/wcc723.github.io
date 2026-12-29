@@ -216,8 +216,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2022/01/10/install-nvm/',
-    min: 0.75,
-    reason: 'nvm-windows 2026-09-02 出 2.0 整個重寫，安裝檔名與指令都換了，照舊文會裝不起來；改寫 Windows 的下載、安裝、指令對照（1.x 也留著）、.nvmrc，示範的 Node.js 16、14 換成還在維護的 26、24（Project 卡 ezhUTBaA，2026-12-23，決策 0027）',
+    min: 0.72,
+    reason: 'nvm-windows 2026-09-02 出 2.0 整個重寫，安裝檔名與指令都換了，照舊文會裝不起來；改寫 Windows 的下載、安裝、指令對照（1.x 也留著）、.nvmrc，示範的 Node.js 16、14 換成還在維護的 26、24（Project 卡 ezhUTBaA，2026-12-23，決策 0027）；等站長按（blog-12-fixes，字照對照頁）：Mac 先裝 Xcode 命令列工具、沒有 .zshrc 時先新增；.nvmrc 範例寫完整版本號，lts/* 另外說明',
   },
   {
     url: '/css/2017/03/22/css-grid-layout/',
@@ -236,8 +236,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2020/02/16/all-new-promise/',
-    min: 0.97,
-    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：new Promise() 補上要傳入的函式，race、resolve 的說明改正，開發者工具的欄位名稱換新，加兩則註記',
+    min: 0.965,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：new Promise() 補上要傳入的函式，race、resolve 的說明改正，開發者工具的欄位名稱換新，加兩則註記；等站長按（blog-12-fixes，字照對照頁）：範例的 reject 帶狀態碼，補上連不到主機的 onerror',
   },
   {
     url: '/development/2020/10/04/js-array-methods/',
@@ -266,8 +266,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2023/10/07/docker-container/',
-    min: 0.928,
-    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：Node.js 18 停止維護改 24，Dockerfile 檔名與 -f，映像檔名稱統一，背景執行保留 -p，加一則註記；站長 2026-12-25 同意（blog-old-articles），開頭的介紹與三個流程從隔天那一篇的改成這一篇的，相似度 0.9525 變 0.9287，所以 min 從 0.93 降到 0.928，只有這一篇',
+    min: 0.925,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：Node.js 18 停止維護改 24，Dockerfile 檔名與 -f，映像檔名稱統一，背景執行保留 -p，加一則註記；站長 2026-12-25 同意（blog-old-articles），開頭的介紹與三個流程從隔天那一篇的改成這一篇的，相似度 0.9525 變 0.9287，所以 min 從 0.93 降到 0.928，只有這一篇；等站長按（blog-12-fixes，字照對照頁）：開頭那句換掉',
   },
   {
     url: '/development/2023/10/11/portainer/',
@@ -281,8 +281,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2020/10/16/async-await/',
-    min: 0.97,
-    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：一般 <script> 才需要包 async function、新的錯誤訊息，加兩則註記',
+    min: 0.955,
+    reason: '2026-12-24 內容更正（Project 卡 ezhUlzAo，決策 0027）：一般 <script> 才需要包 async function、新的錯誤訊息，加兩則註記；等站長按（blog-12-fixes，字照對照頁）：await 暫停的是目前這個函式，不是 Promise，相關的幾句與註解一起改',
   },
   {
     url: '/development/2026/07/07/anthropic-loop-engineering/',
@@ -296,8 +296,8 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/css/2017/07/21/css-flex/',
-    min: 0.97,
-    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：align-content 補上排的是行跟行、為什麼寫了沒反應',
+    min: 0.95,
+    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：align-content 補上排的是行跟行、為什麼寫了沒反應；等站長按（blog-12-fixes，字照對照頁）：flex 只寫一個數字時 flex-basis 會變成 0%；兩處「縮放」改成伸展、收縮',
   },
   {
     url: '/javascript/2017/12/20/javascript-es6-let-const/',
@@ -306,13 +306,28 @@ export const TEXT_EXPECTED = [
   },
   {
     url: '/development/2019/11/23/ten-mins-learn-markdown/',
-    min: 0.97,
-    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：數字子項目緊接上一行時要從 1. 開始',
+    min: 0.945,
+    reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：數字子項目緊接上一行時要從 1. 開始；等站長按（blog-12-fixes，字照對照頁）：只按一次 Enter 不會換行、數字清單子項目要對齊、圖片中括號是替代文字',
   },
   {
     url: '/development/2020/10/01/about-ajax-2/',
     min: 0.96,
     reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：課程用的 API 回 500，加一則註記，改用公開的測試 API 練習',
+  },
+  {
+    url: '/development/2020/10/12/frosted-glass/',
+    min: 0.955,
+    reason: '等站長按（blog-12-fixes，字照對照頁）：背景要透明或半透明才看得到，加一則支援度註記（內文短，加幾句就低於門檻）',
+  },
+  {
+    url: '/development/2023/09/26/newebay/',
+    min: 0.945,
+    reason: '等站長按（blog-12-fixes，字照對照頁）：開頭那句換掉，補上通知網址要用公開網址（內文短，加幾句就低於門檻）',
+  },
+  {
+    url: '/javascript/2017/12/24/javascript-spread-operator/',
+    min: 0.955,
+    reason: '等站長按（blog-12-fixes，字照對照頁）：加一則註記：... 現在也可以用在物件上',
   },
 ]
 
@@ -359,6 +374,20 @@ export const DESCRIPTION_EXPECTED = [
     description: '帶你為 Node.js 專案撰寫 Dockerfile 與 .dockerignore，釐清 RUN 與 CMD 差異，建立 Docker Image、對應 port 並啟動容器，最後補充容器化概念與 Docker 常見指令。',
     reason: '站長 2026-12-25 同意（blog-old-articles）：凍結的描述截自開頭的介紹，那段寫的是隔天那一篇的內容，換成這一篇的（Neon 定稿）',
   },
+]
+
+/**
+ * 開頭第一句換掉、沒有 description 的舊文：{ url, excerpt, reason }。excerpt 寫死核對過的整段卡片摘要。這裡跟其他篇一樣不計空白與標點寫法，逐字的比對在 cards.test.mjs。
+ */
+const VIDEO_READY = '等站長按（blog-12-fixes，字照對照頁）：2023 年鐵人賽文章的開頭寫「影片會在活動開始後發布」，影片早就發布了，換成「可以搭配影片一起看」；其他字不動，只是長度上限往後多帶一兩個字'
+export const EXCERPT_EXPECTED = [
+  { url: '/development/2023/09/26/newebay/', excerpt: '這是鐵人賽相關文章，可以搭配影片一起看 藍新金流官方正式網站： https://www.newebpay.com/ 藍新金流測試站： https://cwww.…', reason: VIDEO_READY },
+  { url: '/development/2023/09/28/aws-s3/', excerpt: '這是鐵人賽相關文章，可以搭配影片一起看 AWS S3 是雲端靜態檔案的儲存服務，簡單來說就是能夠把圖片、影片等上傳後不太會更動的檔案進行上傳，接下來用戶在觀看時…', reason: VIDEO_READY },
+  { url: '/development/2023/09/29/fireabase-storage/', excerpt: '這是鐵人賽相關文章，可以搭配影片一起看 我很喜歡使用 Firebase Storage，相對於 AWS S3 來說，Firebase Storage 的設定、管…', reason: VIDEO_READY },
+  { url: '/development/2023/10/03/unbuntu-and-pm2/', excerpt: '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「租賃虛擬主機，並且部署 Node.js 服務」，因為會從零開始建置，因此本篇文章會包含以下文章： 1…', reason: VIDEO_READY },
+  { url: '/development/2023/10/04/nodejs-github-action/', excerpt: '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「使用 GitHub Action 部署專案至虛擬主機上」，虛擬主機會使用 PM2 來進行管理，整個流…', reason: VIDEO_READY },
+  { url: '/development/2023/10/08/ubuntu-docker/', excerpt: '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「如何在 Ubuntu 環境上加入 Docker 環境，並且部署 Node.js 專案」，建議對於指令…', reason: VIDEO_READY },
+  { url: '/development/2023/10/14/traefik/', excerpt: '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「如何在 Ubuntu 環境上加入 Traefik 工具，並且搭配 Cloudflare 進行多應用配…', reason: VIDEO_READY },
 ]
 
 /** 改標題的舊文，要站長點頭：{ url, from, title, reason }。from 是基準的標題；網址、標題 id 照舊不能動，其他文章的標題仍要跟基準逐字相同 */
@@ -412,6 +441,8 @@ export const PROFILE_EXPECTED = [
   { url: '/development/2020/10/01/about-ajax-2/', field: 'inlineCode', reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：更新註記裡的 axios.post、測試 API 的網址與資料' },
   { url: '/dns/2019/04/25/custom_name_server/', field: 'inlineCode', reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：SOA 的聯絡人換成 admin.example.com.，說明多一個 admin@example.com' },
   { url: '/javascript/2017/12/20/javascript-es6-let-const/', field: 'inlineCode', reason: '站長 2026-12-27 同意（blog-14-fixes，字照他看過的對照頁）：補上先用 const 的習慣，拿掉「無法再使用 let、const 做調整」' },
+  { url: '/development/2020/10/12/frosted-glass/', field: 'inlineCode', reason: '等站長按（blog-12-fixes，字照對照頁）：半透明背景的寫法與註記裡的 backdrop-filter' },
+  { url: '/development/2023/09/26/newebay/', field: 'inlineCode', reason: '等站長按（blog-12-fixes，字照對照頁）：補上通知網址不能指定 :3000 的提醒' },
 ]
 
 /** 一定要是 ads: false 的頁（計畫「網站地圖」、docs/architecture/ads.md），front matter 的 ads: false 被拿掉時 audit 擋下 */
@@ -1127,6 +1158,7 @@ export function checkLists(ctx) {
     compareWithNewPosts(c, u, [], postLinks(d.html), fresh, fresh.filter((x) => x.archives.includes(u)), '封存的文章連結')
   }
   for (const e of DESCRIPTION_EXPECTED) if (excerpts.has(e.url)) excerpts.set(e.url, cardExcerpt(e.description))
+  for (const e of EXCERPT_EXPECTED) if (excerpts.has(e.url)) excerpts.set(e.url, e.excerpt)
   // 每張卡的摘要跟基準同一篇的卡片摘要相同（計畫「文章卡片」：首頁和列表頁的卡片摘要跟基準相同）
   const badExcerpt = new Set()
   for (const d of ctx.pages.values()) {

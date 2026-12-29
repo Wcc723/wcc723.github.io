@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2FNVM.jpg?alt=media&token=a38ca452-71d3-4c5c-bcbd-6dc77e9d50e8
 published: true
-updated: 2026-12-27
+updated: 2026-12-31
 ---
 
 使用 NVM 已經是 Node.js 開發者必備的工具，它最大的用途在於可以輕鬆切換不同版本的 Node.js，尤其在後端的專案中，團隊需要統一的開發環境時可以精確切換到同一個 Node.js 子版本上，避免發生版本不同所發生的問題。
@@ -48,7 +48,7 @@ NVM 為 Node Version Manager 的縮寫，顧名思義就是「Node 版本管理�
 
 #### MacOS
 
-MacOS 則是使用指令進行安裝，打開「終端機」或自行安裝的「iTerm」等工具，輸入以下指令即可開始安裝，（安裝指令中的版本號請以官方 [repo 的最新 release](https://github.com/nvm-sh/nvm#installing-and-updating) 為準）。
+MacOS 則是使用指令進行安裝，打開「終端機」或自行安裝的「iTerm」等工具，全新的 Mac 請先輸入 `xcode-select --install` 裝好 Xcode 命令列工具，再輸入 `touch ~/.zshrc` 新增 zsh 的設定檔（原本就有的話，內容不會被改掉），接著輸入以下指令即可開始安裝，（安裝指令中的版本號請以官方 [repo 的最新 release](https://github.com/nvm-sh/nvm#installing-and-updating) 為準）。
 
 ```
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
@@ -63,7 +63,7 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 
 #### ☝️ zsh（建議）
 
-可以打開 `.zshrc` 加入以下片段後重啟（注意：`.zshrc` 通常在使用者根目錄下並且為隱藏檔，找到後使用任何文字編輯器打開編輯）。
+可以打開 `.zshrc` 加入以下片段後重啟（注意：`.zshrc` 通常在使用者根目錄下並且為隱藏檔，找到後使用任何文字編輯器打開編輯；如果沒有這個檔案，先輸入 `touch ~/.zshrc` 新增一個）。
 ```sh
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
@@ -141,13 +141,15 @@ nvm alias default 24
 ![使用 nvm use 切換當前命令列的 Node.js 版本](https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F4D13FD16-FB7C-4635-8211-E70A6C597F1C.png?alt=media&token=5f3c4ff3-8f9f-413e-b33c-ddf4848270a1)
 
 ## 用 .nvmrc 讓專案自動指定版本
-若希望團隊在同一個專案裡都使用相同的 Node.js 版本，可以在專案根目錄新增一個 `.nvmrc` 檔案，寫入要使用的版本，例如：
+若希望團隊在同一個專案裡都使用相同的 Node.js 版本，可以在專案根目錄新增一個 `.nvmrc` 檔案，寫入完整的版本號，例如：
 
 ```
-lts/*
+24.24.0
 ```
 
-之後在專案目錄下執行 `nvm use`，nvm 就會讀取 `.nvmrc` 自動切換到指定版本；其他成員 clone 專案後也只要 `nvm use` 就能對齊環境，避免「在我電腦上明明可以跑」的版本落差。
+之後在專案目錄下執行 `nvm use`（這裡是 Mac、Linux、WSL 版的用法，Windows 版看下面的說明），nvm 就會讀取 `.nvmrc` 自動切換到指定版本；其他成員 clone 專案後，第一次先輸入 `nvm install` 把那一版裝起來，之後只要 `nvm use` 就能對齊環境，避免「在我電腦上明明可以跑」的版本落差。
+
+在 Mac、Linux、WSL 上，`.nvmrc` 也可以寫 `lts/*`，不過它指的是當下最新的 LTS，不同時間安裝可能會裝到不同版本，團隊要完全一樣的話就不要用這個。
 
 Windows 版的部分，2.x 預設在執行 `node` 時就會自動讀 `.nvmrc`，不過那個版本要先裝好，預設不會自動安裝。還在用 1.x 的話沒有內建支援，要自己輸入 `nvm use` 加上版本號來切換。另外，2.x 官方文件列的格式只有版本號或版本範圍，沒有 `lts/*`，團隊裡有人用 Windows 時，`.nvmrc` 直接寫完整版本號（例如 `24.24.0`）就好。
 

@@ -9,13 +9,14 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fubuntu-docker.jpg?alt=media&token=3112bf6d-7951-458e-9def-b158a6c72609
 published: true
+updated: 2026-12-31
 ---
 
 <div class="ratio ratio-16x9">
 <iframe width="100%" src="https://www.youtube.com/embed/JocSDHOFNzw" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
 </div>
 
-這是鐵人賽相關文章，影片會在活動開始後發布
+這是鐵人賽相關文章，可以搭配影片一起看
 
 本篇文章會介紹如何「如何在 Ubuntu 環境上加入 Docker 環境，並且部署 Node.js 專案」，建議對於指令操作有基本的經驗，以下是本文包含的流程：
 1. 在 Ubuntu 上安裝 Docker 環境

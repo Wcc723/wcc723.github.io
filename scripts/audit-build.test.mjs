@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 import {
   checkImages,
   runAudit, formatReport, legacyUrlFix, expectedSitemap, expectedContentEntry, canonicalJson, atomEntries,
-  rootHasVpRaw, caseCollisions, callsHexo, loadBaseline, latestBaselineDir, NEW_URLS, INDEXNOW_KEY_URL, FIXED_ANCHORS, TEXT_EXPECTED, lostSentences, DESCRIPTION_EXPECTED, TEMPLATE_ALLOW, embedProblem, srcsetUrls,
+  rootHasVpRaw, caseCollisions, callsHexo, loadBaseline, latestBaselineDir, NEW_URLS, INDEXNOW_KEY_URL, FIXED_ANCHORS, TEXT_EXPECTED, lostSentences, EXCERPT_EXPECTED, DESCRIPTION_EXPECTED, TEMPLATE_ALLOW, embedProblem, srcsetUrls,
   DEMO_CSS_EXPECTED, PROFILE_EXPECTED, PROFILE_LABEL, PROFILE_SEQUENCE_LABEL, THEME_CHUNK_MAX, SIDEBAR_RELATED_MAX, regionsOf, prefetchLinksOf, metaChunkOf,
   CHECKS, CATEGORIES_FILE, siteHomeUrlRule, gaConfigsOf, unpublishedCopyProbes, mainTextWithoutForeign, expectedSiteHomeHead,
   toolsRegionProblems, previewLinkScriptsIn, PREVIEW_LINKS_TOKEN, ROBOTS_P3_LINE, expectedAtom, listFamilyOf,
@@ -628,7 +628,7 @@ test('整頁換稿的頁：keep 的句子少一句就找得出來，min 是 0 �
 })
 
 test('白名單：每條都有理由，指到的網址在基準裡；NEW_URLS 只放行計畫列的新網址', () => {
-  for (const e of [...TEXT_EXPECTED, ...TEMPLATE_ALLOW, ...PROFILE_EXPECTED, ...DESCRIPTION_EXPECTED, ...DEMO_CSS_EXPECTED]) {
+  for (const e of [...TEXT_EXPECTED, ...TEMPLATE_ALLOW, ...PROFILE_EXPECTED, ...DESCRIPTION_EXPECTED, ...EXCERPT_EXPECTED, ...DEMO_CSS_EXPECTED]) {
     assert.ok(e.reason && e.reason.length > 10, JSON.stringify(e))
     assert.ok(REAL.byUrl.has(encodeURI(e.url)), e.url)
   }

@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F202002%2Fimg-promise-Saint-Seiya.png?alt=media&token=6efc3208-ad24-41f7-a20d-bc8ddabaeef9
 published: true
-updated: 2026-12-27
+updated: 2026-12-31
 ---
 
 最近直播介紹如何串接開源資料，也剛好許多朋友詢問到 Ajax、Promise 相關的問題，因此重新撰寫一篇文來介紹 Promise，這篇文章也與過去形勢不太一樣，試著先將常見的問題放在前頭，接下來才開始介紹 Promise。
@@ -323,9 +323,11 @@ function get(url) {
         resolve(JSON.parse(req.response));
       } else {
         // 使用 reject 自訂失敗的結果
-        reject(new Error(req))
+        reject(new Error(`請求失敗：${req.status}`))
       }
     };
+    // 連不到主機時不會執行 onload，要另外處理
+    req.onerror = () => reject(new Error('連線失敗'));
     req.send();
   });
 }

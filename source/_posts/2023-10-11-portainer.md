@@ -10,14 +10,14 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fportainer.jpg?alt=media&token=53074ae4-7d1d-4237-919c-7097db7797f9
 published: true
-updated: 2026-12-24
+updated: 2026-12-31
 ---
 
 <div class="ratio ratio-16x9">
 <iframe width="100%" src="https://www.youtube.com/embed/o7ZPkruxRbg" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
 </div>
 
-這是鐵人賽相關文章，影片會在活動開始後發布
+這是鐵人賽相關文章，可以搭配影片一起看
 
 本篇文章會介紹如何「如何在 Ubuntu 環境上加入 Portainer 工具，並且示範部署 Node.js 專案」，建議對於 Docker 操作有基本的經驗，以下是本文包含的流程：
 1. 在 Ubuntu 上安裝 Portainer 環境

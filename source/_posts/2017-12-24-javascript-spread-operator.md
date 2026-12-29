@@ -9,10 +9,12 @@ jsdemo:
 thumbnail:
 photo:  https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2F201712%2F18_ironman_cover_21.jpg?alt=media&token=dc0c2214-73bf-4ad6-be70-257e52f337e7
 published: true
-updated: 2026-12-24
+updated: 2026-12-31
 ---
 
 這兩個分別稱為 展開運算子(`spread operator`) 及 其餘運算子 (`rest operator`，也可稱為其餘參數)，這兩個運算符有個兩個特點，就是都與陣列有關係，除此之外他都是 `...`；第一次看到這樣的符號出現在 JavaScript 中，我還認為這是哪個預處理器的語法，不過在此他真的是 ES6 語法，以下內容一樣可以貼到 Chrome 運行。
+
+> 2026/12 更新：現在 `...` 也可以用在物件上。假設有一個物件 `const card = { name: '小明', value: 0 }`，`const newCard = { ...card, value: 100 }` 會淺拷貝一份，並把新卡的 value 設為 100；解構時的 `const { name, ...rest } = card` 則是把剩下的屬性收集起來。
 
 > 預處理器：像是 CSS 的 Sass，在編譯前無法直接被讀取，需要透過編譯為 `.css` 或 `.js` 才能被瀏覽器使用，常見的 JavaScript 預處理器有 `CoffeeScript`、`TypeScript`。
 

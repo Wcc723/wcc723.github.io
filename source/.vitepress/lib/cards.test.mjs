@@ -20,7 +20,7 @@ import {
 import { siteIndex } from './pagedata.mjs'
 import { SOURCE_DIR, hasHexoOutput, hexoFiles, hexoOutputs } from './test-fixture.mjs'
 import { decodeEntities, parseListCards } from '../../../scripts/freeze-legacy-cards.mjs'
-import { DESCRIPTION_EXPECTED } from '../../../scripts/audit-build.mjs'
+import { DESCRIPTION_EXPECTED, EXCERPT_EXPECTED } from '../../../scripts/audit-build.mjs'
 
 test('cardExcerpt：照 card-helpers.js 去掉標籤與 # * ` > - [ ] !，空白壓成一格，超過 80 字補「…」', () => {
   assert.equal(cardExcerpt('<p>Hello  **world**</p>\n<p>[a-b]!</p>'), 'Hello world ab')
@@ -141,6 +141,7 @@ test('基準：364 篇的卡片摘要、閱讀時間、封面跟 Hexo 列表頁�
   assert.equal(base.size, 364)
   // 改過 description 的舊文，摘要跟著用新的那一句（寫死在 DESCRIPTION_EXPECTED）
   for (const e of DESCRIPTION_EXPECTED.filter((x) => x.url !== '/about/')) base.get(e.url).excerpt = cardExcerpt(e.description)
+  for (const e of EXCERPT_EXPECTED) base.get(e.url).excerpt = e.excerpt
   const diffs = []
   for (const p of index.posts) {
     const b = base.get(p.url)

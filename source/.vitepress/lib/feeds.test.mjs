@@ -14,6 +14,17 @@ const atomBase = () => readBaseline('atom.xml').replace(/<entry>[\s\S]*?<\/entry
   const e = TITLE_EXPECTED.find((x) => entry.includes(`<id>https://www.casper.tw${x.url}</id>`))
   return e ? entry.replace(`<title>${e.from}</title>`, () => `<title>${e.title}</title>`) : entry
 })
+// 內容更正過的文章，凍結的 Hexo 摘要（多半是切到一半的 <iframe>）不再用，改成純文字，各少 3 行。整段寫死，差一個字就失敗
+const PLAIN_SUMMARY = [
+  ['/development/2023/09/26/newebay/', '這是鐵人賽相關文章，可以搭配影片一起看 藍新金流官方正式網站： https://www.newebpay.com/ 藍新金流測試站： https://cwww.newebpay.com/ 完整範例程式碼： GitHub Wcc723/nodeironmansample2023 a…'],
+  ['/development/2023/09/28/aws-s3/', '這是鐵人賽相關文章，可以搭配影片一起看 AWS S3 是雲端靜態檔案的儲存服務，簡單來說就是能夠把圖片、影片等上傳後不太會更動的檔案進行上傳，接下來用戶在觀看時，就能夠直接存取這些檔案。 而這個服務僅會作為靜態檔案儲存使用，因此在價格上會相對直接將檔案存到虛擬主機來得低上許多，本…'],
+  ['/development/2023/09/29/fireabase-storage/', '這是鐵人賽相關文章，可以搭配影片一起看 我很喜歡使用 Firebase Storage，相對於 AWS S3 來說，Firebase Storage 的設定、管理更加容易，而且還有提供每日免費額度，相當適合小型專案使用，而我的 Blog 圖片來說，絕大部分也都是上傳到 Fireb…'],
+  ['/development/2023/10/03/unbuntu-and-pm2/', '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「租賃虛擬主機，並且部署 Node.js 服務」，因為會從零開始建置，因此本篇文章會包含以下文章： 1. Ubuntu 環境建置：主要是準備 Node.js 及 PM2 環境 2. 專案建置：在此會部署 Node.js 服…'],
+  ['/development/2023/10/04/nodejs-github-action/', '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「使用 GitHub Action 部署專案至虛擬主機上」，虛擬主機會使用 PM2 來進行管理，整個流程與業界實戰會略有落差，主要是作為 “基礎知識” 理解所使用，實戰中還是多利用 Docker 容器化來進行管理： 1. …'],
+  ['/development/2023/10/08/ubuntu-docker/', '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「如何在 Ubuntu 環境上加入 Docker 環境，並且部署 Node.js 專案」，建議對於指令操作有基本的經驗，以下是本文包含的流程： 1. 在 Ubuntu 上安裝 Docker 環境 2. 本地端上傳 Dock…'],
+  ['/development/2023/10/14/traefik/', '這是鐵人賽相關文章，可以搭配影片一起看 本篇文章會介紹如何「如何在 Ubuntu 環境上加入 Traefik 工具，並且搭配 Cloudflare 進行多應用配置」，建議對於 Docker、Ubuntu 指令有基本的經驗，以下是本文包含的流程： 1. 在 Ubuntu 上安裝 T…'],
+  ['/development/2023/10/07/docker-container/', '帶你為 Node.js 專案撰寫 Dockerfile 與 .dockerignore，釐清 RUN 與 CMD 差異，建立 Docker Image、對應 port 並啟動容器，最後補充容器化概念與 Docker 常見指令。'],
+]
 const srcDir = SOURCE_DIR
 const index = siteIndex(srcDir)
 
@@ -26,13 +37,13 @@ test('taipeiIso：檔名日期是台北 00:00', () => {
 
 test('atom.xml：跟基準逐行比對，只差 generator、<updated> 和合併成小寫的 Vue 標籤', () => {
   const ours = atomXml(srcDir).split('\n')
-  // docker-container 2026-12-24 內容更正，凍結的 Hexo 摘要（切到一半的 <iframe>）不再用，改成純文字，少 3 行；2026-12-25 起是這一篇自己的 description
-  const dockerSummary = /(<id>https:\/\/www\.casper\.tw\/development\/2023\/10\/07\/docker-container\/<\/id>[\s\S]*?)    <summary>\n[\s\S]*?<\/summary>/
-  assert.match(readBaseline('atom.xml'), dockerSummary)
-  const base = atomBase().replace(dockerSummary, (_, head) => `${head}    <summary>docker-container</summary>`).split('\n')
-  const at = base.indexOf('    <summary>docker-container</summary>')
-  assert.match(ours[at], /^    <summary>帶你為 Node\.js 專案撰寫 Dockerfile[^<]*<\/summary>$/)
-  base[at] = ours[at]
+  let xml = atomBase()
+  for (const [url, text] of PLAIN_SUMMARY) {
+    const old = new RegExp(`(<id>https://www\\.casper\\.tw${url}</id>(?:(?!</entry>)[\\s\\S])*?)    <summary>\\n[\\s\\S]*?</summary>`)
+    assert.match(xml, old, url)
+    xml = xml.replace(old, (_, head) => `${head}    <summary>${text}</summary>`)
+  }
+  const base = xml.split('\n')
   assert.equal(ours.length, base.length)
   const diffs = []
   for (let i = 0; i < base.length; i++) {
@@ -52,7 +63,7 @@ test('atom.xml：20 筆的 <id>、<link>、<published> 跟基準逐字相同；<
   assert.equal((ours.match(/<entry>/g) ?? []).length, 20)
   for (const tag of ['id', 'link', 'published', 'title']) assert.deepEqual(pick(ours, tag), pick(base, tag), tag)
   const nvm = ours.match(/<id>https:\/\/www\.casper\.tw\/development\/2022\/01\/10\/install-nvm\/<\/id>[\s\S]*?<updated>([^<]+)<\/updated>/)[1]
-  assert.equal(nvm, '2026-12-26T16:00:00.000Z') // updated: 2026-12-27
+  assert.equal(nvm, '2026-12-30T16:00:00.000Z') // updated: 2026-12-31
   const top = ours.match(/<updated>([^<]+)<\/updated>/)[1]
   assert.equal(top, taipeiIso(index.posts.slice(0, 20).map((p) => p.updated || p.date).sort().at(-1)))
 })
@@ -108,7 +119,7 @@ test('sitemap：lastmod 文章用 updated 或檔名日期，列表頁不寫；�
   const by = new Map(items.map((it) => [it.url, it]))
   assert.equal(items[0].url, '')
   assert.equal(items[1].url, index.posts[0].url.slice(1))
-  assert.equal(by.get('development/2022/01/10/install-nvm/').lastmod, '2026-12-27')
+  assert.equal(by.get('development/2022/01/10/install-nvm/').lastmod, '2026-12-31')
   assert.equal(by.get('development/2026/10/05/security-habits/').lastmod, '2026-10-05')
   for (const u of ['', 'categories/', 'categories/CSS/', 'tags/', 'tags/css/']) assert.ok(!('lastmod' in by.get(u)), u)
   for (const p of index.posts) assert.equal(by.get(p.url.slice(1)).lastmod, p.updated || p.date)
@@ -146,7 +157,7 @@ test('sitemap：外語首頁沒有 lastmod，VitePress 加的 xhtml:link（links
   assert.deepEqual(items.map((it) => it.url), ['', 'development/2022/01/10/install-nvm/', 'en/', 'ja/'])
   for (const it of items) assert.ok(!('links' in it), it.url)
   assert.deepEqual(items.filter((it) => /^(en|ja)\/$/.test(it.url)), [{ url: 'en/' }, { url: 'ja/' }])
-  assert.equal(items[1].lastmod, '2026-12-27')
+  assert.equal(items[1].lastmod, '2026-12-31')
 })
 
 test('atom.xml 與 content.json 只有文章，不收外語首頁', () => {

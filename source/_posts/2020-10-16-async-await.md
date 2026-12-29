@@ -10,7 +10,7 @@ jsdemo:
 thumbnail:
 photo: https://firebasestorage.googleapis.com/v0/b/casper-de5d5.appspot.com/o/images%2Fblog%2Fawait.jpg?alt=media&token=a8539023-9aff-4118-b80f-7344f2d02548
 published: true
-updated: 2026-12-27
+updated: 2026-12-31
 ---
 
 非同步在前端的做法不斷的在進行優化調整，先前介紹過 [Promise](https://wcc723.github.io/development/2020/02/16/all-new-promise/) 可以解決非同步過度巢狀的問題，而本篇要介紹的 `async function`（非同步函式） 及 `await` 則可以將非同步的程式碼寫成類似同步的形式。 
@@ -57,7 +57,7 @@ promiseFn(1)
 
 `async function` 可以用來定義一個非同步函式，讓這個函式本體是屬於非同步，但其內部以“**同步的方式運行非同步**”程式碼。
 
-`await` 則是可以暫停非同步函式的運行（中止 `Promise` 的運行），直到非同步進入 `resolve` 或 `reject`，當接收完回傳值後繼續非同步函式的運行。
+`await` 則是可以暫停非同步函式的運行，直到非同步進入 `resolve` 或 `reject`，成功時會取得回傳值並繼續非同步函式的運行，失敗時則會拋出錯誤。
 
 > 2026/12 更新：補充一下，`await` 暫停的是目前這個非同步函式，後面的 Promise 本身還是會繼續執行。
 
@@ -66,11 +66,11 @@ promiseFn(1)
 
 上述以 `promise`、`then` 寫法的程式碼，以 `async` 函式改寫方式如下：
 1. 定義非同步函式（`async function`）
-2. 透過 `await` 暫停 `promiseFn`，直到回傳後再繼續向下
+2. 透過 `await` 等待 `promiseFn` 回傳的 Promise，成功完成後再繼續向下
 
 ```js
 async function getData() {
-  const data1 = await promiseFn(1); // 因為 await，promise 函式被中止直到回傳
+  const data1 = await promiseFn(1); // 因為 await，getData 會停在這裡，等 Promise 完成
   const data2 = await promiseFn(2);
   console.log(data1, data2); // 1, 成功 2, 成功
 }
@@ -112,7 +112,7 @@ asyncFn().then(r => {
 
 #### Await 運算子
 
-`await` 是屬於一元運算子，它會直接回傳後方表達式的值；但如果是 **Promise 時則會 “等待” resovle 的結果並回傳**。
+`await` 是屬於一元運算子，它會回傳後方表達式的值，即使不是 Promise，函式也會先暫停一下，等目前這段同步程式碼跑完才繼續；但如果是 **Promise 時則會 “等待” resovle 的結果並回傳**。
 
 雖然是運算子，但是在一般的 `<script>` 中直接運行 `await` 則會出現錯誤，它需要在 `async function` 中運行，所以  `async/await` 基本上是一體的。
 ```js
@@ -125,7 +125,7 @@ await 1;
 
 > 2026/12 更新：現在 ES Module 的最外層也可以直接使用 `await`，如 `<script type="module">` 或是 Node.js 的 `.mjs` 檔案，不需要再另外包一層 `async function`。
 
-`await` 可以直接回傳後方的表達式，或者將非同步函式中的 Promise 暫停，如以下範例的 `await promiseFn(2)` 會 **“等待”** `resolve` 結果回傳後，在賦予至 `data2` 才會回傳。 
+`await` 可以取得後方表達式的值，如果是 Promise 則會等待它完成，如以下範例的 `await promiseFn(2)` 會 **“等待”** `resolve` 結果回傳後，在賦予至 `data2` 才會回傳。 
 ```js
 async function getData() {
   const data1 = await 1;
@@ -267,7 +267,7 @@ seriesFn();
 ```js
 async function parallelFn() {
   const data = arrayData.map(async item => {
-    const res = await promiseFn(item.num, item.time); // 此行的 await 不會暫停函式運行
+    const res = await promiseFn(item.num, item.time); // 此行的 await 只會暫停這一筆，map 會繼續處理下一筆
     return res;
   })
   console.log(data);
