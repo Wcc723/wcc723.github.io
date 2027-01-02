@@ -6,7 +6,7 @@ import { getLocale, sortLocaleCodes } from '../theme/shared/shell/i18n/locales.m
 import { localeLink, siteHomeUrl } from '../theme/shared/shell/i18n/urls.mjs'
 import { siteName } from '../theme/shared/shell/i18n/seo.mjs'
 import { shellStringsFor, ts } from '../theme/shared/shell/i18n/shell-strings.mjs'
-import { legalLink } from '../theme/shared/shell/i18n/legal.mjs'
+import { LEGAL_PAGES, legalLink } from '../theme/shared/shell/i18n/legal.mjs'
 import { siteToolLinks } from '../theme/shared/shell/tools.mjs'
 import { brandLang } from '../theme/shared/shell/shell-model.mjs'
 import { SITE_URL } from '../theme/shared/shell/site.mjs'
@@ -47,6 +47,20 @@ export function siteHomeView(code, { readHome = readHomeMessages } = {}) {
       about: zh(legalLink('about', 'zh-tw').href, copy.about.link),
     },
   }
+}
+
+/**
+ * 法務頁的外語版，給 /privacy/ 最上面那一行用（pages/LegalPage.vue）。歐洲同意訊息的隱私權網址一個網站只能填一個，
+ * 各國訪客都先到繁中頁，再從這裡換成自己的語言。
+ * 名單只讀 LEGAL_PAGES：它規定頁面上線（回 200）之後才填網址，所以這裡不手寫語言，也不會連到還沒有的頁。
+ * 順序照 LOCALES，English 在第一個
+ */
+export function legalLanguages(kind, { pages = LEGAL_PAGES } = {}) {
+  const urls = pages[kind] ?? {}
+  return sortLocaleCodes(Object.keys(urls).filter((code) => code !== 'zh-tw')).map((code) => {
+    const l = getLocale(code)
+    return { code, href: urls[code], autonym: l.autonym, htmlLang: l.htmlLang, hreflang: l.hreflang }
+  })
 }
 
 /** 404 的多語提示（E.5）：叢集裡每個外語首頁一行，字串用那個語系的外殼字串 */

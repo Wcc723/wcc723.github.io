@@ -15,7 +15,7 @@ import { SITE_NAME } from '../theme/shared/shell/site.mjs'
 import { LOCALES } from '../theme/shared/shell/i18n/locales.mjs'
 import siteConfig from '../site.config.mjs'
 import { buildSiteHomePlan, effectiveShell, siteHomeTitle } from './site-home.mjs'
-import { siteFrontmatter } from './site-shell.mjs'
+import { legalLanguages, siteFrontmatter } from './site-shell.mjs'
 import {
   cardFor,
   categoryUrl,
@@ -382,9 +382,13 @@ export function pageDataFor(pageData, ctx, srcDir, { plan, config = siteConfig }
         breadcrumbs: url === '/about/' ? [HOME, { name: title || ABOUT_NAME }] : [HOME, { name: ABOUT_NAME, url: '/about/' }, { name: title }]
       }
       break
-    case 'legal':
+    case 'legal': {
       data = { heading: title, breadcrumbs: [HOME, { name: title }] }
+      // 只有隱私權頁有外語版；聯絡、使用條款沒有，不多寫欄位，HTML 不變
+      const languages = url === '/privacy/' ? legalLanguages('privacy') : []
+      if (languages.length) data.legalLanguages = languages
       break
+    }
     case 'not-found':
       data = { heading: NOT_FOUND_HEADING }
       break

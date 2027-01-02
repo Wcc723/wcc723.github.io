@@ -2,9 +2,11 @@
 // sectionOf 跟 legacy 頁首（theme/utils/nav.mjs）那份結果相同、外語首頁的 H1 與連結、404 的多語提示、preview 的旗標與叢集
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { notFoundIntl, sectionOf, siteFrontmatter, siteHomeView } from './site-shell.mjs'
+import { legalLanguages, notFoundIntl, sectionOf, siteFrontmatter, siteHomeView } from './site-shell.mjs'
 import { sectionOf as legacySectionOf } from '../theme/utils/nav.mjs'
 import { buildSiteHomePlan } from './site-home.mjs'
+import { LEGAL_PAGES } from '../theme/shared/shell/i18n/legal.mjs'
+import { LOCALES } from '../theme/shared/shell/i18n/locales.mjs'
 import { AD_PAGE_TYPES } from '../theme/shared/shell/site.mjs'
 import { ts } from '../theme/shared/shell/i18n/shell-strings.mjs'
 import { siteName } from '../theme/shared/shell/i18n/seo.mjs'
@@ -104,4 +106,20 @@ test('preview：外語首頁的 preview 是 true、沒有提示字；siteHomes �
     ['zh-tw', 'https://www.casper.tw/', true],
     ...['en', 'ja', 'ko', 'de', 'es'].map((c) => [c, `https://www.casper.tw/${c}/`, true]),
   ])
+})
+
+test('legalLanguages：隱私權頁的外語連結跟 LEGAL_PAGES 一樣多，English 在第一個，不列繁中', () => {
+  const got = legalLanguages('privacy')
+  assert.deepEqual(Object.fromEntries(got.map((l) => [l.code, l.href])), Object.fromEntries(Object.entries(LEGAL_PAGES.privacy).filter(([code]) => code !== 'zh-tw')))
+  assert.equal(got[0].autonym, 'English')
+  assert.ok(got.every((l) => l.autonym && l.htmlLang && l.hreflang))
+})
+
+test('legalLanguages：登錄表有、但頁面還沒上線的語言不會出現；上線填了網址就自動多一個', () => {
+  const pages = { privacy: { 'zh-tw': 'https://www.casper.tw/privacy/', es: 'https://x.test/es/', en: 'https://x.test/' }, terms: { 'zh-tw': 'https://www.casper.tw/terms/' } }
+  assert.ok(LOCALES.some((l) => l.code === 'fr'))
+  assert.deepEqual(legalLanguages('privacy', { pages }).map((l) => l.code), ['en', 'es'])
+  pages.privacy.fr = 'https://x.test/fr/'
+  assert.deepEqual(legalLanguages('privacy', { pages }).map((l) => l.autonym), ['English', 'Español', 'Français'])
+  assert.deepEqual(legalLanguages('terms', { pages }), [])
 })

@@ -289,6 +289,10 @@ test('關於、法務、404', () => {
   const privacy = run('privacy/index.md', { title: '隱私權政策' })
   assert.equal(privacy.pageType, 'legal')
   assert.deepEqual(privacy.breadcrumbs, [{ name: '首頁', url: '/' }, { name: '隱私權政策' }])
+  // 外語連結只放在隱私權頁
+  assert.equal(privacy.legalLanguages[0].code, 'en')
+  assert.equal(run('terms/index.md', { title: '使用條款' }).legalLanguages, undefined)
+  assert.equal(run('contact/index.md', { title: '聯絡' }).legalLanguages, undefined)
   const nf = run('404.md')
   assert.equal(nf.url, '/404.html')
   assert.equal(nf.breadcrumbs, undefined)

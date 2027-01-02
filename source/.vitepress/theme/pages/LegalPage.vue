@@ -5,6 +5,7 @@ import { computed } from 'vue'
 import { useData } from 'vitepress'
 import { formatDate } from '../utils/format.mjs'
 import Breadcrumbs from '../components/Breadcrumbs.vue'
+import LegalLanguages from '../components/LegalLanguages.vue'
 
 const { frontmatter } = useData()
 const updated = computed(() => formatDate(frontmatter.value.updated) ?? formatDate(frontmatter.value.date))
@@ -13,6 +14,7 @@ const updated = computed(() => formatDate(frontmatter.value.updated) ?? formatDa
 <template>
   <div class="wrap wrap--narrow page-legal">
     <Breadcrumbs :items="frontmatter.breadcrumbs" />
+    <LegalLanguages v-if="frontmatter.legalLanguages" :items="frontmatter.legalLanguages" />
     <article class="post">
       <header class="page-head page-head--panel">
         <div>
